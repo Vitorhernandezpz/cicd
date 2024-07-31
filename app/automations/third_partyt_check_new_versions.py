@@ -1,0 +1,54 @@
+import requests
+import logging
+
+
+logger = logging.getLogger(__file__)
+
+DBX_ORACLE_HISTORY_PAGE_URL="https://www.devart.com/dbx/oracle/revision_history.html"
+DBX_ORACLE_HISTORY_PAGE_LAST_SIZE=23529
+
+DBX_SQLSERVER_HISTORY_PAGE_URL="https://www.devart.com/dbx/sqlserver/revision_history.html"
+DBX_SQLSERVER_HISTORY_PAGE_LAST_SIZE=24975
+
+SECURE_BRIDGE_HISTORY_PAGE_URL="https://www.devart.com/sbridge/revision_history.html"
+SECURE_BRIDGE_HISTORY_PAGE_LAST_SIZE=33324
+
+
+def get_page_current_size(url, title)-> int:
+    try:
+        respose = requests.get(url)
+        if respose.status_code != 200:
+            logger.error(f'Devart {title} history page url not found: {url}')
+            return 0
+        return len(respose.text)
+    
+    except Exception as e:
+        logger.error(f'Error on trying to get Devart {title} History page: {e}')
+        return 0
+
+
+
+def get_dbx_oracle_history_page_current_size()-> int:
+    return get_page_current_size(DBX_ORACLE_HISTORY_PAGE_URL, "Dbx Oracle")
+    
+def get_dbx_sqlserver_history_page_current_size()-> int:
+    return get_page_current_size(DBX_SQLSERVER_HISTORY_PAGE_URL, "Dbx SQL Server")
+
+def get_secure_bridge_history_page_current_size()-> int:
+    return get_page_current_size(SECURE_BRIDGE_HISTORY_PAGE_URL, "Secure Bridge")
+    
+    
+    
+def check_if_has_updates():
+    if DBX_ORACLE_HISTORY_PAGE_LAST_SIZE != get_dbx_oracle_history_page_current_size():
+        raise AssertionError(f"The Oracle history page has change for new version. Check it out on {DBX_ORACLE_HISTORY_PAGE_URL}")
+    
+    if DBX_SQLSERVER_HISTORY_PAGE_LAST_SIZE != get_dbx_sqlserver_history_page_current_size():
+        raise AssertionError(f"The SQL Server history page has change for new version. Check it out on {DBX_SQLSERVER_HISTORY_PAGE_URL}")
+    
+    if SECURE_BRIDGE_HISTORY_PAGE_LAST_SIZE != get_secure_bridge_history_page_current_size():
+        raise AssertionError(f"The Secure Bridge history page has change for new version. Check it out on {SECURE_BRIDGE_HISTORY_PAGE_URL}")
+ 
+   
+if __name__ == "__main__":    
+    check_if_has_updates()
