@@ -48,19 +48,19 @@ def get_nginx_history_page_current_size()-> int:
     
     
 def check_if_has_updates():
-    logger.info('Checking new version for DBX Oracle...')
+    logger.warning('Checking new version for DBX Oracle...')
     if DBX_ORACLE_HISTORY_PAGE_LAST_SIZE != get_dbx_oracle_history_page_current_size():
         raise AssertionError(f"The DBX Oracle history page has change for new version. Check it out on {DBX_ORACLE_HISTORY_PAGE_URL}")
     
-    logger.info('Checking new version for DBX SQL Server...')
+    logger.warning('Checking new version for DBX SQL Server...')
     if DBX_SQLSERVER_HISTORY_PAGE_LAST_SIZE != get_dbx_sqlserver_history_page_current_size():
         raise AssertionError(f"The DBX SQL Server history page has change for new version. Check it out on {DBX_SQLSERVER_HISTORY_PAGE_URL}")
     
-    logger.info('Checking new version for SXecure Bridge...')
+    logger.warning('Checking new version for SXecure Bridge...')
     if SECURE_BRIDGE_HISTORY_PAGE_LAST_SIZE != get_secure_bridge_history_page_current_size():
         raise AssertionError(f"The Secure Bridge history page has change for new version. Check it out on {SECURE_BRIDGE_HISTORY_PAGE_URL}")
     
-    logger.info('Checking new version for Nginx...')
+    logger.warning('Checking new version for Nginx...')
     if NGINX_HISTORY_PAGE_LAST_SIZE != get_nginx_history_page_current_size():
         raise AssertionError(f"The Nginx history page has change for new version. Check it out on {NGINX_HISTORY_PAGE_URL}")
  
