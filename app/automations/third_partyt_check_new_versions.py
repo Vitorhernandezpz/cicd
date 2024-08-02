@@ -13,6 +13,11 @@ DBX_SQLSERVER_HISTORY_PAGE_LAST_SIZE=24975
 SECURE_BRIDGE_HISTORY_PAGE_URL="https://www.devart.com/sbridge/revision_history.html"
 SECURE_BRIDGE_HISTORY_PAGE_LAST_SIZE=33324
 
+NGINX_HISTORY_PAGE_URL="https://nginx.org/en/download.html"
+NGINX_HISTORY_PAGE_LAST_SIZE=9130
+
+
+
 
 def get_page_current_size(url, title)-> int:
     try:
@@ -36,6 +41,9 @@ def get_dbx_sqlserver_history_page_current_size()-> int:
 
 def get_secure_bridge_history_page_current_size()-> int:
     return get_page_current_size(SECURE_BRIDGE_HISTORY_PAGE_URL, "Secure Bridge")
+
+def get_nginx_history_page_current_size()-> int:
+    return get_page_current_size(NGINX_HISTORY_PAGE_URL, "Nginx")
     
     
     
@@ -48,6 +56,9 @@ def check_if_has_updates():
     
     if SECURE_BRIDGE_HISTORY_PAGE_LAST_SIZE != get_secure_bridge_history_page_current_size():
         raise AssertionError(f"The Secure Bridge history page has change for new version. Check it out on {SECURE_BRIDGE_HISTORY_PAGE_URL}")
+    
+    if NGINX_HISTORY_PAGE_LAST_SIZE != get_nginx_history_page_current_size():
+        raise AssertionError(f"The Nginx history page has change for new version. Check it out on {NGINX_HISTORY_PAGE_URL}")
  
    
 if __name__ == "__main__":    
