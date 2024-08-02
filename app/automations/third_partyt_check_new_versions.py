@@ -56,7 +56,7 @@ def check_if_has_updates():
     if DBX_SQLSERVER_HISTORY_PAGE_LAST_SIZE != get_dbx_sqlserver_history_page_current_size():
         raise AssertionError(f"The DBX SQL Server history page has change for new version. Check it out on {DBX_SQLSERVER_HISTORY_PAGE_URL}")
     
-    logger.warning('Checking new version for SXecure Bridge...')
+    logger.warning('Checking new version for Secure Bridge...')
     if SECURE_BRIDGE_HISTORY_PAGE_LAST_SIZE != get_secure_bridge_history_page_current_size():
         raise AssertionError(f"The Secure Bridge history page has change for new version. Check it out on {SECURE_BRIDGE_HISTORY_PAGE_URL}")
     
