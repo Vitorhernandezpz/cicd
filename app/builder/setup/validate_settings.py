@@ -4,11 +4,12 @@ import os
 def validate_basic_infos():
     environment_env = [
         'VERSIONS_HOMOLOGATION',
-        'VERSIONS_PRODUCTION'
+        'VERSIONS_PRODUCTION',
         'PROJECTS',
         'ENVIRONMENT',
         'BUILD_VERSION',
-        'RELEASE_VERSION']
+        'RELEASE_VERSION',
+        'GKOFRETEDIR']
     errors = []
     for env in environment_env:
         value = os.getenv(env)
@@ -49,7 +50,7 @@ def validade_infos_homologation_compile():
         raise Exception("Version list is empty")
 
 
-def validade_eventual_compile():
+def validade_infos_eventual_compile():
     validate_basic_infos()
     environment = os.getenv("ENVIRONMENT")
 
