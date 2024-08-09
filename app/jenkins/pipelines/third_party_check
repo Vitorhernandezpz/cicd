@@ -1,0 +1,35 @@
+pipeline {
+    agent any
+    
+    environment {
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+    }
+
+    stages {
+        stage('Checando se há novas versões do componenentes') {
+            steps {
+                echo 'Checando se há novas versões do componenentes...'
+                bat 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\automations\\third_partyt_check_new_versions.py'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Limpando recursos temporários...'
+            // Adicione aqui comandos para limpar recursos, se necessário
+        }
+        success {
+            echo 'Pipeline executado com sucesso!'
+            echo env.BUILD_URL + 'consoleText'
+            bat 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py -f jenkins.gko@senior.com.br -t nascimento.rodolpho@senior.com.br -c success -s "Checagem de versoes componentes terceiros" -m "Nao ha novas versoes" -a env.BUILD_URL+"consoleText"'
+        }
+        failure {
+            echo 'Pipeline falhou. Verifique os logs para mais detalhes.'
+            bat 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py -f jenkins.gko@senior.com.br -t nascimento.rodolpho@senior.com.br -c error -s "Checagem de versoes componentes terceiros" -m "Foi disponibilizada nova(s) versoes."  -a env.BUILD_URL+"consoleText"'
+        }
+    }
+}
+
+

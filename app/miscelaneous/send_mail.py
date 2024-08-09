@@ -12,7 +12,7 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-def send_email(from_email, to_emails, context, subject, content):
+def send_email(from_email, to_emails, context, subject, content, attachment_url=''):
     sendgrid_api_key = os.getenv('SENDGRID_API_KEY', 'NO SENDGRID_API_KEY WAS INFORMED')
 
     mail_template = 'mail_error.html' if context=='error' else 'mail_success.html'
@@ -20,7 +20,7 @@ def send_email(from_email, to_emails, context, subject, content):
     template_folder = f'{file_path.parent.parent}/templates/{mail_template}'
     
     with open(template_folder, 'r', encoding='utf-8') as file:
-        email_body = file.read().replace("%content%", content)
+        email_body = file.read().replace("%content%", content).replace("%attachment_url%", attachment_url)
 
     message = Mail(
         from_email=from_email,
@@ -76,6 +76,18 @@ if __name__ == "__main__":
                         help="Message in text format",
                         required=True)
     
+    parser.add_argument("-a", 
+                        "--attachment_url", 
+                        type=str, 
+                        help="Jenkins Log URL",
+                        required=False,
+                        default="")    
+    
     args = parser.parse_args()
 
-    send_email(args.from_email, args.to_emails, args.context, args.subject, args.message)
+    send_email(args.from_email, 
+               args.to_emails, 
+               args.context, 
+               args.subject, 
+               args.message,
+               args.attachment_url)
