@@ -4,6 +4,7 @@ from sendgrid.helpers.mail import Mail
 import argparse
 import logging
 import os
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +13,8 @@ def send_email(from_email, to_emails, context, subject, content):
     sendgrid_api_key = os.getenv('SENDGRID_API_KEY', 'NO SENDGRID_API_KEY WAS INFORMED')
 
     mail_template = 'mail_error.html' if context=='error' else 'mail_success.html'
-    template_folder = f'{os.getcwd()}/app/templates/{mail_template}'
+    file_path = Path(__file__)
+    template_folder = f'{file_path.parent.parent}/templates/{mail_template}'
     
     with open(template_folder, 'r', encoding='utf-8') as file:
         email_body = file.read().replace("%content%", content)
