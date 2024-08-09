@@ -5,6 +5,9 @@ import argparse
 import logging
 import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
