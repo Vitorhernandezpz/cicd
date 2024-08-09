@@ -3,12 +3,13 @@ import ctypes
 import sys
 import logging
 
+ERRO_PROJECT = "Error to run the project, please see the log in jenkins"
 
 #  Change to admin
 def is_admin():
     try:
         return ctypes.windll.shell32.IsUserAnAdmin() != 0
-    except ImportError:
+    except:
         return False
 
 
@@ -24,25 +25,25 @@ def update_to_admin():
         )
 
 
-#  Necessário alteração do projeto oficial do Finalbuilder
 def execute_finalbuilder(project_fbp8):
-    comand = r'fbcmd.exe C:\Jenkins\jobs\AtualizarPlanilhaClientes\\teste.fbp8'
+    comand = r'fbcmd.exe C:\Gkocorp\Desenvolvimento\compilador\Sistemas\ProjetosFinalbuilder\\PlanilhaClientes.fbp8'
 
     try:
         if not is_admin():
-            print("Elevando para administrador...")
+            logging.info("Elevate to administrator...")
             update_to_admin()
 
         subprocess.run(comand, check=True)
-        print(
-            f"Projeto FinalBuilder '{project_fbp8}' foi executado com sucesso!"
+        logging.info(
+            f'Project FinalBuilder "{project_fbp8}" was successfully executed!'
         )
     except subprocess.CalledProcessError as e:
         logging.error(
-            f"Erro ao executar o projeto FinalBuilder '{project_fbp8}': {e}"
+            f'Error to run the project FinalBuilder "{project_fbp8}": {e}'
         )
+        raise AssertionError(ERRO_PROJECT)
 
 
 if __name__ == "__main__":
-    project_fbp8 = r'C:\Jenkins\jobs\AtualizarPlanilhaClientes\\teste.fbp8'
+    project_fbp8 = r'C:\Gkocorp\Desenvolvimento\compilador\Sistemas\ProjetosFinalbuilder\\PlanilhaClientes.fbp8'
     execute_finalbuilder(project_fbp8)
