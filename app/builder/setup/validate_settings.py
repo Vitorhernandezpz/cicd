@@ -9,7 +9,8 @@ def validate_basic_infos():
         'ENVIRONMENT',
         'BUILD_VERSION',
         'RELEASE_VERSION',
-        'GKOFRETEDIR']
+        'GKOFRETEDIR',
+        'SENDGRID_API_KEY']
     errors = []
     for env in environment_env:
         value = os.getenv(env)

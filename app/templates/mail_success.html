@@ -20,7 +20,7 @@
             border-radius: 5px;
         }
         .header {
-            background-color: #12A56A;
+            background-color: #31AF64;
             color: #ffffff;
             padding: 10px;
             text-align: center;
@@ -43,16 +43,29 @@
             text-decoration: none;
             border-radius: 5px;
         }
+        .center-img {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .center-img img {
+            max-width: 100%;
+        }
     </style>
 </head>
 <body>
     <div class="email-container">
+        <div class="center-img">
+            <img style="height:50px;max-width:100%;" src="https://git.senior.com.br/uploads/-/system/appearance/header_logo/1/Senior.png" data-imagetype="External">
+        </div>
+        <br/>
         <div class="header">
             <h1>Senior GKO - Notificações DevOps</h1>
         </div>
         <div class="content">
             <p>Olá,</p>
             <p>Estamos felizes em informar que sua tarefa foi concluída com sucesso.</p>
+            <p>%content%</p>
             <p>Veja os detalhes no arquivo em anexo.</p>
         </div>
         <div class="footer">
