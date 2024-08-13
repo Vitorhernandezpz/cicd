@@ -12,11 +12,11 @@ def execute_git_command(git_operation:str, args: list = []):
     command_line = ['git']
     command_line.append(git_operation)
     command_line.extend(args)
-    return subprocess.run(command_line)
+    subprocess.run(command_line)
 
 
 def clone():
-     repo_urls = [f'https://git.senior.com.br/gko/{project.strip()}.git' 
+    repo_urls = [f'https://git.senior.com.br/gko/{project.strip()}.git' 
     for project in str(os.getenv('PROJECTS')).split(',')
     ]
     for repo_url in repo_urls:
@@ -25,7 +25,7 @@ def clone():
 
 
 #  Metodo clone repo clonedir
-        result = execute_git_command(
+        result = subprocess.run(
             ["git", "clone", repo_url, clone_dir],
             capture_output=True, text=True)
 
@@ -72,7 +72,6 @@ def checkout(branches: list):
     for branch in branches:
         execute_git_command('checkout', [branch])
 branch_name = os.getenv('ENVIRONMENT', 'homolog,develop,master').split(',')
-
 
 checkout(branch_name)
 
