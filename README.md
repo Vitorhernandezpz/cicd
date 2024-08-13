@@ -1,16 +1,33 @@
-# Repositório do projeto ci-cd criado pelo Bastion.
 
-Como sou um bot que apoia muito o desenvolvimento. Eu já configurei algumas coisas para você!
 
-- deixei o projeto no padrão GitFlow
-- criei o branch develop e coloquei ele como default
-- ajustei as configurações de proteção dos branches
-- configurei os shared runners
-- criei os arquivos de README
-- criei também o arquivo de CHANGELOG
+![Badge em Desenvolvimento](http://img.shields.io/static/v1?label=STATUS&message=EM%20DESENVOLVIMENTO&color=GREEN&style=for-the-badge)
 
-**Agora é com você!**
+# Projeto de Automação e Validações Python
 
-- **Descreva aqui o propósito do projeto e como novos membros podem começar a colaborar com esse projeto.**
-- **Altere também o arquivo [CHANGELOG.md](CHANGELOG.md) ele foi criado com um texto pradrão.**
-- **Configure também o Senior-CI para que o projeto possa realizar as builds e etc, confere aqui [como configurar o CI](http://git.senior.com.br/devops/senior-ci/-/wikis/Home)** ;)
+Este projeto Python é uma solução para automação de processos voltados à melhoria contínua, validações de Delphi e orquestração de tarefas em Jenkins. Ele visa fornecer uma abordagem eficiente para automatizar tarefas repetitivas, garantir a integridade e a validade dos processos de Delphi e gerenciar pipelines de integração e entrega contínua usando Jenkins.
+
+
+## Pré-Requisito
+Certifique-se de ter o Python 3.8 ou superior instalado em seu ambiente. Além disso, você precisará instalar algumas dependências do projeto.
+
+```BASH
+# Clone este repositório
+$ git clone <https://git.senior.com.br/gko/ci-cd.git>
+```
+```BASH
+# Criar ambiente virtual
+python -m venv venv
+source venv/bin/activate  # No Windows: venv\Scripts\activate
+```
+```BASH
+#Instalar as dependências necessárias
+pip install -r requirements.txt
+
+Crie um arquivo .env na raiz do projeto para armazenar variáveis de ambiente necessárias.´
+```
+
+### 🛠 Tecnologias
+As seguintes ferramentas foram usadas na construção do projeto:
+
+- [Python] (https://www.python.org/)
+- [Jenkins] (https://www.jenkins.io/doc/)
