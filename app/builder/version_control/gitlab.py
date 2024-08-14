@@ -41,32 +41,20 @@ def clone():
             logger.warning(f'Cloning project "{repo_name}"...')
             
             for output_line in execute (["git", "clone", repo_url, clone_dir]):
-                logger.warning(output_line, end="")
+                logger.warning(output_line)
 
 
 
 
 def pull():
-    if not directory:
-        logger.error(f"Error: the path '{directory}' its not define")
-
-    directories = (os.getenv('PROJECTS')).split(',')
-
-    for d in directories:
-        full_directory = os.path.join(directory, d)
-        try:
-            os.chdir(full_directory)
-            logger.info(f"Working directory changed to: '{os.getcwd()}'")
-
-            subprocess.run(['git', 'pull'], check=True)
-            logger.info(f'Successful checkout in {d}')
-
-        except subprocess.CalledProcessError as e:
-            logger.error(f"Error when checkout {d}: {e}")
-        except FileNotFoundError:
-            logger.error(f"Diretory {full_directory} not found.")
-        except Exception as e:
-            logger.error(f"Unexpected error when accessing {d}: {e}")
+    for project in str(os.getenv('PROJECTS')).split(','):
+        branch = os.getenv('ENVIRONMENT')
+        
+        logger.warning(f'Pulling project "{project}" from branch "{branch}"...')
+        os.chdir(f'{directory}/{project}')
+        
+        for output_line in execute ( ["git", "pull"]):
+            logger.warning(output_line)
 
 
 
@@ -75,11 +63,11 @@ def checkout():
     for project in str(os.getenv('PROJECTS')).split(','):
         branch = os.getenv('ENVIRONMENT')
         
-        logger.warning(f'Doing checkout project "{project}" on branch "{branch}"...')
+        logger.warning(f'Doing checkout project "{project}" from branch "{branch}"...')
         os.chdir(f'{directory}/{project}')
         
         for output_line in execute ( ["git", "checkout", branch]):
-            logger.warning(output_line, end="")
+            logger.warning(output_line)
 
 
 

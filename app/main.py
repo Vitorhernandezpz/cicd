@@ -11,7 +11,8 @@ from builder.setup.validate_settings import (
     validade_infos_eventual_compile)
 from builder.version_control.gitlab import (
     clone,
-    checkout
+    checkout,
+    pull
 )
     
 
@@ -39,8 +40,8 @@ def validate_settings():
 
 def gitlab_operations():
     clone()
-
     checkout()
+    pull()
 
 
 
