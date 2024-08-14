@@ -1,11 +1,16 @@
 import os
 
+ENV_HOMOLOG = 'homolog'
+ENV_PRODUCTION = 'develop'
+ENV_EVENTUAL = 'eventual'
+
 
 def validate_basic_infos():
     environment_env = [
         'VERSIONS_HOMOLOGATION',
         'VERSIONS_PRODUCTION',
         'PROJECTS',
+        'PROJECTS_TOKENS',
         'ENVIRONMENT',
         'BUILD_VERSION',
         'RELEASE_VERSION',
@@ -16,8 +21,6 @@ def validate_basic_infos():
         value = os.getenv(env)
         if value is None:
             errors.append(f"Environment variable '{env}' not found")
-        else:
-            print(f"Value of varible '{env}': {value}")
 
     if errors:
         raise EnvironmentError(" | ".join(errors))
@@ -25,6 +28,10 @@ def validate_basic_infos():
     order_project = os.getenv("PROJECTS")
     if order_project != os.getenv("PROJECTS"):
         raise Exception("Order must be: 'likeon, wfrete4, lib, scf'")
+    
+    if len(str(os.getenv("PROJECTS")).split(',')) != len(str(os.getenv("PROJECTS_TOKENS")).split(',')):
+        raise Exception("Projects tokens doesn't match with number of projects")
+    
 
 
 def validate_infos_production_compile():
@@ -32,8 +39,8 @@ def validate_infos_production_compile():
     environment = os.getenv('ENVIRONMENT')
     versions_production = str(os.getenv("VERSIONS_PRODUCTION", "").split(";"))
 
-    if environment != "develop":
-        raise Exception("Environment must be DEVELOP")
+    if environment != ENV_PRODUCTION:
+        raise Exception(f"Environment must be '{ENV_PRODUCTION}'")
     if len(versions_production) == 0:
         raise Exception("Version list is empty")
 
@@ -44,8 +51,8 @@ def validade_infos_homologation_compile():
     versions_homologation = str(
         os.getenv("VERSIONS_HOMOLOGATION", "").split(";"))
 
-    if environment != "homolog":
-        raise Exception("Environment must to be HOMOLOG")
+    if environment != ENV_HOMOLOG:
+        raise Exception(f"Environment must to be '{ENV_HOMOLOG}'")
 
     if len(versions_homologation) == 0:
         raise Exception("Version list is empty")
@@ -55,5 +62,5 @@ def validade_infos_eventual_compile():
     validate_basic_infos()
     environment = os.getenv("ENVIRONMENT")
 
-    if environment != "eventual":
-        raise Exception("Environment must to be EVENTUAL")
+    if environment != ENV_EVENTUAL:
+        raise Exception(f"Environment must to be '{ENV_EVENTUAL}'")

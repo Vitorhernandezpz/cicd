@@ -1,4 +1,72 @@
 from dotenv import load_dotenv
+import os
+import argparse
+from builder.setup.validate_settings import (
+    ENV_EVENTUAL,
+    ENV_HOMOLOG,
+    ENV_PRODUCTION,
+    validate_basic_infos,
+    validade_infos_homologation_compile,
+    validate_infos_production_compile,
+    validade_infos_eventual_compile)
+from builder.version_control.gitlab import (
+    clone,
+    checkout
+)
+    
 
+
+STEP_VALIDATE_SETTINGS = 'validate_settings'
+STEP_GITLAB_OPERATIONS = 'gitlab_operations'
 
 load_dotenv()
+
+
+
+def validate_settings():   
+    validate_basic_infos()
+    
+    if os.getenv('ENVIRONMENT') == ENV_HOMOLOG:
+        validade_infos_homologation_compile()
+        
+    if os.getenv('ENVIRONMENT') == ENV_EVENTUAL:
+        validade_infos_eventual_compile()
+        
+    if os.getenv('ENVIRONMENT') == ENV_PRODUCTION:
+        validate_infos_production_compile()      
+    
+
+
+def gitlab_operations():
+    clone()
+
+    checkout()
+
+
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    
+    parser.add_argument("-e", 
+                        "--environment", 
+                        type=str, 
+                        help="Environment to build",
+                        required=True)
+    
+    parser.add_argument("-s", 
+                        "--step", 
+                        type=str, 
+                        help="Step to run",
+                        choices=[STEP_VALIDATE_SETTINGS, STEP_GITLAB_OPERATIONS],
+                        required=True)    
+    args = parser.parse_args()
+    
+    os.environ['ENVIRONMENT'] = args.environment
+    
+    if args.step == STEP_VALIDATE_SETTINGS:
+        validate_settings()
+        
+    if args.step == STEP_GITLAB_OPERATIONS:
+        gitlab_operations()    
+
