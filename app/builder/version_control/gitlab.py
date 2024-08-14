@@ -1,13 +1,15 @@
 import os
 import subprocess
-import logging
+from miscelaneous.logger import get_logger
+
 from dotenv import load_dotenv
 
 
 load_dotenv()
 
+logger = get_logger(__name__)
 
-logger = logging.getLogger(__name__)
+
 directory = os.getenv('GKOFRETEDIR')
 
 
@@ -38,10 +40,10 @@ def clone():
         clone_dir = f"{directory}/{repo_name}"
         
         if not os.path.exists(f'{clone_dir}/.git'):
-            logger.warning(f'Cloning project "{repo_name}"...')
+            logger.info(f'Cloning project "{repo_name}"...')
             
             for output_line in execute (["git", "clone", repo_url, clone_dir]):
-                logger.warning(output_line)
+                logger.info(output_line)
 
 
 
@@ -50,11 +52,11 @@ def pull():
     for project in str(os.getenv('PROJECTS')).split(','):
         branch = os.getenv('ENVIRONMENT')
         
-        logger.warning(f'Pulling project "{project}" from branch "{branch}"...')
+        logger.info(f'Pulling project "{project}" from branch "{branch}"...')
         os.chdir(f'{directory}/{project}')
         
         for output_line in execute ( ["git", "pull"]):
-            logger.warning(output_line)
+            logger.info(output_line)
 
 
 
@@ -63,11 +65,11 @@ def checkout():
     for project in str(os.getenv('PROJECTS')).split(','):
         branch = os.getenv('ENVIRONMENT')
         
-        logger.warning(f'Doing checkout project "{project}" from branch "{branch}"...')
+        logger.info(f'Doing checkout project "{project}" from branch "{branch}"...')
         os.chdir(f'{directory}/{project}')
         
         for output_line in execute ( ["git", "checkout", branch]):
-            logger.warning(output_line)
+            logger.info(output_line)
 
 
 

@@ -1,8 +1,8 @@
 import requests
-import logging
+from miscelaneous.logger import get_logger
 
 
-logger = logging.getLogger(__file__)
+logger = get_logger(__file__)
 
 DBX_ORACLE_HISTORY_PAGE_URL="https://www.devart.com/dbx/oracle/revision_history.html"
 DBX_ORACLE_HISTORY_PAGE_LAST_SIZE=23529

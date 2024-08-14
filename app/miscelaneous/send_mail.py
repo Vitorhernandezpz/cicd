@@ -6,10 +6,11 @@ import logging
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from miscelaneous.logger import get_logger
 
 load_dotenv()
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def send_email(from_email, to_emails, context, subject, content, jenkins_build_url=''):
@@ -33,12 +34,12 @@ def send_email(from_email, to_emails, context, subject, content, jenkins_build_u
     try:
         sg = SendGridAPIClient(sendgrid_api_key)
         response = sg.send(message)
-        logging.warning(f"Status Code: {response.status_code}")
-        logging.warning(f"Body: {response.body}")
-        logging.warning(f"Headers: {response.headers}")
+        logger.info(f"Status Code: {response.status_code}")
+        logger.info(f"Body: {response.body}")
+        logger.info(f"Headers: {response.headers}")
     except Exception as e:
         message = f"Error trying to send email: {e}"
-        logging.error(message)
+        logger.error(message)
         raise AssertionError(message)
 
 
