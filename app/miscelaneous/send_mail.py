@@ -5,11 +5,16 @@ import argparse
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from app.miscelaneous.logger import get_logger
+import logging
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)-8s %(message)s',
+    level=logging.INFO,
+    datefmt='%Y-%m-%d %H:%M:%S')
 
 load_dotenv()
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 def send_email(from_email, to_emails, context, subject, content, jenkins_build_url=''):

@@ -1,8 +1,12 @@
 import requests
-from app.miscelaneous.logger import get_logger
+import logging
 
+logging.basicConfig(
+    format='%(asctime)s %(levelname)-8s %(message)s',
+    level=logging.INFO,
+    datefmt='%Y-%m-%d %H:%M:%S')
 
-logger = get_logger(__file__)
+logger = logging.getLogger(__name__)
 
 DBX_ORACLE_HISTORY_PAGE_URL="https://www.devart.com/dbx/oracle/revision_history.html"
 DBX_ORACLE_HISTORY_PAGE_LAST_SIZE=23529
