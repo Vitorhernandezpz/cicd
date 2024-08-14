@@ -1,6 +1,10 @@
 import os
 import subprocess
 import logging
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 
 logger = logging.getLogger(__name__)
@@ -14,32 +18,32 @@ def execute_git_command(git_operation:str, args: list = []):
     command_line.extend(args)
     subprocess.run(command_line)
 
+def execute(cmd):
+    popen = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
+    for stdout_line in iter(popen.stdout.readline, ""):
+        yield stdout_line 
+    popen.stdout.close()
+    return_code = popen.wait()
+    if return_code:
+        raise subprocess.CalledProcessError(return_code, cmd)
+
+
+
 
 def clone():
-    repo_urls = [f'https://git.senior.com.br/gko/{project.strip()}.git' 
-    for project in str(os.getenv('PROJECTS')).split(',')
-    ]
-    for repo_url in repo_urls:
+    repo_tokens = str(os.getenv('PROJECTS_TOKENS')).split(',')
+    for i, project in enumerate(str(os.getenv('PROJECTS')).split(',')):
+        repo_url = f'https://oauth2:{repo_tokens[i]}@git.senior.com.br/gko/{project.strip()}.git' 
         repo_name = repo_url.split('/')[-1].replace('.git', '')
         clone_dir = f"{directory}/{repo_name}"
+        
+        if not os.path.exists(f'{clone_dir}/.git'):
+            logger.warning(f'Cloning project "{repo_name}"...')
+            
+            for output_line in execute (["git", "clone", repo_url, clone_dir]):
+                logger.warning(output_line, end="")
 
 
-#  Metodo clone repo clonedir
-        result = subprocess.run(
-            ["git", "clone", repo_url, clone_dir],
-            capture_output=True, text=True)
-
-        if result.returncode == 0:
-            logger.info(
-                f"Clone of the repository {repo_name} carried out sucessufully"
-                )
-        else:
-            logger.error(
-                f"Error when cloning repository {repo_name}: {result.stderr}"
-                )
-
-
-clone()
 
 
 def pull():
@@ -65,15 +69,18 @@ def pull():
             logger.error(f"Unexpected error when accessing {d}: {e}")
 
 
-pull()
 
 
-def checkout(branches: list):
-    for branch in branches:
-        execute_git_command('checkout', [branch])
-branch_name = os.getenv('ENVIRONMENT', 'homolog,develop,master').split(',')
+def checkout():
+    for project in str(os.getenv('PROJECTS')).split(','):
+        branch = os.getenv('ENVIRONMENT')
+        
+        logger.warning(f'Doing checkout project "{project}" on branch "{branch}"...')
+        os.chdir(f'{directory}/{project}')
+        
+        for output_line in execute ( ["git", "checkout", branch]):
+            logger.warning(output_line, end="")
 
-checkout(branch_name)
 
 
 def git_create_tag(tag_name: str, message: str = ''):
@@ -87,7 +94,7 @@ def git_create_tag(tag_name: str, message: str = ''):
 def push_tag(tag_name: str, message: str = ''):
     git_create_tag(tag_name, message)
     execute_git_command('push', ['origin', tag_name])
-
+'''
 try:
     push_tag('v1-2', 'Teste novo')
     logger.info("Tag created and pushed successfully!")
@@ -104,5 +111,5 @@ try:
 except subprocess.CalledProcessError as e:
     logger.error(f"Error merge: {e}")
 
-
+'''
 
