@@ -1,6 +1,6 @@
 import os
 import subprocess
-from miscelaneous.logger import get_logger
+from app.miscelaneous.logger import get_logger
 
 from dotenv import load_dotenv
 

@@ -1,0 +1,56 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Sendmail",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app/miscelaneous/send_mail.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "-f",
+                "jenkins.gko@senior.com.br",
+                "-t",
+                "nascimento.rodolpho@senior.com.br,debora.silva@senior.com.br",
+                "-c",
+                "success",
+                "-s",
+                "Assunto",
+                "-m",
+                "Mensagem"
+            ]
+        },
+        {
+            "name": "01 - Validate settings",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "module": "app.main",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "validate_settings"
+            ]
+        },
+        {
+            "name": "02 - Gitlab operations",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "module": "app.main",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "gitlab_operations"
+            ]
+        }
+    ]
+}

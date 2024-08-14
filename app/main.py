@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 import os
 import argparse
-from builder.setup.validate_settings import (
+from app.builder.setup.validate_settings import (
     ENV_EVENTUAL,
     ENV_HOMOLOG,
     ENV_PRODUCTION,
@@ -9,7 +9,7 @@ from builder.setup.validate_settings import (
     validade_infos_homologation_compile,
     validate_infos_production_compile,
     validade_infos_eventual_compile)
-from builder.version_control.gitlab import (
+from app.builder.version_control.gitlab import (
     clone,
     checkout,
     pull

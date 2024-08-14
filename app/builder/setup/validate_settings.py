@@ -1,11 +1,15 @@
 import os
+from app.miscelaneous.logger import get_logger
 
 ENV_HOMOLOG = 'homolog'
 ENV_PRODUCTION = 'develop'
 ENV_EVENTUAL = 'eventual'
 
 
+logger = get_logger(__file__)
+
 def validate_basic_infos():
+    logger.info('Validating basic infos')
     environment_env = [
         'VERSIONS_HOMOLOGATION',
         'VERSIONS_PRODUCTION',
@@ -36,6 +40,7 @@ def validate_basic_infos():
 
 def validate_infos_production_compile():
     validate_basic_infos()
+    logger.info('Validating production_compile infos')
     environment = os.getenv('ENVIRONMENT')
     versions_production = str(os.getenv("VERSIONS_PRODUCTION", "").split(";"))
 
@@ -47,6 +52,7 @@ def validate_infos_production_compile():
 
 def validade_infos_homologation_compile():
     validate_basic_infos()
+    logger.info('Validating homologation_compile infos')
     environment = os.getenv("ENVIRONMENT")
     versions_homologation = str(
         os.getenv("VERSIONS_HOMOLOGATION", "").split(";"))
@@ -60,6 +66,7 @@ def validade_infos_homologation_compile():
 
 def validade_infos_eventual_compile():
     validate_basic_infos()
+    logger.info('Validating eventual_compile infos')
     environment = os.getenv("ENVIRONMENT")
 
     if environment != ENV_EVENTUAL:

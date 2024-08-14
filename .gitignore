@@ -168,5 +168,4 @@ __pycache__/
 #.idea/
 
 # Folder debug VSCODE
-.vscode
 .pystest_cache

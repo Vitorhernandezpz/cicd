@@ -2,11 +2,10 @@ import os
 from sendgrid import SendGridAPIClient
 from sendgrid.helpers.mail import Mail
 import argparse
-import logging
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from miscelaneous.logger import get_logger
+from app.miscelaneous.logger import get_logger
 
 load_dotenv()
 
