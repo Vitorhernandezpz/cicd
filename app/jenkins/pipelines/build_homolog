@@ -7,11 +7,19 @@ pipeline {
     }
 
     stages {
-        stage('Validando configurações básicas') {
+        stage('Validando as configurações básicas') {
             steps {
                 echo 'Validando configurações básicas...'
                 bat '''
                 C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
+                '''
+            }
+        }
+        stage('Atualizando os repositórios locais do Gitlab') {
+            steps {
+                echo 'Baixando e atualizando os repositórios locais...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
                 '''
             }
         }
