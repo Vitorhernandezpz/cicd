@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 import os
 import argparse
-from app.builder.setup.validate_settings import (
+from builder.setup.validate_settings import (
     ENV_EVENTUAL,
     ENV_HOMOLOG,
     ENV_PRODUCTION,
@@ -9,16 +9,21 @@ from app.builder.setup.validate_settings import (
     validade_infos_homologation_compile,
     validate_infos_production_compile,
     validade_infos_eventual_compile)
-from app.builder.version_control.gitlab import (
+from builder.version_control.gitlab import (
     clone,
     checkout,
     pull
 )
+
+from builder.setup.delphi import check_delphi_files
+from builder.runners.delphi import compile_delphi
     
 
 
-STEP_VALIDATE_SETTINGS = 'validate_settings'
-STEP_GITLAB_OPERATIONS = 'gitlab_operations'
+STEP_01_VALIDATE_SETTINGS = 'validate_settings'
+STEP_02_GITLAB_OPERATIONS = 'gitlab_operations'
+STEP_03_DELPHI_SETUP = 'delphi_setup'
+STEP_04_DELPHI_RUN = 'delphi_run'
 
 load_dotenv()
 
@@ -44,6 +49,12 @@ def gitlab_operations():
     pull()
 
 
+def delphi_setup():
+    check_delphi_files()
+    
+def delphi_run():
+    compile_delphi()    
+
 
 
 if __name__ == '__main__':
@@ -59,15 +70,24 @@ if __name__ == '__main__':
                         "--step", 
                         type=str, 
                         help="Step to run",
-                        choices=[STEP_VALIDATE_SETTINGS, STEP_GITLAB_OPERATIONS],
+                        choices=[STEP_01_VALIDATE_SETTINGS,
+                                 STEP_02_GITLAB_OPERATIONS,
+                                 STEP_03_DELPHI_SETUP,
+                                 STEP_04_DELPHI_RUN],
                         required=True)    
     args = parser.parse_args()
     
     os.environ['ENVIRONMENT'] = args.environment
     
-    if args.step == STEP_VALIDATE_SETTINGS:
+    if args.step == STEP_01_VALIDATE_SETTINGS:
         validate_settings()
         
-    if args.step == STEP_GITLAB_OPERATIONS:
-        gitlab_operations()    
+    if args.step == STEP_02_GITLAB_OPERATIONS:
+        gitlab_operations() 
+        
+    if args.step == STEP_03_DELPHI_SETUP:
+        delphi_setup()       
+        
+    if args.step == STEP_04_DELPHI_RUN:
+        delphi_run()     
 

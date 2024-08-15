@@ -1,9 +1,9 @@
 import os 
 import logging
 from dotenv import load_dotenv
+from miscelaneous.logger import get_logger
 
-
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def validate_paths(expected_paths):
@@ -37,3 +37,9 @@ def check_paths():
     
     for path, status in results.items():
         logging.warning(f'{path}: {status}')
+        
+        
+        
+def check_delphi_files():
+    # To be implemented
+    pass  
