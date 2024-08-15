@@ -30,7 +30,7 @@
             "request": "launch",
             "console": "integratedTerminal",
             "justMyCode": false,
-            "module": "app.main",
+            "program": "${workspaceFolder}/app/main.py",
             "args": [
                 "-e",
                 "homolog",
@@ -44,12 +44,40 @@
             "request": "launch",
             "console": "integratedTerminal",
             "justMyCode": false,
-            "module": "app.main",
+            "program": "${workspaceFolder}/app/main.py",
             "args": [
                 "-e",
                 "homolog",
                 "-s",
                 "gitlab_operations"
+            ]
+        },
+        {
+            "name": "03 - Delphi setup",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delphi_setup"
+            ]
+        },
+        {
+            "name": "04 - Run Delphi",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delphi_run"
             ]
         }
     ]

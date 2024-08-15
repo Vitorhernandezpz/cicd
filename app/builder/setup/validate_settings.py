@@ -1,5 +1,5 @@
 import os
-from app.miscelaneous.logger import get_logger
+from miscelaneous.logger import get_logger
 
 ENV_HOMOLOG = 'homolog'
 ENV_PRODUCTION = 'develop'
