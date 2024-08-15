@@ -64,6 +64,7 @@ if __name__ == '__main__':
                         "--environment", 
                         type=str, 
                         help="Environment to build",
+                        choices=[ENV_HOMOLOG, ENV_PRODUCTION, ENV_EVENTUAL]
                         required=True)
     
     parser.add_argument("-s", 

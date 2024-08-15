@@ -10,7 +10,7 @@ load_dotenv()
 
 PACKAGES_PROJECT = 'likeon'
 LIB_PROJECT = 'lib'
-WFRETE4_PROJECT = 'lib'
+WFRETE4_PROJECT = 'wfrete4'
 BASE_LIBS_DELPHI = '/wfrete4/Bibliotecas GKO FRETE.groupproj'
 
 
@@ -73,7 +73,7 @@ def set_file_version(filepath, version):
 def set_delphi_compile_env_vars():
     os.environ['BDS'] = 'C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0'
     os.environ['BDSCOMMONDIR'] = 'C:\\Users\\Public\\Documents\\RAD Studio\\9.0'
-    os.environ['FrameworkDir'] = 'C:\\Windows\\Microsoft.NET\\Framework\\v3.5'
+    os.environ["FrameworkDir"] = 'C:\\Windows\\Microsoft.NET\\Framework\\v3.5'
     os.environ['FrameworkVersion'] = 'v3.5'
     os.environ['FrameworkSDKDir'] = ''
     os.environ['PATH'] = '%FrameworkDir%;%FrameworkSDKDir%;C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0\\bin;C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0\\bin64;%PATH%'
@@ -85,7 +85,7 @@ def compile_packages(project):
     project_file = f'{directory}\\FreteWin\\WFRETE4\\Bibliotecas GKO FRETE.groupproj'
     logger.info(f'Compiling packages project "{project}". Project file: {project_file}')
     
-    commandline = [f'{os.getenv('FrameworkDir')}\\MSBuild.exe',
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
@@ -103,7 +103,7 @@ def compile_lib_projects(project, version):
     set_file_version(project_file, version)
     
     logger.info(f'Compiling project "{project}". Project file: {project_file}')
-    commandline = [f'{os.getenv('FrameworkDir')}\\MSBuild.exe',
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
@@ -120,7 +120,7 @@ def compile_wfrete4_projects(project, version):
     set_file_version(project_file, version)
     
     logger.info(f'Compiling project "{project}". Project file: {project_file}')
-    commandline = [f'{os.getenv('FrameworkDir')}\\MSBuild.exe',
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
@@ -133,7 +133,7 @@ def compile_wfrete4_projects(project, version):
 
 
 def display_output(display):
-    logger.info('################################## *********************************** ###################################')
+    logger.info('\n\n################################## *********************************** ###################################')
     logger.info(f'################################## {display.center(35)} ###################################')
     logger.info('################################## *********************************** ###################################')
     
