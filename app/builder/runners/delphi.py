@@ -2,6 +2,7 @@ import os
 import re
 from miscelaneous.logger import get_logger
 from miscelaneous.shell_utils import execute_shell
+import builder.setup.validate_settings as vs
 from dotenv import load_dotenv
 
 logger = get_logger(__file__)
@@ -55,7 +56,7 @@ def set_file_version(filepath, version):
     release = os.getenv('RELEASE_VERSION')
     build = os.getenv('BUILD_VERSION')
     
-    logger.info(f'Defining version {major}.{minor}.{build}.{release} for project file: {filepath}')
+    logger.info(f'Defining version {major}.{minor}.{release}.{build} for project file: {filepath}')
     
     with open(filepath, 'r', encoding="utf-8") as file:
         file_content = file.read()
@@ -80,6 +81,21 @@ def set_delphi_compile_env_vars():
     os.environ['LANGDIR'] = 'EN'
 
 
+def set_output_bin(project_file, version):
+    outputbin = f"{os.getenv('OUTPUTBIN')}/Vr{version}"
+    logger.info(f'Defining output bin ({outputbin}) for project file: {project_file}')
+    
+    with open(project_file, 'r', encoding="utf-8") as file:
+        file_content = str(file.read())
+        
+    key1 = '<DCC_ExeOutput>..\\Bin</DCC_ExeOutput>'
+    key2 = '<DCC_ExeOutput>Bin</DCC_ExeOutput>'
+    outputbin = f'<DCC_ExeOutput>{outputbin}</DCC_ExeOutput>'
+    file_content = file_content.replace(key1, outputbin).replace(key2, outputbin)
+
+    with open(project_file, 'w', encoding="utf-8") as file:
+        file.write(file_content)
+
 
 def compile_packages(project):
     project_file = f'{directory}\\FreteWin\\WFRETE4\\Bibliotecas GKO FRETE.groupproj'
@@ -93,7 +109,9 @@ def compile_packages(project):
         for output_line in execute_shell(commandline):
             logger.info(output_line)
     except Exception as e:
-        logger.error(f'Fail to compile packages file {project_file}. Message: {e}')        
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message) 
+        raise AssertionError(message)       
 
 
 
@@ -102,6 +120,8 @@ def compile_lib_projects(project, version):
     
     set_file_version(project_file, version)
     
+    set_output_bin(project_file, version)
+    
     logger.info(f'Compiling project "{project}". Project file: {project_file}')
     commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
                    project_file,
@@ -111,7 +131,9 @@ def compile_lib_projects(project, version):
         for output_line in execute_shell(commandline):
             logger.info(output_line)
     except Exception as e:
-        logger.error(f'Fail to compile packages file {project_file}. Message: {e}')
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
         
         
 def compile_wfrete4_projects(project, version):
@@ -119,6 +141,8 @@ def compile_wfrete4_projects(project, version):
     
     set_file_version(project_file, version)
     
+    set_output_bin(project_file, version)
+    
     logger.info(f'Compiling project "{project}". Project file: {project_file}')
     commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
                    project_file,
@@ -128,12 +152,15 @@ def compile_wfrete4_projects(project, version):
         for output_line in execute_shell(commandline):
             logger.info(output_line)
     except Exception as e:
-        logger.error(f'Fail to compile packages file {project_file}. Message: {e}')        
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)        
+        raise AssertionError(message)
 
 
 
 def display_output(display):
-    logger.info('\n\n################################## *********************************** ###################################')
+    logger.info('\n\n')
+    logger.info('################################## *********************************** ###################################')
     logger.info(f'################################## {display.center(35)} ###################################')
     logger.info('################################## *********************************** ###################################')
     
@@ -145,7 +172,15 @@ def compile_projects():
     compile_packages(PACKAGES_PROJECT)
     display_output(f'ending compile packages {PACKAGES_PROJECT}')
     
-    versions = str(os.getenv('VERSIONS_HOMOLOGATION')).split(',')
+    versions = []
+    match os.getenv('ENVIRONMENT'):
+        case vs.ENV_HOMOLOG:
+            versions = str(os.getenv('VERSIONS_HOMOLOGATION')).split(',') 
+        case vs.ENV_PRODUCTION:
+            versions = str(os.getenv('VERSIONS_PRODUCTION')).split(',')     
+        case _:
+            pass 
+        
     for version in versions:
         display_output(f'starting compile project {LIB_PROJECT} v{version}')
         compile_lib_projects(LIB_PROJECT, version)
