@@ -7,19 +7,35 @@ pipeline {
     }
 
     stages {
-        stage('Validando as configurações básicas') {
+        stage('Validating basic settings') {
             steps {
-                echo 'Validando configurações básicas...'
+                echo 'Validating basic settings...'
                 bat '''
                 C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
                 '''
             }
         }
-        stage('Atualizando os repositórios locais do Gitlab') {
+        stage('Updating local repo from Gitlab') {
             steps {
-                echo 'Baixando e atualizando os repositórios locais...'
+                echo 'Updating local repo from Gitlab...'
                 bat '''
                 C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
+                '''
+            }
+        }
+        stage('Applying Delphi setup') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_setup
+                '''
+            }
+        }
+        stage('Compiling projects') {
+            steps {
+                echo 'Compiling projects...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_run
                 '''
             }
         }
