@@ -2,9 +2,10 @@ import os
 import logging
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
+from miscelaneous.shell_utils import execute_shell
 
 logger = get_logger(__name__)
-
+directory = os.getenv('GKOFRETEDIR')
 
 def validate_paths(expected_paths):
 
@@ -43,3 +44,7 @@ def check_paths():
 def check_delphi_files():
     # To be implemented
     pass  
+
+def delete_dcus():
+    comand = f'DEL /F/S *.dcu > NUL'
+    execute_shell(f'cd {os.getenv(directory)} && {comand}')
