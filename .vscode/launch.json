@@ -25,6 +25,14 @@
             ]
         },
         {
+            "name": "Python Debugger: Web App",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app/web/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+        },
+        {
             "name": "01 - Validate settings",
             "type": "debugpy",
             "request": "launch",
