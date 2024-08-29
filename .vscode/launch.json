@@ -25,10 +25,22 @@
             ]
         },
         {
-            "name": "Python Debugger: Web App",
+            "name": "Python Debugger: Web App (file)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/app/web/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "-e",
+                "prod"
+            ]
+        },
+        {
+            "name": "Python Debugger: Web App (module)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "app.web:main",
             "console": "integratedTerminal",
             "justMyCode": false,
         },
