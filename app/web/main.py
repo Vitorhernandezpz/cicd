@@ -7,6 +7,7 @@ import argparse
 from waitress import serve
 #from application.authentication import create_jwt
 import logging
+import os
 
 app = Flask(__name__)    
 config = dotenv_values()    
@@ -39,6 +40,6 @@ if __name__ == "__main__":
     if args.environment == 'debug':
         app.run(debug=False)
     else:
-        serve(app, host='0.0.0.0', port=8080) 
+        serve(app, host='0.0.0.0', port=int(os.getenv('WEBAPP_PORT', 5000))) 
     
 
