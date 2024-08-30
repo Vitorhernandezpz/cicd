@@ -6,7 +6,7 @@ from database import init_database
 import argparse
 from waitress import serve
 #from application.authentication import create_jwt
-
+import logging
 
 app = Flask(__name__)    
 config = dotenv_values()    
@@ -18,6 +18,8 @@ init_database(app)
 
 
 
+logger = logging.getLogger('waitress')
+logger.setLevel(logging.INFO)
 
 
 

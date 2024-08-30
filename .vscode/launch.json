@@ -33,16 +33,8 @@
             "justMyCode": false,
             "args": [
                 "-e",
-                "prod"
+                "debug"
             ]
-        },
-        {
-            "name": "Python Debugger: Web App (module)",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "app.web:main",
-            "console": "integratedTerminal",
-            "justMyCode": false,
         },
         {
             "name": "Python Debugger: Check 3dParty",
