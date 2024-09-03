@@ -57,7 +57,8 @@ def delete_dcus(directory):
     commandline = 'del /F /S *.dcu > NUL'
     
     try:
-         for dcus in execute_shell(commandline):
+         for dcus in directory:
+            execute_shell(commandline)
             logger.info(dcus)
     except Exception as e:
         message = f'Fail to delete dcus. Message: {e}'

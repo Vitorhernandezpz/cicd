@@ -94,6 +94,3 @@ def create_dictionary():
         create_dic_sqlserver(version)
         create_dic_oracle(version)
 
-
-
-
