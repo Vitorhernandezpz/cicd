@@ -12,7 +12,8 @@ logger = get_logger(__name__)
 
 
 directory = os.getenv('GKOFRETEDIR')
-
+release = os.getenv('RELEASE_VERSIOM')
+build = os.getenv('BUILD_VERSIOM')
 
 
 def execute_git_command(git_operation:str, args: list = []):
@@ -73,22 +74,11 @@ def git_create_tag(tag_name: str, message: str = ''):
 def push_tag(tag_name: str, message: str = ''):
     git_create_tag(tag_name, message)
     execute_git_command('push', ['origin', tag_name])
-'''
-try:
-    push_tag('v1-2', 'Teste novo')
-    logger.info("Tag created and pushed successfully!")
-
-except subprocess.CalledProcessError as e:
-    logger.error(f"Error creating or pushing the tag: {e}")
 
 
-def merge_branch(branch_name: str):
-    execute_git_command('merge', [branch_name])
-try:
-    merge_branch('')
-    logger.info("Merge completed successfully!")
-except subprocess.CalledProcessError as e:
-    logger.error(f"Error merge: {e}")
+def commit():
+    execute_git_command('commit', ['-m', f'Update Release {release}.{build}'])
 
-'''
 
+def restore():
+    execute_git_command('restore . ')

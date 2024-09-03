@@ -4,6 +4,7 @@ from miscelaneous.logger import get_logger
 from miscelaneous.shell_utils import execute_shell
 import builder.setup.validate_settings as vs
 from dotenv import load_dotenv
+from builder.setup.delphi import delete_dcus
 
 logger = get_logger(__file__)
 
@@ -13,6 +14,7 @@ PACKAGES_PROJECT = 'likeon'
 LIB_PROJECT = 'lib'
 WFRETE4_PROJECT = 'wfrete4'
 BASE_LIBS_DELPHI = '/wfrete4/Bibliotecas GKO FRETE.groupproj'
+SCF_PROJECT = 'scf'
 
 
 directory = os.getenv('GKOFRETEDIR')
@@ -34,6 +36,7 @@ def extract_xml_tag_content(content, tag_ini, tag_end):
     start = content.find(tag_ini)
     end = content.find(tag_end)
     return str(content[start:-(total-end-len(tag_end))])
+
 
 def handle_version_info_tag(content, major, minor, release, build):
     old_value_substring = extract_xml_tag_content(content, '<VerInfo_Keys>', '</VerInfo_Keys>')
@@ -71,6 +74,7 @@ def set_file_version(filepath, version):
         file.write(file_content)
 
 
+# Poderiamos definir issono DOTENV?
 def set_delphi_compile_env_vars():
     os.environ['BDS'] = 'C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0'
     os.environ['BDSCOMMONDIR'] = 'C:\\Users\\Public\\Documents\\RAD Studio\\9.0'
@@ -157,6 +161,26 @@ def compile_wfrete4_projects(project, version):
         raise AssertionError(message)
 
 
+def compile_scf_projects(project, version):
+    project_file = f'{directory}\Scf\scf-win-srv\SCF_WIN_SRV_{version}.droj'
+    
+    set_file_version(project_file, version)
+    
+    set_output_bin(project_file, version)
+    
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
+                   project_file,
+                   '/p:Configuration=Release',
+                   '/t:Build']
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+    except Exception as e:
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
+
 
 def display_output(display):
     logger.info('\n\n')
@@ -202,6 +226,6 @@ def compile_delphi():
 
     set_delphi_compile_env_vars()
     
-    # Delete del *.dcu /s del *.~??? /s
+    delete_dcus(directory)
     
     compile_projects()

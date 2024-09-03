@@ -2,8 +2,12 @@ import os
 import logging
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
+from miscelaneous.shell_utils import execute_shell
+import subprocess
 
 logger = get_logger(__name__)
+path_dictionary = os.getenv('PATH_DICTONARY')
+directory = os.getenv('GKOFRETEDIR')
 
 
 def validate_paths(expected_paths):
@@ -42,4 +46,20 @@ def check_paths():
         
 def check_delphi_files():
     # To be implemented
-    pass  
+    pass
+
+
+def delete_dcus(directory):
+    if not os.path.isdir(directory):
+        logging.error(f'The direcotry {directory} do not exist')
+    
+    os.chdir(directory)
+    commandline = 'del /F /S *.dcu > NUL'
+    
+    try:
+         for dcus in execute_shell(commandline):
+            logger.info(dcus)
+    except Exception as e:
+        message = f'Fail to delete dcus. Message: {e}'
+        logger.error(message) 
+        raise AssertionError(message)

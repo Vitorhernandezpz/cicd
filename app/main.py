@@ -12,11 +12,13 @@ from builder.setup.validate_settings import (
 from builder.version_control.gitlab import (
     clone,
     checkout,
-    pull
+    pull,
+    restore
 )
 
 from builder.setup.delphi import check_delphi_files
 from builder.runners.delphi import compile_delphi
+from builder.runners.dictionary import create_dictionary
     
 
 
@@ -24,6 +26,7 @@ STEP_01_VALIDATE_SETTINGS = 'validate_settings'
 STEP_02_GITLAB_OPERATIONS = 'gitlab_operations'
 STEP_03_DELPHI_SETUP = 'delphi_setup'
 STEP_04_DELPHI_RUN = 'delphi_run'
+STEP_05_CREATE_DICTONARY = 'create_dictonary'
 
 load_dotenv()
 
@@ -45,6 +48,7 @@ def validate_settings():
 
 def gitlab_operations():
     clone()
+    restore()
     checkout()
     pull()
 
@@ -74,7 +78,8 @@ if __name__ == '__main__':
                         choices=[STEP_01_VALIDATE_SETTINGS,
                                  STEP_02_GITLAB_OPERATIONS,
                                  STEP_03_DELPHI_SETUP,
-                                 STEP_04_DELPHI_RUN],
+                                 STEP_04_DELPHI_RUN,
+                                 STEP_05_CREATE_DICTONARY],
                         required=True)    
     args = parser.parse_args()
     
@@ -91,4 +96,7 @@ if __name__ == '__main__':
         
     if args.step == STEP_04_DELPHI_RUN:
         delphi_run()     
+
+    if args.step == STEP_05_CREATE_DICTONARY:
+        create_dictionary()
 
