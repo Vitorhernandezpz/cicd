@@ -99,6 +99,20 @@
                 "-s",
                 "delphi_run"
             ]
+        },
+        {
+            "name": "05 - Create Dictonary",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "create_dictonary"
+            ]
         }
     ]
 }
