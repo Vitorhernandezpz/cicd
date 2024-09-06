@@ -48,9 +48,10 @@ def validate_settings():
 
 def gitlab_operations():
     clone()
-    restore()
     checkout()
+    restore()
     pull()
+    # git log -1
 
 
 def delphi_setup():
