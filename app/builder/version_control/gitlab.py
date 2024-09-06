@@ -20,7 +20,13 @@ def execute_git_command(git_operation:str, args: list = []):
     command_line = ['git']
     command_line.append(git_operation)
     command_line.extend(args)
-    subprocess.run(command_line)
+    try:
+        for output_line in execute_shell(command_line):
+            logger.info(output_line)
+    except Exception as e:
+        message = f'Fail on execute git operation {git_operation}. Message: {e}'
+        logger.error(message) 
+        raise AssertionError(message) 
 
 
 def get_project_path(project):
@@ -39,9 +45,8 @@ def clone():
         
         if not os.path.exists(f'{clone_dir}/.git'):
             logger.info(f'Cloning project "{repo_name}"...')
-            
-            for output_line in execute_shell(["git", "clone", repo_url, clone_dir]):
-                logger.info(output_line)
+            execute_git_command("clone", [repo_url, clone_dir])
+
 
 def pull():
     for project in str(os.getenv('PROJECTS')).split(','):
@@ -49,9 +54,8 @@ def pull():
         
         logger.info(f'Pulling project "{project}" from branch "{branch}"...')
         os.chdir(get_project_path(project))
-        
-        for output_line in execute_shell( ["git", "pull"]):
-            logger.info(output_line)
+        execute_git_command("pull")
+
 
 def checkout():
     for project in str(os.getenv('PROJECTS')).split(','):
@@ -60,8 +64,8 @@ def checkout():
         logger.info(f'Doing checkout project "{project}" from branch "{branch}"...')
         os.chdir(get_project_path(project))
         
-        for output_line in execute_shell( ["git", "checkout", branch]):
-            logger.info(output_line)
+        execute_git_command("checkout", [branch])
+
 
 def git_create_tag(tag_name: str, message: str = ''):
     if message:
@@ -81,4 +85,12 @@ def commit():
 
 
 def restore():
-    execute_git_command('restore . ')
+    for project in str(os.getenv('PROJECTS')).split(','):
+        branch = os.getenv('ENVIRONMENT')
+        
+        logger.info(f'Doing restore project "{project}" from branch "{branch}"...')
+        os.chdir(get_project_path(project))
+        execute_git_command("restore", ["."])
+        
+        
+
