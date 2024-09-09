@@ -33,10 +33,10 @@ def validate_basic_infos():
     order_project = os.getenv("PROJECTS")
     if order_project != os.getenv("PROJECTS"):
         raise Exception("Order must be: 'likeon, wfrete4, lib, scf'")
-    
+
     if len(str(os.getenv("PROJECTS")).split(',')) != len(str(os.getenv("PROJECTS_TOKENS")).split(',')):
         raise Exception("Projects tokens doesn't match with number of projects")
-    
+
 
 
 def validate_infos_production_compile():

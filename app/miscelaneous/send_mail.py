@@ -23,7 +23,7 @@ def send_email(from_email, to_emails, context, subject, content, jenkins_build_u
     mail_template = 'mail_error.html' if context=='error' else 'mail_success.html'
     file_path = Path(__file__)
     template_folder = f'{file_path.parent.parent}/templates/{mail_template}'
-    
+
     with open(template_folder, 'r', encoding='utf-8') as file:
         email_body = file.read().replace("%content%", content).replace("%attachment_url%", 
                                                                        f'{jenkins_build_url}consoleText')
@@ -50,50 +50,50 @@ def send_email(from_email, to_emails, context, subject, content, jenkins_build_u
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    
-    parser.add_argument("-f", 
-                        "--from_email", 
-                        type=str, 
+
+    parser.add_argument("-f",
+                        "--from_email",
+                        type=str,
                         help="From email",
                         required=True)
-    
-    parser.add_argument("-t", 
-                        "--to_emails", 
-                        type=str, 
+
+    parser.add_argument("-t",
+                        "--to_emails",
+                        type=str,
                         help="Emails to send",
                         required=True)
-    
-    parser.add_argument("-c", 
-                        "--context", 
-                        type=str, 
+
+    parser.add_argument("-c",
+                        "--context",
+                        type=str,
                         help="Email context",
                         choices=['error', 'success'],
                         required=True)
-    
-    parser.add_argument("-s", 
-                        "--subject", 
-                        type=str, 
+
+    parser.add_argument("-s",
+                        "--subject",
+                        type=str,
                         help="Subject",
                         required=True)
-     
-    parser.add_argument("-m", 
-                        "--message", 
-                        type=str, 
+
+    parser.add_argument("-m",
+                        "--message",
+                        type=str,
                         help="Message in text format",
                         required=True)
-    
-    parser.add_argument("-a", 
-                        "--attachment_url", 
-                        type=str, 
+
+    parser.add_argument("-a",
+                        "--attachment_url",
+                        type=str,
                         help="Jenkins Log URL",
                         required=False,
-                        default="")    
-    
+                        default="")
+
     args = parser.parse_args()
 
-    send_email(args.from_email, 
-               str(args.to_emails).split(","), 
-               args.context, 
-               args.subject, 
+    send_email(args.from_email,
+               str(args.to_emails).split(","),
+               args.context,
+               args.subject,
                args.message,
                args.attachment_url)

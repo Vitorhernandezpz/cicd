@@ -1,4 +1,4 @@
-import os 
+import os
 import shutil
 from dotenv import load_dotenv
 from miscelaneous.shell_utils import execute_shell
@@ -34,7 +34,7 @@ def create_dic_sqlserver(version):
         for drive in DRIVER_SQL_SERVER:
             logger.info(f'Generating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
-            
+     
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:
@@ -47,7 +47,7 @@ def create_dic_oracle(version):
         for drive in DRIVER_ORACLE:
             logger.info(f'Generating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
-            
+
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:
@@ -59,16 +59,16 @@ def get_dictionary_executable():
 
     SOURCE_FOLDER = 'S:/Desenvolvimento/Sistemas/FreteWin/WFrete4/Dicionario'
     FILES_TO_GET = [DIC_EXE, 'PDic.ini', 'dbexpsda40.dll', 'midas.dll']
-    
+
     destiny = f'{directory}/{DIC_LOCAL_FOLDER}'
 
     if not os.path.exists(destiny):
         os.makedirs(destiny)
-    
+
     for file in FILES_TO_GET:
         source_path = os.path.join(SOURCE_FOLDER, file)
         destiny_path = os.path.join(destiny, file)
-        
+
         if os.path.exists(source_path):
             shutil.copy(source_path, destiny_path)
             logger.info(f'File {file} was copied for {destiny_path}')
@@ -79,16 +79,15 @@ def get_dictionary_executable():
 def create_dictionary():
     match os.getenv('ENVIRONMENT', ''):
         case vs.ENV_HOMOLOG:
-            versions = str(os.getenv('VERSIONS_HOMOLOGATION')).split(',') 
+            versions = str(os.getenv('VERSIONS_HOMOLOGATION')).split(',')
         case vs.ENV_PRODUCTION:
-            versions = str(os.getenv('VERSIONS_PRODUCTION')).split(',')   
+            versions = str(os.getenv('VERSIONS_PRODUCTION')).split(',')
         case vs.ENV_EVENTUAL:
-            versions = str(os.getenv('to be define')).split(',')      
+            versions = str(os.getenv('to be define')).split(',')
         case _:
-            pass         
-    
-    get_dictionary_executable()    
-    
+            pass
+    get_dictionary_executable()
+
     for version in versions:
         version = f'{version[:1]}.{version[1:]}'
         create_dic_sqlserver(version)
