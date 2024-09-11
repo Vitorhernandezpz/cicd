@@ -11,7 +11,7 @@ pipeline {
             steps {
                 echo 'Validating basic settings...'
                 bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
                 '''
             }
         }
@@ -19,7 +19,7 @@ pipeline {
             steps {
                 echo 'Updating local repo from Gitlab...'
                 bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
                 '''
             }
         }
@@ -27,7 +27,7 @@ pipeline {
             steps {
                 echo 'Applying Delphi setup...'
                 bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_setup
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_setup
                 '''
             }
         }
@@ -35,7 +35,15 @@ pipeline {
             steps {
                 echo 'Compiling projects...'
                 bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python38\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_run
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_run
+                '''
+            }
+        }
+         stage('Creating Dictonary') {
+            steps {
+                echo 'Creating Dictonary...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s create_dictonary
                 '''
             }
         }
