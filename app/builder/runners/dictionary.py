@@ -34,7 +34,6 @@ def create_dic_sqlserver(version):
         for drive in DRIVER_SQL_SERVER:
             logger.info(f'Generating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
-     
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:

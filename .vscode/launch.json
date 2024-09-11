@@ -113,6 +113,20 @@
                 "-s",
                 "create_dictonary"
             ]
+        },
+        {
+            "name": "06 - Digital Signature",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "digital_signature"
+            ]
         }
     ]
 }
