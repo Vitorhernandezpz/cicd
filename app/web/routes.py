@@ -1,7 +1,7 @@
 from flask import (
-    Blueprint, 
+    Blueprint,
     render_template,
-    request, 
+    request,
     make_response
     )
 import json
@@ -15,15 +15,15 @@ bp = Blueprint("bp", __name__)
 
 def init_routes(app):
     app.register_blueprint(bp)
-    
-    
+
+
 def __handle_error(exception):
-    return make_response(f'Error trying to handle data. Message {str(exception)}' , 400)    
+    return make_response(f'Error trying to handle data. Message {str(exception)}' , 400)
 
 
 @bp.route('/', methods=['GET'])
-def index(): 
-    return render_template('index.html') 
+def index():
+    return render_template('index.html')
 
 
 @bp.route('/trr/result', methods=['POST'])
@@ -37,16 +37,16 @@ def insert():
         db.session.add(trrresult)
         db.session.commit()
         return make_response({"status":"Success"}, 201)
-        
+
     except Exception as e:
         return __handle_error(e)
 
- 
+
 @bp.route('/trr/result', methods=['GET'])
 def list():
     query = TRRResults.query
     query.filter(TRRResults.created_at >= timedelta(days=1))
-    
+
     results = query.all()
     top_last_n = int(request.args.get('top_last_n', 0))
     if top_last_n > 0:

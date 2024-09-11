@@ -9,12 +9,12 @@ from waitress import serve
 import logging
 import os
 
-app = Flask(__name__)    
-config = dotenv_values()    
-app.config.update(config)    
-init_routes(app)    
-Bootstrap(app)    
-init_database(app)    
+app = Flask(__name__)
+config = dotenv_values()
+app.config.update(config)
+init_routes(app)
+Bootstrap(app)
+init_database(app)
 #create_jwt(app)
 
 
@@ -27,19 +27,19 @@ logger.setLevel(logging.INFO)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    
-    parser.add_argument("-e", 
-                        "--environment", 
-                        type=str, 
+
+    parser.add_argument("-e",
+                        "--environment",
+                        type=str,
                         help="Environment to build",
                         choices=['prod', 'debug'],
-                        required=True) 
-    
-    args = parser.parse_args()   
+                        required=True)
+
+    args = parser.parse_args()
 
     if args.environment == 'debug':
         app.run(debug=False)
     else:
-        serve(app, host='0.0.0.0', port=int(os.getenv('WEBAPP_PORT', 5000))) 
-    
+        serve(app, host='0.0.0.0', port=int(os.getenv('WEBAPP_PORT', 5000)))
+
 
