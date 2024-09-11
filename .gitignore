@@ -5,6 +5,8 @@ __pycache__/
 
 # C extensions
 *.so
+# Pasta criada pelo jenkins para deixar log devido ao uso do waitress
+/app/web@tmp/
 
 # Distribution / packaging
 .Python
