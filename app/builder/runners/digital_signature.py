@@ -1,5 +1,3 @@
-import subprocess
-from pathlib import Path
 import os
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
@@ -9,13 +7,16 @@ from builder.runners.delphi import display_output
 load_dotenv()
 logger = get_logger(__name__)
 
-exe_dir = os.getenv("EXE_DIR")
-signtool_path = os.getenv("SIGNTOOL_PATH")
-certificate_path = os.getenv("CERTIFICATE_PATH")
-timestamp_url = os.getenv("TIMESTAM_URL")
+
+executable = "PRScf.exe"
+outputbin = os.getenv("OUTPUTBIN")
+signtool_path = "./app/files/signtool.exe"
+certificate_path = "./app/files/SeniorSistemasSA1.pfx"
+
+timestamp_url =  'http://timestamp.digicert.com'
 certificate_password = os.getenv("CERTIFICATE_PASSWORD")
 
-def sign_executable(file_path, signtool_path, certificate_path, timestamp_url, certificate_password):
+def sign_executable(signtool_path, certificate_path, timestamp_url, certificate_password, exe_path):
 
     commmand = [
         signtool_path,
@@ -24,33 +25,37 @@ def sign_executable(file_path, signtool_path, certificate_path, timestamp_url, c
         "/f", certificate_path,
         "/t", timestamp_url,
         "/p", certificate_password,
-        file_path
+        exe_path,
     ]
 
     try:
         result = execute_shell(commmand)
         output = ''.join(result)
         display_output (
-            f"File signed successfully: {file_path}"
+            f"File signed successfully: {exe_path}"
             f"Output: {output}"
         )
 
     except Exception as e:
         erro_mensage = (
-            f"Error signing the file: {file_path}. "
+            f"Error signing the file: {exe_path}. "
             f"Error output: {e.stderr}"
         )
         logger.error(erro_mensage)
 
-"""
-Precisamos definir onde irá os executaveis quando compilados
-o :parm exe_dir no momento está definido em um path gerenico apenas para testar
-"""
 
-def sign_executable_directory(exe_dir, signtool_path, certificate_path, timestamp_url, certificate_password):
+def list_exe(outputbin, executable):
+    exes = []
+    for root, dirs, files in os.walk(outputbin):
+        for exe in files:
+            if exe == executable:
+                exe_path = os.path.join(root, exe)
+                exes.append(exe_path)
+                sign_executable(signtool_path, certificate_path, timestamp_url, certificate_password, exe_path)
+    return exes
 
-    for file_path in Path(exe_dir).rglob("*.exe"):
-        sign_executable(file_path, signtool_path, certificate_path, timestamp_url, certificate_password)
+founded_exe = list_exe(outputbin, executable)
+
 
 
 

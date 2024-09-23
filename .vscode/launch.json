@@ -127,6 +127,6 @@
                 "-s",
                 "digital_signature"
             ]
-        }
+        },
     ]
 }
