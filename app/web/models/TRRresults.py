@@ -1,20 +1,30 @@
 from sqlalchemy import Column, String, DateTime, Integer
 from database import get_database
-
+from enum import Enum
 db = get_database()
+
+
+
+class StatusEnum(Enum):
+    APROVADO = "Aprovado"
+    REPROVADO = "Reprovado"
+    NAO_TESTADO = "Nao Testado"
 
 class TRRResults(db.Model):
    __tablename__ = 'trrresults'
+   __table_args__ = {"schema": "cicd"}
 
    id = Column(Integer, primary_key=True, autoincrement=True)
-   status = Column(String(100))
+   status = Column(String(100), nullable=False)
    created_at = Column(DateTime, default=db.func.current_timestamp())
+   release = Column(String(8), nullable=False)
 
    @classmethod
    def to_dict(self, data):
       return {
          "status": data.status,
          "id": data.id,
-         "created_at": data.created_at,
+         "created_at": data.created_at.isoformat(),
+         "release": data.release
       }
 

@@ -17,9 +17,14 @@ header {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+header h1 {
+    margin-bottom: 10px;
+    padding: 20px 0;
+}
+
 nav a {
     color: #ffffff;
-    margin: 0 25px;
+    margin: 0 15px;
     text-decoration: none;
     font-weight: bold;
     font-size: 1.1em;
@@ -38,14 +43,45 @@ main {
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
     max-width: 1200px;
     margin: 20px auto;
+    margin-bottom: 80px
 }
 
 footer {
     background-color: #00bfae;
     color: #ffffff;
-    padding: 20px 0;
-    position: fixed;
+    padding: 10px 0;
+    position: relative;
     bottom: 0;
     width: 100%;
     box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #b2dfdb;
+}
+
+table th {
+    background-color: #00bfae;
+    color: #ffffff;
+}
+
+table tr:nth-child(even) {
+    background-color: #e0f2f1;
+}
+
+table tr:hover {
+    background-color: #b2dfdb;
+    color: #ffffff;
+}
+
+table td {
+    color: #00bfae;
 }

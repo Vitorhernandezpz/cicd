@@ -213,7 +213,7 @@ def compile_projects():
 
         display_output(f'starting compile project {WFRETE4_PROJECT} v{version}')
         compile_wfrete4_projects(WFRETE4_PROJECT, version)
-        # commit project file?
+        #  adicionar assinatura digital?
         display_output(f'ending compile project {WFRETE4_PROJECT} v{version}')
 
         # Move output files to bin repo...

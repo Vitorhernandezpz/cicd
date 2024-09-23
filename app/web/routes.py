@@ -2,11 +2,12 @@ from flask import (
     Blueprint,
     render_template,
     request,
-    make_response
+    make_response,
+    jsonify
     )
 import json
-from datetime import timedelta
-from models.TRRresults import TRRResults
+from datetime import datetime, timedelta
+from models.TRRresults import TRRResults, StatusEnum
 from database import get_database
 
 
@@ -23,20 +24,32 @@ def __handle_error(exception):
 
 @bp.route('/', methods=['GET'])
 def index():
-    return render_template('index.html')
+    trr = TRRResults.query.all()
+    return render_template('index.html', trr=trr)
 
+
+@bp.route('/about',  methods=['GET'])
+def about():
+    return render_template('about.html')
 
 @bp.route('/trr/result', methods=['POST'])
 def insert():
-    data = request.data.decode("utf-8")
-    data = json.loads(data)
+    data = request.get_json()
+
+    status_str = data.get("status")
+    release = data.get("release")
+
+    valid_statuses = {status.value for status in StatusEnum}
+
+
+    if status_str not in valid_statuses:
+        return jsonify({"error": "Invalid status value. Must be 'Aprovado', 'Reprovado', or 'Nao Testado'."}), 400
     try:
-        trrresult = TRRResults()
-        trrresult.status = data.get("status", "ok")
+        trrresult = TRRResults(status=status_str, release=release)
         db = get_database()
         db.session.add(trrresult)
         db.session.commit()
-        return make_response({"status":"Success"}, 201)
+        return jsonify({"status":"Success"}), 201
 
     except Exception as e:
         return __handle_error(e)
@@ -44,8 +57,7 @@ def insert():
 
 @bp.route('/trr/result', methods=['GET'])
 def list():
-    query = TRRResults.query
-    query.filter(TRRResults.created_at >= timedelta(days=1))
+    query = TRRResults.query.filter(TRRResults.created_at >= datetime.utcnow() -timedelta(days=1))
 
     results = query.all()
     top_last_n = int(request.args.get('top_last_n', 0))
@@ -53,4 +65,4 @@ def list():
         results = results[-top_last_n:]
 
     output = [TRRResults.to_dict(result) for result in results]
-    return make_response(output, 200)
+    return jsonify(output), 200

@@ -3,23 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <title>DevopsGKO</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index-styles.css') }}">
 </head>
 <body>
     <header>
-        <h1>Welcome to the Main Blueprint!</h1>
+        <h1>SENIOR | GKO - LOGISTICA </h1>
         <nav>
-            <a href="/">Home</a>
+            <a href="/">TRR</a>
             <a href="/about">About</a>
         </nav>
     </header>
     <main>
-        <h2>Home Page</h2>
-        <p>Hello from Main Blueprint!</p>
+        <section>
+            <h2>Resultados TRR</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Status</th>
+                        <th>Release</th>
+                        <th>Criado em</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in trr %}
+                    <tr>
+                        <td>{{ result.id }}</td>
+                        <td>{{ result.status }}</td>
+                        <td>{{ result.release }}</td>
+                        <td>{{ result.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
     </main>
     <footer>
-        <p>&copy; 2024 Your Flask App</p>
+        <p>&copy; 2024 Projeto DevOps</p>
     </footer>
 </body>
 </html>

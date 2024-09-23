@@ -17,17 +17,20 @@ from builder.version_control.gitlab import (
     log
 )
 from builder.runners.digital_signature import (
-    exe_dir,
     signtool_path,
     certificate_path,
     timestamp_url,
     certificate_password,
+    outputbin,
+    list_exe,
+    executable,
+    exe_path,
 )
 
 from builder.setup.delphi import check_delphi_files
 from builder.runners.delphi import compile_delphi
 from builder.runners.dictionary import create_dictionary
-from builder.runners.digital_signature import sign_executable, sign_executable_directory
+from builder.runners.digital_signature import  sign_executable, list_exe
 
 
 
@@ -91,7 +94,8 @@ if __name__ == '__main__':
                                  STEP_03_DELPHI_SETUP,
                                  STEP_04_DELPHI_RUN,
                                  STEP_05_CREATE_DICTONARY,
-                                 STEP_06_DIGITAL_SIGNATURE],
+                                 STEP_06_DIGITAL_SIGNATURE,
+                                 ],
                         required=True)
     args = parser.parse_args()
 
@@ -113,5 +117,7 @@ if __name__ == '__main__':
         create_dictionary()
 
     if args.step == STEP_06_DIGITAL_SIGNATURE:
-        sign_executable_directory(exe_dir, signtool_path, certificate_path, timestamp_url, certificate_password)
+        list_exe(outputbin, executable)
+        sign_executable(signtool_path, certificate_path, timestamp_url, certificate_password,exe_path)
+
 
