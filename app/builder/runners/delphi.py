@@ -68,7 +68,7 @@ def set_file_version(filepath, version):
     file_content = replace_tag_value(file_content, '<VerInfo_MinorVer>', '</VerInfo_MinorVer>', minor)
     file_content = replace_tag_value(file_content, '<VerInfo_Release>', '</VerInfo_Release>', release)
     file_content = replace_tag_value(file_content, '<VerInfo_Build>', '</VerInfo_Build>', build)
-    file_content = handle_version_info_tag(file_content, major, minor, build, release)
+    file_content = handle_version_info_tag(file_content, major, minor, release, build)
 
     with open(filepath, 'w', encoding="utf-8") as file:
         file.write(file_content)
@@ -92,10 +92,7 @@ def set_output_bin(project_file, version):
     with open(project_file, 'r', encoding="utf-8") as file:
         file_content = str(file.read())
 
-    key1 = '<DCC_ExeOutput>..\\Bin</DCC_ExeOutput>'
-    key2 = '<DCC_ExeOutput>Bin</DCC_ExeOutput>'
-    outputbin = f'<DCC_ExeOutput>{outputbin}</DCC_ExeOutput>'
-    file_content = file_content.replace(key1, outputbin).replace(key2, outputbin)
+    file_content = re.sub(r'<DCC_ExeOutput>.*?</DCC_ExeOutput>', f'<DCC_ExeOutput>{outputbin}</DCC_ExeOutput>', file_content)
 
     with open(project_file, 'w', encoding="utf-8") as file:
         file.write(file_content)
@@ -162,7 +159,7 @@ def compile_wfrete4_projects(project, version):
 
 
 def compile_scf_projects(project, version):
-    project_file = f'{directory}\Scf\scf-win-srv\SCF_WIN_SRV_{version}.droj'
+    project_file = f'{directory}/Scf/scf-win-srv/SCF_WIN_SRV_Vr{version}.dproj'
 
     set_file_version(project_file, version)
 
@@ -192,9 +189,9 @@ def display_output(display):
 
 def compile_projects():
 
-    display_output(f'starting compile packages {PACKAGES_PROJECT}')
+    display_output(f'Starting compile packages {PACKAGES_PROJECT}')
     compile_packages(PACKAGES_PROJECT)
-    display_output(f'ending compile packages {PACKAGES_PROJECT}')
+    display_output(f'Ending compile packages {PACKAGES_PROJECT}')
 
     versions = []
     match os.getenv('ENVIRONMENT'):
@@ -206,16 +203,20 @@ def compile_projects():
             pass
 
     for version in versions:
-        display_output(f'starting compile project {LIB_PROJECT} v{version}')
+        display_output(f'Starting compile project {LIB_PROJECT} v{version}')
         compile_lib_projects(LIB_PROJECT, version)
-        # commit project file?
-        display_output(f'ending compile project {LIB_PROJECT} v{version}')
+        display_output(f'Ending compile project {LIB_PROJECT} v{version}')
 
-        display_output(f'starting compile project {WFRETE4_PROJECT} v{version}')
+
+        display_output(f'Starting compile project {WFRETE4_PROJECT} v{version}')
         compile_wfrete4_projects(WFRETE4_PROJECT, version)
-        #  adicionar assinatura digital?
-        display_output(f'ending compile project {WFRETE4_PROJECT} v{version}')
+        display_output(f'Ending compile project {WFRETE4_PROJECT} v{version}')
 
+
+        display_output(f'Starting compile project {SCF_PROJECT} v{version}')
+        compile_scf_projects(SCF_PROJECT, version)
+
+        display_output(f'Ending compile project {SCF_PROJECT} v{version}')
         # Move output files to bin repo...
 
 

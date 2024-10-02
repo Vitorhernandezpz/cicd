@@ -1,4 +1,4 @@
-# TEMPLATE CHANGELOG (ALTERAR)
+# TEMPLATE CHANGELOG
 
 # {version}
 [{date}]
@@ -7,16 +7,30 @@
 * N/A.
 
 ### Novas funcionalidades
-* [TASK-XXXX](link-task-jira) - Repositório criado pelo Bot Bastion do Devops
+* [GKOINF-5110] - Criar funções a partir de chamadas git
+* [GKOINF-5222] - Criar metodo Post no flask
+* [GKOINF-5131] - Validação Setup Delphi
+* [GKOINF-5197] - Criação de popeline para liberação de release no gitlab
+* [GKOINF-5132] - Projeto Main
+* [GKOINF-5043] - Implementar validações de informações
+* [GKOINF-5276] - Assinatura digtal Executavel
+* [GKOINF-5294] - Pagina Flask disponivel a partir do servidor argo
+* [GKOINF-5301] - Monitoramento de macro zumbi
+* [GKOINF-5338] - Função zip e copy para servidor dos arquivos delphi
+*
+*
+*
 
 ### Melhorias
-* [#TASK-XXXX] - AS task também podem ser referenciadas com o # (hash) por conta da integração jira/gitlab
+* [GKOINF-5295]- Refatoração no arquivo gitlab.py
+* [GKOINF-5297] - Criaçaõ de class Enum + jinja
 
 ### Correções
-* N/A.
+* [GKOINF-5292] - Boas praticas Flake8 em python
+* [GKOINF-5339] - Hora incorreta dentro do banco de dados
 
 ### Alterações na base de dados
-* N/A.
+* [GKOINF-5220] - Instalação banco de dados POSTGRESQL
 
 ### Alteração de dependências
 * N/A.

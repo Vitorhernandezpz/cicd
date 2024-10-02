@@ -4,6 +4,7 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
+        
         {
             "name": "Python Debugger: Sendmail",
             "type": "debugpy",
@@ -126,6 +127,34 @@
                 "homolog",
                 "-s",
                 "digital_signature"
+            ]
+        },
+        {
+            "name": "07 - Zip Files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "zip_files"
+            ]
+        },
+        {
+            "name": "08 - Copy Files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "copy_files"
             ]
         },
     ]
