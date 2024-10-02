@@ -44,9 +44,9 @@ def sign_executable(signtool_path, certificate_path, timestamp_url, certificate_
         logger.error(erro_mensage)
 
 
-def list_exe(outputbin, executable):
+def list_exe_and_sign(outputbin, executable):
     exes = []
-    for root, dirs, files in os.walk(outputbin):
+    for root, _, files in os.walk(outputbin):
         for exe in files:
             if exe == executable:
                 exe_path = os.path.join(root, exe)
@@ -54,7 +54,6 @@ def list_exe(outputbin, executable):
                 sign_executable(signtool_path, certificate_path, timestamp_url, certificate_password, exe_path)
     return exes
 
-founded_exe = list_exe(outputbin, executable)
 
 
 

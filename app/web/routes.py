@@ -5,11 +5,10 @@ from flask import (
     make_response,
     jsonify
     )
-import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from models.TRRresults import TRRResults, StatusEnum
 from database import get_database
-
+from sqlalchemy import desc
 
 bp = Blueprint("bp", __name__)
 
@@ -24,13 +23,15 @@ def __handle_error(exception):
 
 @bp.route('/', methods=['GET'])
 def index():
-    trr = TRRResults.query.all()
+    today = datetime.now().date()
+    trr = TRRResults.query.filter(TRRResults.created_at >= today).all()
     return render_template('index.html', trr=trr)
 
 
 @bp.route('/about',  methods=['GET'])
 def about():
     return render_template('about.html')
+
 
 @bp.route('/trr/result', methods=['POST'])
 def insert():
@@ -55,14 +56,20 @@ def insert():
         return __handle_error(e)
 
 
+
 @bp.route('/trr/result', methods=['GET'])
 def list():
-    query = TRRResults.query.filter(TRRResults.created_at >= datetime.utcnow() -timedelta(days=1))
+     date_time = datetime.now(timezone.utc) - timedelta(days=1)
 
-    results = query.all()
-    top_last_n = int(request.args.get('top_last_n', 0))
-    if top_last_n > 0:
-        results = results[-top_last_n:]
+     query = TRRResults.query.filter(TRRResults.created_at >= date_time)
+     results = query.all()
 
-    output = [TRRResults.to_dict(result) for result in results]
-    return jsonify(output), 200
+     top_last_n = int(request.args.get('top_last_n', 0))
+
+     if top_last_n > 0:
+         results = results[-top_last_n:]
+
+     output = [TRRResults.to_dict(result) for result in results]
+     return jsonify(output), 200
+
+

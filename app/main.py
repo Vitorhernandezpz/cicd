@@ -17,20 +17,19 @@ from builder.version_control.gitlab import (
     log
 )
 from builder.runners.digital_signature import (
-    signtool_path,
-    certificate_path,
-    timestamp_url,
-    certificate_password,
+    list_exe_and_sign,
     outputbin,
-    list_exe,
-    executable,
-    exe_path,
+    executable
 )
 
 from builder.setup.delphi import check_delphi_files
 from builder.runners.delphi import compile_delphi
 from builder.runners.dictionary import create_dictionary
-from builder.runners.digital_signature import  sign_executable, list_exe
+from builder.runners.digital_signature import  list_exe_and_sign
+from builder.runners.zip_files import  zip_folder
+from builder.runners.copy_files import copy_zip_files
+
+
 
 
 
@@ -40,6 +39,8 @@ STEP_03_DELPHI_SETUP = 'delphi_setup'
 STEP_04_DELPHI_RUN = 'delphi_run'
 STEP_05_CREATE_DICTONARY = 'create_dictonary'
 STEP_06_DIGITAL_SIGNATURE = 'digital_signature'
+STEP_07_ZIP_FILES = 'zip_files'
+STEP_08_COPY_FILES = 'copy_files'
 
 
 load_dotenv()
@@ -95,6 +96,8 @@ if __name__ == '__main__':
                                  STEP_04_DELPHI_RUN,
                                  STEP_05_CREATE_DICTONARY,
                                  STEP_06_DIGITAL_SIGNATURE,
+                                 STEP_07_ZIP_FILES,
+                                 STEP_08_COPY_FILES,
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -117,7 +120,10 @@ if __name__ == '__main__':
         create_dictionary()
 
     if args.step == STEP_06_DIGITAL_SIGNATURE:
-        list_exe(outputbin, executable)
-        sign_executable(signtool_path, certificate_path, timestamp_url, certificate_password,exe_path)
+        list_exe_and_sign(outputbin, executable)
 
+    if args.step == STEP_07_ZIP_FILES:
+        zip_folder()
 
+    if args.step == STEP_08_COPY_FILES:
+        copy_zip_files()
