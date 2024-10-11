@@ -27,10 +27,12 @@
 
 ### Correções
 * [GKOINF-5292] - Boas praticas Flake8 em python
-* [GKOINF-5339] - Hora incorreta dentro do banco de dados
+* [GKOINF-5339] - Hora incorreta dentro do banco de dados, , mudando schema para public
+* [GKOINF-5357] - ERRO ao compilar os projetos dentro da pasta outputbin
 
 ### Alterações na base de dados
 * [GKOINF-5220] - Instalação banco de dados POSTGRESQL
+
 
 ### Alteração de dependências
 * N/A.

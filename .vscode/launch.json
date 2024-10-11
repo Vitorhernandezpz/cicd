@@ -4,7 +4,8 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-        
+    
+
         {
             "name": "Python Debugger: Sendmail",
             "type": "debugpy",
@@ -157,5 +158,20 @@
                 "copy_files"
             ]
         },
+        {
+            "name": "09 - Copy Client Sheets",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "copy_client_sheets"
+            ]
+        },
     ]
+
 }

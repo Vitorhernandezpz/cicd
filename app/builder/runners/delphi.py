@@ -20,6 +20,7 @@ SCF_PROJECT = 'scf'
 directory = os.getenv('GKOFRETEDIR')
 
 
+
 def replace_tag_value(content, tag_ini, tag_end, new_value):
     old_value_substring = extract_xml_tag_content(content, tag_ini, tag_end)
 
