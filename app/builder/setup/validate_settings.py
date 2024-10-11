@@ -22,7 +22,13 @@ def validate_basic_infos():
         'OUTPUTBIN',
         'SENDGRID_API_KEY',
         'DIRECTORY_HOMOLOGATION',
-        'DIRECTORY_PRODUCTION']
+        'DIRECTORY_PRODUCTION',
+        'DIRECTORY_QA_HOMOLOG',
+        'DIRECTORY_QA_PROD',
+        'DIRECTORY_SHEETS',
+        'DIRECTORY_SUPPORT',
+        'RELEASE_TST',
+        ]
     errors = []
     for env in environment_env:
         value = os.getenv(env)

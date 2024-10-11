@@ -26,8 +26,19 @@ from builder.setup.delphi import check_delphi_files
 from builder.runners.delphi import compile_delphi
 from builder.runners.dictionary import create_dictionary
 from builder.runners.digital_signature import  list_exe_and_sign
-from builder.runners.zip_files import  zip_folder
-from builder.runners.copy_files import copy_zip_files
+from builder.runners.zip_files import zip_folder
+from builder.runners.copy_files_and_exe import (
+    copy_zip_files,
+    copy_qa_files,
+    environment,
+
+)
+from builder.runners.copy_files_to_client_sheets import	(
+    copy_clients_sheets,
+    directory_sheets,
+    directory_support,
+    release_file_path,
+)
 
 
 
@@ -41,7 +52,7 @@ STEP_05_CREATE_DICTONARY = 'create_dictonary'
 STEP_06_DIGITAL_SIGNATURE = 'digital_signature'
 STEP_07_ZIP_FILES = 'zip_files'
 STEP_08_COPY_FILES = 'copy_files'
-
+STEP_09_COPY_CLIENT_SHEETS = 'copy_client_sheets'
 
 load_dotenv()
 
@@ -98,6 +109,7 @@ if __name__ == '__main__':
                                  STEP_06_DIGITAL_SIGNATURE,
                                  STEP_07_ZIP_FILES,
                                  STEP_08_COPY_FILES,
+                                 STEP_09_COPY_CLIENT_SHEETS,
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -127,3 +139,7 @@ if __name__ == '__main__':
 
     if args.step == STEP_08_COPY_FILES:
         copy_zip_files()
+        copy_qa_files(outputbin, environment)
+
+    if args.step == STEP_09_COPY_CLIENT_SHEETS:
+        copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path)

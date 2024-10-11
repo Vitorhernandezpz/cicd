@@ -1,5 +1,6 @@
 import os
 import zipfile
+import re
 from miscelaneous.logger import get_logger
 from dotenv import load_dotenv
 
@@ -10,6 +11,17 @@ logger = get_logger(__name__)
 
 outputbin = os.getenv("OUTPUTBIN")
 
+def rename_prscf_files(folder_path):
+    for file in os.listdir(folder_path):
+        match = re.match(r'^(PrSCF).*', file, re.IGNORECASE)
+        if match:
+            new_name = 'PRScf' + os.path.splitext(file)[1]
+            old_file_path = os.path.join(folder_path, file)
+            new_file_path = os.path.join(folder_path, new_name)
+            os.rename(old_file_path, new_file_path)
+            logger.info(f'Renamed: {file} to {new_name}')
+
+
 def list_files(folder_path):
 
     return {
@@ -18,6 +30,7 @@ def list_files(folder_path):
         "WSGKO": os.path.isfile(os.path.join(folder_path, "WSGKO.dll")),
         "DICORA": os.path.isdir(os.path.join(folder_path, "DicORACLE_DBEX"))
     }
+
 
 def zip_directory(zip_file_path, dir_path):
     with zipfile.ZipFile(zip_file_path, 'w') as zipf:
@@ -50,6 +63,12 @@ def zip_api_dic_exe(zip_file_path, folder_path, dir_name):
             with zipfile.ZipFile(zip_file_path, 'a') as zipf:
                 zipf.write(file_path, arcname=file_name)
 
+    for srv_dir in os.listdir(folder_path):
+        if srv_dir.startswith("SRV_WIN_Vr"):
+            srv_folder_path = os.path.join(folder_path, srv_dir)
+            if os.path.isdir(srv_folder_path):
+                zip_directory(zip_file_path, srv_folder_path)
+                logger.info(f"Zipped directory: {srv_folder_path} into {zip_file_path}")
 
 def check_folder(folder_path):
 
@@ -62,25 +81,27 @@ def check_folder(folder_path):
             logger.warning(f"  - {file}")
         return
 
+
     # ZIPSQL
     zip_file_path_sql = os.path.join(folder_path, f"API_SQL_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_sql, folder_path, "DicSQL_DBEX")
 
-    zip_file_path_empresa_sql = os.path.join(folder_path, f"GKO_SQL_{os.path.basename(folder_path)}.zip")
-    zip_dic_and_exe(zip_file_path_empresa_sql, folder_path, "DicSQL_DBEX")
+    zip_file_path_gko_sql = os.path.join(folder_path, f"GKO_SQL_{os.path.basename(folder_path)}.zip")
+    zip_dic_and_exe(zip_file_path_gko_sql, folder_path, "DicSQL_DBEX")
+
 
     # ZIPORACLE
     zip_file_path_ora = os.path.join(folder_path, f"API_ORA_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_ora, folder_path, "DicORACLE_DBEX")
 
-    zip_file_path_empresa_ora = os.path.join(folder_path, f"GKO_ORACLE_{os.path.basename(folder_path)}.zip")
-    zip_dic_and_exe(zip_file_path_empresa_ora, folder_path, "DicORACLE_DBEX")
+    zip_file_path_gko_oracle = os.path.join(folder_path, f"GKO_ORACLE_{os.path.basename(folder_path)}.zip")
+    zip_dic_and_exe(zip_file_path_gko_oracle, folder_path, "DicORACLE_DBEX")
 
 
     logger.info(f"Created: {zip_file_path_ora}")
     logger.info(f"Created: {zip_file_path_sql}")
-    logger.info(f"Created: {zip_file_path_empresa_sql}")
-    logger.info(f"Created: {zip_file_path_empresa_ora}")
+    logger.info(f"Created: {zip_file_path_gko_sql}")
+    logger.info(f"Created: {zip_file_path_gko_oracle}")
 
 
 def zip_folder():
@@ -88,6 +109,7 @@ def zip_folder():
         for dir_name in dirs:
             if "Vr" in dir_name:
                 folder_path = os.path.join(root, dir_name)
+                rename_prscf_files(folder_path)
                 check_folder(folder_path)
 
 
