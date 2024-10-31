@@ -1,5 +1,15 @@
 stages:
+  - build
   - release
+
+
+detect_branch:
+  stage: build
+  script:
+    - "echo 'Merge Request Branch : $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME'"
+    - "echo 'Target Branch : $CI_MERGE_REQUEST_TARGET_BRANCH_NAME'"
+  only:
+    - merge_requests
 
 create-release:
   stage: release
