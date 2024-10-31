@@ -10,6 +10,7 @@ detect_branch:
   only:
     - merge_requests
     - develop
+    - gkoinf-*
   allow_failure: false 
   tags:
     - Delphi
