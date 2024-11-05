@@ -20,12 +20,12 @@ logger = logging.getLogger(__name__)
 def send_email(from_email, to_emails, context, subject, content, jenkins_build_url=''):
     sendgrid_api_key = os.getenv('SENDGRID_API_KEY', 'NO SENDGRID_API_KEY WAS INFORMED')
 
-    mail_template = 'mail_error.html' if context=='error' else 'mail_success.html'
+    mail_template = 'mail_success.html' if context == 'success' else 'mail_warning.html' if context == 'warning' else 'mail_error.html'
     file_path = Path(__file__)
     template_folder = f'{file_path.parent.parent}/templates/{mail_template}'
 
     with open(template_folder, 'r', encoding='utf-8') as file:
-        email_body = file.read().replace("%content%", content).replace("%attachment_url%", 
+        email_body = file.read().replace("%content%", content).replace("%attachment_url%",
                                                                        f'{jenkins_build_url}consoleText')
 
     message = Mail(

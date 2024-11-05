@@ -1,20 +1,25 @@
+######## MANTER ESSE CI PARA TESTE ############
+
+
 stages:
+  - pre-build
   - build
-
-
 detect_branch:
   stage: build
   script:
-    - echo Merge Request Branch  "$CI_COMMIT_REF_NAME"
-    - echo Target Branch  "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - echo "$CI_COMMIT_REF_NAME"
+    - echo "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    
+    # - git checkout homolog
+    # - git pull
+    # - git checkout $CI_COMMIT_REF_NAME
+    # - git merge homolog
+    # - 
+
   only:
     - merge_requests
     - develop
-    - gkoinf-*
-  allow_failure: false 
+    - homolog
+  allow_failure: false
   tags:
     - Delphi
-
-
-  
-
