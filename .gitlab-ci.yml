@@ -10,7 +10,7 @@ detect_branch:
     - echo "$CI_COMMIT_REF_NAME"
     - echo "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - git checkout $CI_COMMIT_REF_NAME
-    - git pull
+    - git pull origin --allow-unrelated-histories
     - git merge $CI_MERGE_REQUEST_TARGET_BRANCH_NAME --force
   only:
     - merge_requests
