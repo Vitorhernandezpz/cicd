@@ -56,7 +56,7 @@ def create_dic_oracle(version):
 def get_dictionary_executable():
     logger.info('Copying PDicV2 from prod folder to local folder...')
 
-    SOURCE_FOLDER = 'S:/Desenvolvimento/Sistemas/FreteWin/WFrete4/Dicionario'
+    SOURCE_FOLDER = '\\10.248.194.221/gkofl/Desenvolvimento/Sistemas/FreteWin/WFrete4/Dicionario'
     FILES_TO_GET = [DIC_EXE, 'PDic.ini', 'dbexpsda40.dll', 'midas.dll']
 
     destiny = f'{directory}/{DIC_LOCAL_FOLDER}'

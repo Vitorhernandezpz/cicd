@@ -5,6 +5,8 @@ from miscelaneous.shell_utils import execute_shell
 import builder.setup.validate_settings as vs
 from dotenv import load_dotenv
 from builder.setup.delphi import delete_dcus
+from miscelaneous.send_mail import send_email
+
 
 logger = get_logger(__file__)
 
@@ -17,7 +19,46 @@ BASE_LIBS_DELPHI = '/wfrete4/Bibliotecas GKO FRETE.groupproj'
 SCF_PROJECT = 'scf'
 
 
+
+
+directory_homologation = os.getenv('DIRECTORY_HOMOLOGATION')
 directory = os.getenv('GKOFRETEDIR')
+
+def filter_relevant_output(output_lines):
+    return [line for line in output_lines if "Warning" in line or "Error" in line]
+
+def notification_warning_errors(output_lines, project_name, log_messages, from_email, to_emails):
+
+    warnings_count = 0
+    errors_count = 0
+
+    for line in output_lines:
+        if "Warning" in line:
+            parts = line.split()
+            if parts[0].isdigit():
+                warnings_count += int(parts[0])
+        elif "Error" in line:
+            parts = line.split()
+            if parts[0].isdigit():
+                errors_count += int(parts[0])
+
+    if warnings_count > 0 or errors_count > 0:
+        message = f"Compilation finished with {warnings_count} Warning(s) and {errors_count} Error(s)."
+
+
+    if warnings_count > 0:
+        logger.warning(message)
+        subject = f'Compilação de {project_name} - Aviso de Warning'
+        send_email(from_email, to_emails, 'warning', message, subject, log_messages)
+
+    # IMPORTANTE: Quebrar compilação somente se tiver erro
+    if errors_count > 0:
+        logger.error(message)
+        subject = f'Compilação de {project_name} - Aviso de Erro'
+        send_email(from_email, to_emails, 'error', message, subject, log_messages)
+        raise AssertionError(message)
+
+
 
 
 
@@ -80,6 +121,7 @@ def set_delphi_compile_env_vars():
     os.environ['BDS'] = 'C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0'
     os.environ['BDSCOMMONDIR'] = 'C:\\Users\\Public\\Documents\\RAD Studio\\9.0'
     os.environ["FrameworkDir"] = 'C:\\Windows\\Microsoft.NET\\Framework\\v3.5'
+    os.environ["InnoSetup"] = 'C:\\Program Files (x86)\\Inno Setup 5'
     os.environ['FrameworkVersion'] = 'v3.5'
     os.environ['FrameworkSDKDir'] = ''
     os.environ['PATH'] = '%FrameworkDir%;%FrameworkSDKDir%;C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0\\bin;C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0\\bin64;%PATH%'
@@ -107,14 +149,18 @@ def compile_packages(project):
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
+    
+    output_lines = []
+
     try:
         for output_line in execute_shell(commandline):
             logger.info(output_line)
+            output_lines.append(output_line.strip())
     except Exception as e:
         message = f'Fail to compile packages file {project_file}. Message: {e}'
         logger.error(message)
         raise AssertionError(message)
-
+    return output_lines
 
 
 def compile_lib_projects(project, version):
@@ -129,13 +175,18 @@ def compile_lib_projects(project, version):
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
+
+    output_lines = []
+
     try:
         for output_line in execute_shell(commandline):
             logger.info(output_line)
+            output_lines.append(output_line.strip())
     except Exception as e:
         message = f'Fail to compile packages file {project_file}. Message: {e}'
         logger.error(message)
         raise AssertionError(message)
+    return output_lines
 
 
 def compile_wfrete4_projects(project, version):
@@ -150,13 +201,48 @@ def compile_wfrete4_projects(project, version):
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
+
+    output_lines = []
+
     try:
         for output_line in execute_shell(commandline):
             logger.info(output_line)
+            output_lines.append(output_line.strip())
     except Exception as e:
         message = f'Fail to compile packages file {project_file}. Message: {e}'
         logger.error(message)
         raise AssertionError(message)
+    return output_lines
+
+
+def compile_xt_projects(project, version):
+    valid_versions = ['682', '683', '685']
+    if version not in valid_versions:
+        raise ValueError(f"Invalid version {version}. Valid versions are: {', '.join(valid_versions)}")
+
+    project_file = f'{directory}/FreteWin/wfrete4/Fontes/PrSCF{version}_DXE_DBEX_XT.dproj'
+
+    set_file_version(project_file, version)
+    set_output_bin(project_file, version)
+
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
+                   project_file,
+                   '/p:Configuration=Release',
+                   '/t:Build']
+
+    output_lines = []
+
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+            output_lines.append(output_line.strip())
+    except Exception as e:
+        message = f'Failed to compile project file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
+
+    return output_lines
 
 
 def compile_scf_projects(project, version):
@@ -171,6 +257,35 @@ def compile_scf_projects(project, version):
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
+    
+    
+    output_lines = []
+    
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+            output_lines.append(output_line.strip())
+    except Exception as e:
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
+    return output_lines
+
+
+
+def compile_api_calculo(project, version):
+
+    project_file = f'{directory}/FreteWin/WFrete4/FontesDLL/CalFrete/Vr102/PrWebServiceCalcFrete.dproj'
+
+    set_file_version(project_file, version)
+
+    set_output_bin(project_file, version)
+
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    commandline = [f'{os.getenv("InnoSetup")}\\ISCC.exe',
+                   project_file,
+                   '/p:Configuration=Release',
+                   '/t:Build']
     try:
         for output_line in execute_shell(commandline):
             logger.info(output_line)
@@ -178,6 +293,7 @@ def compile_scf_projects(project, version):
         message = f'Fail to compile packages file {project_file}. Message: {e}'
         logger.error(message)
         raise AssertionError(message)
+
 
 
 def display_output(display):
@@ -190,9 +306,15 @@ def display_output(display):
 
 def compile_projects():
 
-    display_output(f'Starting compile packages {PACKAGES_PROJECT}')
-    compile_packages(PACKAGES_PROJECT)
-    display_output(f'Ending compile packages {PACKAGES_PROJECT}')
+    # display_output(f'Starting compile packages {PACKAGES_PROJECT}')
+    # output_lines = compile_packages(PACKAGES_PROJECT)
+    # if output_lines is None:
+    #     output_lines = []
+
+    #relevant_output = filter_relevant_output(output_lines)
+    # #warning_errors(relevant_output)
+    # display_output(f'Ending compile packages {PACKAGES_PROJECT}')
+
 
     versions = []
     match os.getenv('ENVIRONMENT'):
@@ -204,22 +326,35 @@ def compile_projects():
             pass
 
     for version in versions:
-        display_output(f'Starting compile project {LIB_PROJECT} v{version}')
-        compile_lib_projects(LIB_PROJECT, version)
-        display_output(f'Ending compile project {LIB_PROJECT} v{version}')
+        
+        compile_and_check_project(WFRETE4_PROJECT, version, compile_xt_projects)
+        compile_and_check_project(LIB_PROJECT, version, compile_lib_projects)
+        compile_and_check_project(WFRETE4_PROJECT, version, compile_wfrete4_projects)
+        compile_and_check_project(SCF_PROJECT, version, compile_scf_projects)
+        
 
 
-        display_output(f'Starting compile project {WFRETE4_PROJECT} v{version}')
-        compile_wfrete4_projects(WFRETE4_PROJECT, version)
-        display_output(f'Ending compile project {WFRETE4_PROJECT} v{version}')
+def compile_and_check_project(project_name, version=None, compile_function=None):
 
 
-        display_output(f'Starting compile project {SCF_PROJECT} v{version}')
-        compile_scf_projects(SCF_PROJECT, version)
+    log_messages = []
+    display_output(f'Starting compile project {project_name} v{version}')
 
-        display_output(f'Ending compile project {SCF_PROJECT} v{version}')
-        # Move output files to bin repo...
+    if version:
+        output_lines = compile_function(project_name, version)
+    else:
+         output_lines = compile_function()
 
+    if output_lines is None:
+        output_lines = []
+
+    log_messages.extend(output_lines)
+    logger.info(f"Output lines after compilation for {project_name}: {output_lines}")
+
+    relevant_output = filter_relevant_output(output_lines)
+    notification_warning_errors(relevant_output, project_name, "\n".join(log_messages), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br')
+
+    display_output(f'Ending compile project {project_name} v{version}')
 
 def compile_delphi():
 

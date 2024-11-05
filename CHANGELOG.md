@@ -17,7 +17,7 @@
 * [GKOINF-5294] - Pagina Flask disponivel a partir do servidor argo
 * [GKOINF-5301] - Monitoramento de macro zumbi
 * [GKOINF-5338] - Função zip e copy para servidor dos arquivos delphi
-*
+* [GKOINF-5413] - Criação de arquivo para envio de e-mail caso dê apareça ERRO ou WARNING na compilação
 *
 *
 

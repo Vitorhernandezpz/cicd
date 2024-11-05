@@ -3,10 +3,6 @@ import shutil
 from datetime import datetime as dt
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
-from builder.setup.validate_settings import (
-    ENV_PRODUCTION,
-)
-
 
 
 load_dotenv()

@@ -59,7 +59,7 @@ def insert():
 
 @bp.route('/trr/result', methods=['GET'])
 def list():
-     date_time = datetime.now(timezone.utc) - timedelta(days=1)
+     date_time = datetime.now(timezone.utc) - timedelta(days=5)
 
      query = TRRResults.query.filter(TRRResults.created_at >= date_time)
      results = query.all()

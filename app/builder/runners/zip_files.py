@@ -13,9 +13,18 @@ outputbin = os.getenv("OUTPUTBIN")
 
 def rename_prscf_files(folder_path):
     for file in os.listdir(folder_path):
-        match = re.match(r'^(PrSCF).*', file, re.IGNORECASE)
+        logger.info(f'Processing file: {file}')
+        match = re.match(r'^(PrSCF\d{3})_DXE_DBEX\.exe$', file)
         if match:
             new_name = 'PRScf' + os.path.splitext(file)[1]
+            old_file_path = os.path.join(folder_path, file)
+            new_file_path = os.path.join(folder_path, new_name)
+            os.rename(old_file_path, new_file_path)
+            logger.info(f'Renamed: {file} to {new_name}')
+        
+        match_xt = re.match(r'^(PrSCF\d{3})_DXE_DBEX_XT\.exe$', file)
+        if match_xt:
+            new_name = 'PRScf_XT' + os.path.splitext(file)[1]
             old_file_path = os.path.join(folder_path, file)
             new_file_path = os.path.join(folder_path, new_name)
             os.rename(old_file_path, new_file_path)
@@ -70,7 +79,7 @@ def zip_api_dic_exe(zip_file_path, folder_path, dir_name):
                 zip_directory(zip_file_path, srv_folder_path)
                 logger.info(f"Zipped directory: {srv_folder_path} into {zip_file_path}")
 
-def check_folder(folder_path):
+def create_folder(folder_path):
 
     expected_files = list_files(folder_path)
     missing_files = [name for name, exists in expected_files.items() if not exists]
@@ -110,7 +119,7 @@ def zip_folder():
             if "Vr" in dir_name:
                 folder_path = os.path.join(root, dir_name)
                 rename_prscf_files(folder_path)
-                check_folder(folder_path)
+                create_folder(folder_path)
 
 
 
