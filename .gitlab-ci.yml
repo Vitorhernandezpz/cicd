@@ -5,17 +5,13 @@ stages:
   - pre-build
   - build
 detect_branch:
-  stage: build
+  stage: pre-build
   script:
     - echo "$CI_COMMIT_REF_NAME"
     - echo "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    
-    # - git checkout homolog
-    # - git pull
-    # - git checkout $CI_COMMIT_REF_NAME
-    # - git merge homolog
-    # - 
-
+    - git checkout $CI_COMMIT_REF_NAME
+    - git pull
+    - git merge $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
   only:
     - merge_requests
     - develop
