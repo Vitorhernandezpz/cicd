@@ -5,6 +5,7 @@
     "version": "0.2.0",
     "configurations": [
     
+    
 
         {
             "name": "Python Debugger: Sendmail",
@@ -153,7 +154,7 @@
             "program": "${workspaceFolder}/app/main.py",
             "args": [
                 "-e",
-                "develop",
+                "homolog",
                 "-s",
                 "copy_files"
             ]
@@ -167,7 +168,7 @@
             "program": "${workspaceFolder}/app/main.py",
             "args": [
                 "-e",
-                "develop",
+                "homolog",
                 "-s",
                 "copy_client_sheets"
             ]

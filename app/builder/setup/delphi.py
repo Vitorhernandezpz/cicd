@@ -3,7 +3,7 @@ import logging
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
 from miscelaneous.shell_utils import execute_shell
-import subprocess
+
 
 logger = get_logger(__name__)
 path_dictionary = os.getenv('PATH_DICTONARY')
@@ -48,18 +48,43 @@ def check_delphi_files():
     pass
 
 
-def delete_dcus(directory):
-    if not os.path.isdir(directory):
-        logging.error(f'The direcotry {directory} do not exist')
+def delete_dcus():
 
-    os.chdir(directory)
+    path_repositorys = os.getenv('GKOFRETEDIR')
+    if path_repositorys is None:
+        logging.error("Environment variable 'GKOFRETEDIR' is not set.")
+        return
+    logging.info(f"GKOFRETEDIR is set to: {path_repositorys}")
+
+
+    paths_to_delete = [
+        os.path.join(path_repositorys, 'fretewin', 'wfrete4', 'fontes'),
+        os.path.join(path_repositorys, 'FreteWin', 'WFrete4', 'FontesDLL', 'CalFrete', 'Vr102'),
+        os.path.join(path_repositorys, 'LIB', 'lib-win-ws'),
+        os.path.join(path_repositorys, 'SCF', 'scf-win-srv'),
+
+    ]
+
+    paths_to_delete = [path if path.endswith('\\') else path + '\\' for path in paths_to_delete]
+
+    for path in paths_to_delete:
+        logging.info(f"Path to delete .dcu files: {path}")
+
     commandline = 'del /F /S *.dcu > NUL'
 
     try:
-         for dcus in directory:
-            execute_shell(commandline)
-            logger.info(dcus)
+        for path in paths_to_delete:
+            if os.path.isdir(path):
+                logging.info(f"Executing deletion in directory: {path}")
+                os.chdir(path)
+
+                execute_shell(commandline, shell=True, cwd=path)
+                logging.info(f"Finished deleting .dcu files in {path}")
+
+            else:
+                logging.warning(f"The directory {path} does not exist. Skipping.")
+
     except Exception as e:
-        message = f'Fail to delete dcus. Message: {e}'
-        logger.error(message)
+        message = f'Failed to delete .dcu files. Message: {e}'
+        logging.error(message)
         raise AssertionError(message)

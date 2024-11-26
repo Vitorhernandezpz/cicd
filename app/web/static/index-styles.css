@@ -1,87 +1,158 @@
-body, h1, p {
-    margin: 0;
-    padding: 0;
-}
-
+/* Geral */
 body {
     font-family: 'Arial', sans-serif;
-    background-color: #e0f2f1;
-    color: #00bfae;
-    text-align: center;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f5f7;
+    color:  #00bfae;
 }
 
 header {
     background-color: #00bfae;
-    color: #ffffff;
-    padding: 20px 0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-header h1 {
-    margin-bottom: 10px;
-    padding: 20px 0;
-}
-
-nav a {
-    color: #ffffff;
-    margin: 0 15px;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 1.1em;
-    transition: color 0.3s, text-shadow 0.3s;
-}
-
-nav a:hover {
-    color: #b2dfdb;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-main {
-    padding: 30px;
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-    max-width: 1200px;
-    margin: 20px auto;
-    margin-bottom: 80px
+    color: white;
+    padding: 20px;
+    text-align: center;
 }
 
 footer {
     background-color: #00bfae;
     color: #ffffff;
-    padding: 10px 0;
+    padding: 1px 0;
     position: relative;
     bottom: 0;
     width: 100%;
     box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    margin-top: auto;
 }
 
+/* Contêiner principal da página */
+.page-container {
+    display: flex;
+    flex-direction: column; /* Coloca o header, main e footer em coluna */
+    height: 100%;  /* A página ocupa 100% da altura da tela */
+}
+
+/* Container principal para alinhar os dois elementos (tabela e card) */
+.main-container {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px auto;
+    padding: 0 20px;
+    max-width: 1200px;
+}
+
+/* Card de Release Atual */
+.dashboard-container {
+    display: flex;
+    justify-content: flex-end; /* Alinha o card à direita */
+    width: 30%; /* Largura do card */
+}
+
+.release-card {
+    background: linear-gradient(135deg, #00bfae, #b2dfdb);
+    color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px 30px;
+    text-align: center;
+    font-family: 'Arial', sans-serif;
+    width: 100%;
+    height: auto;
+    transition: transform 0.3s;
+}
+
+.release-card:hover {
+    transform: scale(1.05);
+}
+
+.release-card .release-label {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.release-card .release-value {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.release-card .release-date {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Tabela à Esquerda */
+.table-container {
+    width: 65%; /* Ajuste para a tabela ocupar menos espaço */
+}
+
+/* Tabela */
 table {
     width: 100%;
-    border-collapse: collapse;
     margin-top: 20px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    color: #333;
+    text-align: left;
 }
 
 table th, table td {
-    padding: 12px;
-    text-align: left;
-    border: 1px solid #b2dfdb;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
 }
 
 table th {
     background-color: #00bfae;
-    color: #ffffff;
+    color: white;
 }
 
 table tr:nth-child(even) {
-    background-color: #e0f2f1;
+    background-color: #f4f5f7;
 }
 
-table tr:hover {
-    background-color: #b2dfdb;
-    color: #ffffff;
+nav {
+    display: flex;
+    justify-content: center; /* Centraliza os links */
+    background-color: #00bfae; /* Cor de fundo verde */
+    padding: 10px 0; /* Espaçamento superior e inferior */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Sombra sutil */
 }
 
-table td {
-    color: #00bfae;
+nav a {
+    color: #ffffff; /* Cor do texto (branco) */
+    text-decoration: none; /* Remove o sublinhado */
+    font-size: 1.2em; /* Tamanho da fonte */
+    margin: 0 20px; /* Espaçamento entre os links */
+    font-weight: bold; /* Negrito para os links */
+    transition: color 0.3s, text-shadow 0.3s; /* Transição suave */
+}
+
+nav a:hover {
+    color: #b2dfdb; /* Cor mais clara ao passar o mouse */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Adiciona sombra ao texto */
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column; /* Empilha os elementos em telas pequenas */
+        align-items: center;
+    }
+
+    .dashboard-container, .table-container {
+        width: 100%; /* Faz ambos os elementos ocuparem 100% da largura */
+        padding: 0;
+        margin: 0;
+    }
+
+    .release-card {
+        width: 90%; /* Largura do card em telas pequenas */
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+    }
 }

@@ -18,8 +18,8 @@
 * [GKOINF-5301] - Monitoramento de macro zumbi
 * [GKOINF-5338] - Função zip e copy para servidor dos arquivos delphi
 * [GKOINF-5413] - Criação de arquivo para envio de e-mail caso dê apareça ERRO ou WARNING na compilação
-*
-*
+* [GKOINF-5420] - Geração projeto XT
+* [GKOINF-5450] - Criação de .env.bak para geração de Hotfix
 
 ### Melhorias
 * [GKOINF-5295]- Refatoração no arquivo gitlab.py
@@ -29,6 +29,7 @@
 * [GKOINF-5292] - Boas praticas Flake8 em python
 * [GKOINF-5339] - Hora incorreta dentro do banco de dados, , mudando schema para public
 * [GKOINF-5357] - ERRO ao compilar os projetos dentro da pasta outputbin
+* [GKOINF-5448] - Erro ao zipar arquivo SRV pra a pasta de API
 
 ### Alterações na base de dados
 * [GKOINF-5220] - Instalação banco de dados POSTGRESQL

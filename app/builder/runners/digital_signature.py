@@ -8,7 +8,6 @@ load_dotenv()
 logger = get_logger(__name__)
 
 
-executable = "PRScf.exe"
 outputbin = os.getenv("OUTPUTBIN")
 signtool_path = "./app/files/signtool.exe"
 certificate_path = "./app/files/SeniorSistemasSA1.pfx"
@@ -44,11 +43,11 @@ def sign_executable(signtool_path, certificate_path, timestamp_url, certificate_
         logger.error(erro_mensage)
 
 
-def list_exe_and_sign(outputbin, executable):
+def list_exe_and_sign(outputbin):
     exes = []
     for root, _, files in os.walk(outputbin):
         for exe in files:
-            if exe == executable:
+            if exe.endswith(".exe"):
                 exe_path = os.path.join(root, exe)
                 exes.append(exe_path)
                 sign_executable(signtool_path, certificate_path, timestamp_url, certificate_password, exe_path)

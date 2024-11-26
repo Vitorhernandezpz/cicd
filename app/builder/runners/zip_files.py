@@ -67,17 +67,20 @@ def zip_api_dic_exe(zip_file_path, folder_path, dir_name):
     dir_path = os.path.join(folder_path, dir_name)
     zip_directory(zip_file_path, dir_path)
 
-    for file_name in ["PRScf.exe", "WSGKO.dll"]:
+    file_names = ["PRScf.exe", "WSGKO.dll"]
+
+
+    with zipfile.ZipFile(zip_file_path, 'a') as zipf:
+
+        for file_name in file_names:
             file_path = os.path.join(folder_path, file_name)
-            with zipfile.ZipFile(zip_file_path, 'a') as zipf:
+            if os.path.isfile(file_path):
                 zipf.write(file_path, arcname=file_name)
 
-    for srv_dir in os.listdir(folder_path):
-        if srv_dir.startswith("SRV_WIN_Vr"):
-            srv_folder_path = os.path.join(folder_path, srv_dir)
-            if os.path.isdir(srv_folder_path):
-                zip_directory(zip_file_path, srv_folder_path)
-                logger.info(f"Zipped directory: {srv_folder_path} into {zip_file_path}")
+        for file_name in os.listdir(folder_path):
+            if file_name.startswith("SCF_WIN_SRV_Vr") and os.path.isfile(os.path.join(folder_path, file_name)):
+                file_path = os.path.join(folder_path, file_name)
+                zipf.write(file_path, arcname=file_name)
 
 def create_folder(folder_path):
 

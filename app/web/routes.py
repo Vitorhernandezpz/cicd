@@ -8,7 +8,6 @@ from flask import (
 from datetime import datetime, timedelta, timezone
 from models.TRRresults import TRRResults, StatusEnum
 from database import get_database
-from sqlalchemy import desc
 
 bp = Blueprint("bp", __name__)
 
@@ -18,14 +17,25 @@ def init_routes(app):
 
 
 def __handle_error(exception):
-    return make_response(f'Error trying to handle data. Message {str(exception)}' , 400)
+    return make_response(
+        f'Error trying to handle data. Message {str(exception)}', 400
+    )
 
 
 @bp.route('/', methods=['GET'])
 def index():
-    today = datetime.now().date()
-    trr = TRRResults.query.filter(TRRResults.created_at >= today).all()
-    return render_template('index.html', trr=trr)
+
+    five_days_ago = datetime.now(timezone.utc) - timedelta(days=5)
+
+    # TESTE DASHBOARD
+    trr = TRRResults.query.filter(TRRResults.created_at >= five_days_ago).order_by(TRRResults.created_at.desc()).all()
+
+
+    latest_result = trr[0] if trr else None
+    release_atual = latest_result.release if latest_result else "Not Available"
+    created_at = latest_result.created_at.strftime('%Y-%m-%d %H:%M:%S') if latest_result else "Not Available"
+
+    return render_template('index.html', trr=trr, release_atual=release_atual, created_at=created_at)
 
 
 @bp.route('/about',  methods=['GET'])
@@ -59,17 +69,18 @@ def insert():
 
 @bp.route('/trr/result', methods=['GET'])
 def list():
-     date_time = datetime.now(timezone.utc) - timedelta(days=5)
 
-     query = TRRResults.query.filter(TRRResults.created_at >= date_time)
-     results = query.all()
+    five_days_ago = datetime.now(timezone.utc) - timedelta(days=5)
 
-     top_last_n = int(request.args.get('top_last_n', 0))
+    query = TRRResults.query.filter(TRRResults.created_at >= five_days_ago).order_by(TRRResults.created_at.desc())
+    results = query.all()
 
-     if top_last_n > 0:
-         results = results[-top_last_n:]
 
-     output = [TRRResults.to_dict(result) for result in results]
-     return jsonify(output), 200
+    top_last_n = int(request.args.get('top_last_n', 0))
+    if top_last_n > 0:
+        results = results[-top_last_n:]
+
+    output = [TRRResults.to_dict(result) for result in results]
+    return jsonify(output), 200
 
 
