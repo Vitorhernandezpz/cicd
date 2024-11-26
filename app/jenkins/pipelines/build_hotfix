@@ -1,0 +1,129 @@
+pipeline {
+    agent any
+
+    environment {
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+    }
+
+    stages {
+        stage('Get Build Version') {
+            steps {
+                script {
+                    // INPUT DA VARIAVEL
+                    env.BUILD_VERSION = input(
+                        id: 'BuildVersionInput',
+                        message: 'Please provide the build version:',
+                        parameters: [
+                            string(
+                                defaultValue: '1',
+                                description: 'Enter the build version:',
+                                name: 'BUILD_VERSION'
+                            )
+                        ]
+                    )
+                }
+                echo "The provided build version is: ${env.BUILD_VERSION}"
+            }
+        }
+
+        stage('Update .env File') {
+            steps {
+                script {
+                    // UPDATE FILE .ENV
+                    def envFilePath = 'C:\\devops\\ci-cd\\.env'
+
+                    def content = readFile envFilePath
+                    content = content.replaceAll(/(?m)^BUILD_VERSION=\d+/, "BUILD_VERSION=${env.BUILD_VERSION}")
+                    writeFile file: envFilePath, text: content
+
+                    echo ".env file updated with BUILD_VERSION=${env.BUILD_VERSION}"
+                }
+            }
+        }
+
+        stage('Validating basic settings') {
+            steps {
+                echo 'Validating basic settings...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
+                '''
+            }
+        }
+
+        stage('Updating local repo from Gitlab') {
+            steps {
+                echo 'Updating local repo from Gitlab...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
+                '''
+            }
+        }
+
+        stage('Applying Delphi setup') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_setup
+                '''
+            }
+        }
+
+        stage('Compiling projects') {
+            steps {
+                echo 'Compiling projects...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_run
+                '''
+            }
+        }
+
+        stage('Creating Dictionary') {
+            steps {
+                echo 'Creating Dictionary...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s create_dictonary
+                '''
+            }
+        }
+
+        stage('Digital Signature') {
+            steps {
+                echo 'Signing Files...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s digital_signature
+                '''
+            }
+        }
+
+        stage('Zip Files') {
+            steps {
+                echo 'Zipping Files...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s zip_files
+                '''
+            }
+        }
+
+        stage('Copy Files to Repository (221)') {
+            steps {
+                echo 'Copying Files...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s copy_files
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline is running!'
+        }
+        success {
+            echo 'Pipeline executed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the logs for details.'
+        }
+    }
+}

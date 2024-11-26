@@ -19,7 +19,6 @@ from builder.version_control.gitlab import (
 from builder.runners.digital_signature import (
     list_exe_and_sign,
     outputbin,
-    executable
 )
 
 from builder.setup.delphi import check_delphi_files
@@ -132,7 +131,7 @@ if __name__ == '__main__':
         create_dictionary()
 
     if args.step == STEP_06_DIGITAL_SIGNATURE:
-        list_exe_and_sign(outputbin, executable)
+        list_exe_and_sign(outputbin)
 
     if args.step == STEP_07_ZIP_FILES:
         zip_folder()

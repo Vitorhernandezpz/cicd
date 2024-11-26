@@ -1,17 +1,14 @@
-######## MANTER ESSE CI PARA TESTE ############
-
-
 stages:
   - pre-build
   - build
+
+
 detect_branch:
   stage: pre-build
   script:
-    - echo "$CI_COMMIT_REF_NAME"
-    - echo "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - git checkout $CI_COMMIT_REF_NAME
-    - git pull origin --allow-unrelated-histories
-    - git merge $CI_MERGE_REQUEST_TARGET_BRANCH_NAME --force
+    - echo "Iniciando o processo de pré-build..."
+    - bash ./automations/pre-build.sh
+
   only:
     - merge_requests
     - develop
@@ -19,3 +16,4 @@ detect_branch:
   allow_failure: false
   tags:
     - Delphi
+

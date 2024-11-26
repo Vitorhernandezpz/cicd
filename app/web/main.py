@@ -5,7 +5,6 @@ from flask_bootstrap import Bootstrap
 from database import init_database
 import argparse
 from waitress import serve
-#from application.authentication import create_jwt
 import logging
 import os
 
@@ -15,14 +14,12 @@ app.config.update(config)
 init_routes(app)
 Bootstrap(app)
 init_database(app)
-#create_jwt(app)
+
 
 
 
 logger = logging.getLogger('waitress')
 logger.setLevel(logging.INFO)
-
-
 
 
 if __name__ == "__main__":

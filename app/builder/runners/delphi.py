@@ -241,7 +241,6 @@ def compile_xt_projects(project, version):
         message = f'Failed to compile project file {project_file}. Message: {e}'
         logger.error(message)
         raise AssertionError(message)
-
     return output_lines
 
 
@@ -296,6 +295,7 @@ def compile_api_calculo(project, version):
 
 
 
+
 def display_output(display):
     logger.info('\n\n')
     logger.info('################################## *********************************** ###################################')
@@ -306,14 +306,18 @@ def display_output(display):
 
 def compile_projects():
 
-    # display_output(f'Starting compile packages {PACKAGES_PROJECT}')
-    # output_lines = compile_packages(PACKAGES_PROJECT)
-    # if output_lines is None:
-    #     output_lines = []
+    log_messages = []
+    display_output(f'Starting compile packages {PACKAGES_PROJECT}')
+    output_lines = compile_packages(PACKAGES_PROJECT)
+    if output_lines is None:
+         output_lines = []
 
-    #relevant_output = filter_relevant_output(output_lines)
-    # #warning_errors(relevant_output)
-    # display_output(f'Ending compile packages {PACKAGES_PROJECT}')
+    log_messages.extend(output_lines)
+    logger.info(f"Output lines after compilation for {PACKAGES_PROJECT}: {output_lines}")
+
+    relevant_output = filter_relevant_output(output_lines)
+    notification_warning_errors(relevant_output, PACKAGES_PROJECT, "\n".join(log_messages), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br')
+    display_output(f'Ending compile packages {PACKAGES_PROJECT}')
 
 
     versions = []
@@ -326,13 +330,15 @@ def compile_projects():
             pass
 
     for version in versions:
-        
-        compile_and_check_project(WFRETE4_PROJECT, version, compile_xt_projects)
-        compile_and_check_project(LIB_PROJECT, version, compile_lib_projects)
-        compile_and_check_project(WFRETE4_PROJECT, version, compile_wfrete4_projects)
-        compile_and_check_project(SCF_PROJECT, version, compile_scf_projects)
-        
 
+        # compile_and_check_project(LIB_PROJECT, version, compile_lib_projects)
+        # compile_and_check_project(WFRETE4_PROJECT, version, compile_wfrete4_projects)
+        # compile_and_check_project(SCF_PROJECT, version, compile_scf_projects)
+
+        #projeto é XT
+        compile_and_check_project(WFRETE4_PROJECT, version, compile_xt_projects)
+
+    send_email(from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br', context ='success_compilation', subject='Compilação Realizada', content ="Compilação foi realizada com sucesso.")
 
 def compile_and_check_project(project_name, version=None, compile_function=None):
 
@@ -360,6 +366,6 @@ def compile_delphi():
 
     set_delphi_compile_env_vars()
 
-    delete_dcus(directory)
+    delete_dcus()
 
     compile_projects()
