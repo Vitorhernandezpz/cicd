@@ -2,13 +2,13 @@
 
 ![Badge em Desenvolvimento](http://img.shields.io/static/v1?label=STATUS&message=EM%20DESENVOLVIMENTO&color=GREEN&style=for-the-badge)
 
-# Projeto de Automação e Validações Python
+# Python Automation and Validation Project
 
-Este projeto Python é uma solução para automação de processos voltados à melhoria contínua, validações de Delphi e orquestração de tarefas em Jenkins. Ele visa fornecer uma abordagem eficiente para automatizar tarefas repetitivas, garantir a integridade e a validade dos processos de Delphi e gerenciar pipelines de integração e entrega contínua usando Jenkins.
+This Python project is a  automating processes aimed at continuous improvement, Delphi validation, and task orchestration in Jenkins. It is designed to provide an efficient approach for automating repetitive tasks, ensuring the integrity and validity of Delphi processes, and managing continuous integration and delivery pipelines using Jenkins.
 
 
-## Pré-Requisito
-Certifique-se de ter o Python 3.8 ou superior instalado em seu ambiente. Além disso, você precisará instalar algumas dependências do projeto.
+## Requirements
+Ensure that Python 3.12 or higher is installed in your environment. Additionally, you will need to install some project dependencies
 
 ```BASH
 # Clone este repositório
@@ -23,11 +23,12 @@ source venv/bin/activate  # No Windows: venv\Scripts\activate
 #Instalar as dependências necessárias
 pip install -r requirements.txt
 
-Crie um arquivo .env na raiz do projeto para armazenar variáveis de ambiente necessárias.´
+Create a.env file at the root of your project to store necessary environment variables.´
 ```
 
-### 🛠 Tecnologias
-As seguintes ferramentas foram usadas na construção do projeto:
+### Technologies
+The following tools were used in the construction of the project:
 
 - [Python] (https://www.python.org/)
 - [Jenkins] (https://www.jenkins.io/doc/)
+- [PostegreSQL] (https://www.postgresql.org/docs/)

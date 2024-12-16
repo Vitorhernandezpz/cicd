@@ -12,8 +12,9 @@ release_file_path = os.getenv("RELEASE_TST")
 directory_support = os.getenv("DIRECTORY_SUPPORT")
 
 
-# ESSA FUNÇÃO COPIA TANTO PARA O NOSSO :S COMO PARA O DIRETORIO QUE O SUPORTE UTILIZA
 def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path):
+    """Function copy exe and dic to our repository :S and suport directory too """
+
     for file in os.listdir(outputbin):
         if "Vr" in file:
             version = file.split("Vr")[-1].strip()
@@ -31,6 +32,8 @@ def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_
 
 
 def copy_destination(version_path, destination, version):
+    """Copy executables and dic to the repositorys"""
+
     directories = ["DicSQL_DBEX", "DicORACLE_DBEX"]
 
     for directory in directories:
@@ -60,6 +63,8 @@ def copy_destination(version_path, destination, version):
 
 
 def update_release_file(release_file_path):
+    """Updates release.tst file to increment a release.build of today"""
+
     if os.path.exists(release_file_path):
         with open(release_file_path, 'r') as file:
             current_version = file.read().strip()

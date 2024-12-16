@@ -173,6 +173,20 @@
                 "copy_client_sheets"
             ]
         },
+        {
+            "name": "10 - Arquivos tmsxt-app",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "files_tmsxt_app"
+            ]
+        },
     ]
 
 }

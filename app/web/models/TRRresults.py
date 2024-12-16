@@ -10,6 +10,7 @@ class StatusEnum(Enum):
    REPROVADO = "Reprovado"
    NAO_TESTADO = "Nao Testado"
 
+# HOMOLOGACAO
 class TRRResults(db.Model):
    __tablename__ = 'trrresults'
    __table_args__ = {"schema": "public"}

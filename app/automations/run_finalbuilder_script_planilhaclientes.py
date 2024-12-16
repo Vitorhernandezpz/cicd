@@ -3,13 +3,14 @@ import ctypes
 import sys
 import logging
 
+
 ERRO_PROJECT = "Error to run the project, please see the log in jenkins"
 
 #  Change to admin
 def is_admin():
     try:
         return ctypes.windll.shell32.IsUserAnAdmin() != 0
-    except:
+    except ValueError:
         return False
 
 

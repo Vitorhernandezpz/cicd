@@ -84,11 +84,11 @@ def git_create_tag(tag_name: str, message: str = ''):
 
 def push_tag(tag_name: str, message: str = ''):
     git_create_tag(tag_name, message)
-    execute_git_command('push', ['origin', tag_name])
+    execute_git_command("push", ["origin", tag_name])
 
 
 def commit():
-    execute_git_command('commit', ['-m', f'Update Release {release}.{build}'])
+    execute_git_command("commit", ["-m", f'Update Release {release}.{build}'])
 
 
 def restore():
@@ -105,3 +105,30 @@ def log():
             f'Searching the last log on "{project}" from branch "{branch}"...')
         execute_git_command("log", ["-1"])
     process_projects(log_callback)
+
+
+## ADIÇÃO PARA FUNCIONAMENTO DE XT
+
+def add():
+    def log_callback(project, branch):
+        display_output(
+            f'Add  everthing on "{project}" from branch "{branch}"...')
+        execute_git_command("add", ["."])
+    process_projects(log_callback)
+
+
+def strash():
+    def log_callback(project, branch):
+        display_output(
+            f'Searching the last log on "{project}" from branch "{branch}"...')
+        execute_git_command("strash")
+    process_projects(log_callback)
+
+
+def strash_drop():
+    def log_callback(project, branch):
+        display_output(
+            f'Searching the last log on "{project}" from branch "{branch}"...')
+        execute_git_command("strash", "drop")
+    process_projects(log_callback)
+

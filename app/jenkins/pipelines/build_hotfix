@@ -2,28 +2,67 @@ pipeline {
     agent any
 
     environment {
-        LC_ALL = 'pt_BR.UTF-8'
-        LANG = 'pt_BR.UTF-8'
+        ENV_FILE = '.env'
+        BACKUP_FILE = '.env.bak'
+    }
+
+    parameters {
+        string(name: 'TASK_NUMBER', defaultValue: '', description: 'Enter the task number associated with the hotfix')
+        string(name: 'REASON', defaultValue: '', description: 'Enter the reason for the hotfix')
+        string(name: 'RELEASE_NUMBER', defaultValue: '', description: 'Enter the release number')
+        string(name: 'BUILD_NUMBER', defaultValue: '', description: 'Enter the build number')
     }
 
     stages {
-        stage('Get Build Version') {
+        stage('Check Parameters') {
             steps {
                 script {
-                    // INPUT DA VARIAVEL
+                    if (!params.TASK_NUMBER?.trim()) {
+                        error "TASK_NUMBER cannot be empty"
+                    }
+                    if (!params.REASON?.trim()) {
+                        error "REASON cannot be empty"
+                    }
+                    if (!params.RELEASE_NUMBER?.trim()) {
+                        error "RELEASE_NUMBER cannot be empty"
+                    }
+                    if (!params.BUILD_NUMBER?.trim()) {
+                        error "BUILD_NUMBER cannot be empty"
+                    }
+                }
+            }
+        }
+
+        stage('Backup .env') {
+            steps {
+                script {
+                    echo "Fazendo backup do arquivo .env..."
+                    // Executar a função de backup do arquivo .env
+                    bat '''
+                    C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action backup --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
+
+                    '''
+                }
+            }
+        }
+
+        stage('Solicitar Build Version') {
+            steps {
+                script {
+                    // Solicitar o input para a versão do build
                     env.BUILD_VERSION = input(
-                        id: 'BuildVersionInput',
-                        message: 'Please provide the build version:',
+                        id: 'BuildVersionInput', 
+                        message: 'Please provide the build version:', 
                         parameters: [
                             string(
-                                defaultValue: '1',
-                                description: 'Enter the build version:',
+                                defaultValue: '1', 
+                                description: 'Enter the build version:', 
                                 name: 'BUILD_VERSION'
                             )
                         ]
                     )
+                    echo "A versão do build fornecida é: ${env.BUILD_VERSION}"
                 }
-                echo "The provided build version is: ${env.BUILD_VERSION}"
             }
         }
 
@@ -33,97 +72,49 @@ pipeline {
                     // UPDATE FILE .ENV
                     def envFilePath = 'C:\\devops\\ci-cd\\.env'
 
-                    def content = readFile envFilePath
+                    echo "Lendo o arquivo .env e substituindo a versão do build..."
+
+                    def content = readFile(envFilePath)
                     content = content.replaceAll(/(?m)^BUILD_VERSION=\d+/, "BUILD_VERSION=${env.BUILD_VERSION}")
-                    writeFile file: envFilePath, text: content
+                    writeFile(file: envFilePath, text: content)
 
                     echo ".env file updated with BUILD_VERSION=${env.BUILD_VERSION}"
                 }
             }
         }
 
+        stage('Why Hotfix') {
+            steps {
+                echo 'Motivo de Hotfix...'
+                bat """
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
+                    -t ${params.TASK_NUMBER} ^
+                    -r \"${params.REASON}\" ^
+                    -e ${params.RELEASE_NUMBER} ^
+                    -b ${params.BUILD_NUMBER}
+                """
+    }
+}
+
         stage('Validating basic settings') {
             steps {
-                echo 'Validating basic settings...'
+                echo 'Validando configurações básicas...'
                 bat '''
                 C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
                 '''
             }
         }
 
-        stage('Updating local repo from Gitlab') {
+        stage('Restaurar Backup do .env') {
             steps {
-                echo 'Updating local repo from Gitlab...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
-                '''
-            }
-        }
-
-        stage('Applying Delphi setup') {
-            steps {
-                echo 'Applying Delphi setup...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_setup
-                '''
-            }
-        }
-
-        stage('Compiling projects') {
-            steps {
-                echo 'Compiling projects...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_run
-                '''
-            }
-        }
-
-        stage('Creating Dictionary') {
-            steps {
-                echo 'Creating Dictionary...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s create_dictonary
-                '''
-            }
-        }
-
-        stage('Digital Signature') {
-            steps {
-                echo 'Signing Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s digital_signature
-                '''
-            }
-        }
-
-        stage('Zip Files') {
-            steps {
-                echo 'Zipping Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s zip_files
-                '''
-            }
-        }
-
-        stage('Copy Files to Repository (221)') {
-            steps {
-                echo 'Copying Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s copy_files
-                '''
-            }
+                script {
+                    echo "Restaurando o arquivo .env a partir do backup..."
+                    // Chamar o script Python para restaurar o arquivo .env
+                    bat '''
+                    C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action restore --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
+                    '''
         }
     }
-
-    post {
-        always {
-            echo 'Pipeline is running!'
-        }
-        success {
-            echo 'Pipeline executed successfully!'
-        }
-        failure {
-            echo 'Pipeline failed. Check the logs for details.'
-        }
+}
     }
 }

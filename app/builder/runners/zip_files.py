@@ -62,6 +62,21 @@ def zip_dic_and_exe(zip_file_path, folder_path, dir_name):
             zipf.write(file_path, arcname=file_name)
 
 
+# FOLDER XT
+def zip_xt_files(zip_file_path, folder_path, dir_name):
+    dir_path = os.path.join(folder_path, dir_name)
+    zip_directory(zip_file_path, dir_path)
+
+    file_name = "PRScf_XT.exe"
+    file_path = os.path.join(folder_path, file_name)
+    if os.path.isfile(file_path):
+        with zipfile.ZipFile(zip_file_path, 'a') as zipf:
+            zipf.write(file_path, arcname=file_name)
+
+
+    # PENDENTE O ZIP DO XT_FILES
+
+
 # FOLDER API
 def zip_api_dic_exe(zip_file_path, folder_path, dir_name):
     dir_path = os.path.join(folder_path, dir_name)
@@ -94,27 +109,47 @@ def create_folder(folder_path):
         return
 
 
-    # ZIPSQL
+    # ZIP_SQL
     zip_file_path_sql = os.path.join(folder_path, f"API_SQL_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_sql, folder_path, "DicSQL_DBEX")
+    
+    logger.info(f"Created: {zip_file_path_sql}")
 
     zip_file_path_gko_sql = os.path.join(folder_path, f"GKO_SQL_{os.path.basename(folder_path)}.zip")
     zip_dic_and_exe(zip_file_path_gko_sql, folder_path, "DicSQL_DBEX")
+    
+    logger.info(f"Created: {zip_file_path_gko_sql}")
+
+    zip_file_path_xt_sql = os.path.join(folder_path, f"GKO_XT_SQL_{os.path.basename(folder_path)}.zip")
+    zip_xt_files(zip_file_path_xt_sql, folder_path, "DicSQL_DBEX")
+    
+    logger.info(f"Created: {zip_file_path_xt_sql}")
 
 
-    # ZIPORACLE
-    zip_file_path_ora = os.path.join(folder_path, f"API_ORA_{os.path.basename(folder_path)}.zip")
-    zip_api_dic_exe(zip_file_path_ora, folder_path, "DicORACLE_DBEX")
+    # ZIP_ORACLE
+    zip_file_path_oracle = os.path.join(folder_path, f"API_ORA_{os.path.basename(folder_path)}.zip")
+    zip_api_dic_exe(zip_file_path_oracle, folder_path, "DicORACLE_DBEX")
+    
+    logger.info(f"Created: {zip_file_path_oracle}")
 
     zip_file_path_gko_oracle = os.path.join(folder_path, f"GKO_ORACLE_{os.path.basename(folder_path)}.zip")
     zip_dic_and_exe(zip_file_path_gko_oracle, folder_path, "DicORACLE_DBEX")
-
-
-    logger.info(f"Created: {zip_file_path_ora}")
-    logger.info(f"Created: {zip_file_path_sql}")
-    logger.info(f"Created: {zip_file_path_gko_sql}")
+    
     logger.info(f"Created: {zip_file_path_gko_oracle}")
 
+    zip_file_path_xt_oracle = os.path.join(folder_path, f"GKO_XT_ORACLE_{os.path.basename(folder_path)}.zip")
+    zip_xt_files(zip_file_path_xt_oracle, folder_path, "DicORACLE_DBEX")
+    
+    logger.info(f"Created: {zip_file_path_xt_oracle}")
+
+
+
+    
+    
+    
+    
+    
+    
 
 def zip_folder():
     for root, dirs, _ in os.walk(outputbin):
