@@ -1,0 +1,3 @@
+2024-12-02 17:13:40 - Task: testegko - Reason: api parada - Release: 557 - Build: 4312
+2024-12-02 18:02:57 - Task: 334 - Reason: 2324 - Release: 234234 - Build: 234234
+2024-12-03 10:29:09 - Task: gko-novoteste - Reason: cliente parado - Release: 557 - Build: 431

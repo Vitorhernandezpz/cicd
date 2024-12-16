@@ -52,12 +52,14 @@ STEP_06_DIGITAL_SIGNATURE = 'digital_signature'
 STEP_07_ZIP_FILES = 'zip_files'
 STEP_08_COPY_FILES = 'copy_files'
 STEP_09_COPY_CLIENT_SHEETS = 'copy_client_sheets'
+STEP_10_FILES_TMSXT_APP= 'files_tmsxt_app'
 
 load_dotenv()
 
 
 
 def validate_settings():
+    """Function validate if env are define"""
     validate_basic_infos()
 
     if os.getenv('ENVIRONMENT') == ENV_HOMOLOG:
@@ -71,17 +73,20 @@ def validate_settings():
 
 
 def gitlab_operations():
+    """Function that runs git"""
     clone()
-    checkout()
     restore()
+    checkout()
     pull()
     log()
 
 
 def delphi_setup():
+    """Function that evaluates delphi environment variable files"""
     check_delphi_files()
 
 def delphi_run():
+    """Function that runs delphi files"""
     compile_delphi()
 
 
@@ -109,6 +114,7 @@ if __name__ == '__main__':
                                  STEP_07_ZIP_FILES,
                                  STEP_08_COPY_FILES,
                                  STEP_09_COPY_CLIENT_SHEETS,
+                                 STEP_10_FILES_TMSXT_APP,
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -142,3 +148,6 @@ if __name__ == '__main__':
 
     if args.step == STEP_09_COPY_CLIENT_SHEETS:
         copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path)
+
+    if args.step == STEP_10_FILES_TMSXT_APP:
+        pass

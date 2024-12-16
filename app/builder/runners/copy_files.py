@@ -44,8 +44,6 @@ def copy_zip_files():
 
                     versions_path = os.path.join(release, version)
                     os.makedirs(versions_path, exist_ok=True)
-
-
                     shutil.copy(zip_path, versions_path)
                     logger.info(f"Copy: {zip_path} to {versions_path}")
 

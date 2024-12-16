@@ -4,6 +4,7 @@ from miscelaneous.logger import get_logger
 ENV_HOMOLOG = 'homolog'
 ENV_PRODUCTION = 'develop'
 ENV_EVENTUAL = 'eventual'
+ENV_MASTER = 'master'
 
 
 logger = get_logger(__file__)
@@ -80,3 +81,12 @@ def validade_infos_eventual_compile():
 
     if environment != ENV_EVENTUAL:
         raise Exception(f"Environment must to be '{ENV_EVENTUAL}'")
+
+
+def validade_infos_master_compile():
+    validate_basic_infos()
+    logger.info('Validating eventual_compile infos')
+    environment = os.getenv("ENVIRONMENT")
+
+    if environment != ENV_MASTER:
+        raise Exception(f"Environment must to be '{ENV_MASTER}'")

@@ -1,0 +1,123 @@
+
+html, body {
+    height: 100%;  
+    margin: 0;   
+    padding: 0;    
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f4f5f7;
+    color:  #00bfae;
+    display: flex;
+    flex-direction: column;  
+
+}
+
+header {
+    background-color: #00bfae;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+footer {
+    background-color: #00bfae;
+    color: #ffffff;
+    padding: 1px 0;
+    text-align: center;
+    width: 100%;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* .page-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0 20px;
+} */
+
+.page-container {
+    flex: 1; 
+}
+
+.main-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin-top: 20px;
+}
+
+.table-container {
+    width: 80%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+    color: #333;
+    text-align: left;
+    background-color: transparent; 
+}
+
+table th, table td {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+}
+
+table th {
+    background-color: #00bfae;
+    color: white;
+}
+
+table tr:nth-child(even) {
+    background-color: #f4f5f7;
+}
+
+table tr:hover {
+    background-color: #b2dfdb; 
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    background-color: #00bfae;
+    padding: 10px 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+}
+
+nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 1.2em;
+    margin: 0 20px;
+    font-weight: bold;
+    transition: color 0.3s, text-shadow 0.3s;
+}
+
+nav a:hover {
+    color: #b2dfdb;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .table-container {
+        width: 95%;
+    }
+
+    table {
+        font-size: 0.9rem;
+    }
+}

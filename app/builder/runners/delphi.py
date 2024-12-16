@@ -17,7 +17,7 @@ LIB_PROJECT = 'lib'
 WFRETE4_PROJECT = 'wfrete4'
 BASE_LIBS_DELPHI = '/wfrete4/Bibliotecas GKO FRETE.groupproj'
 SCF_PROJECT = 'scf'
-
+API_CALCULO = 'projetos_innosetup'
 
 
 
@@ -26,6 +26,7 @@ directory = os.getenv('GKOFRETEDIR')
 
 def filter_relevant_output(output_lines):
     return [line for line in output_lines if "Warning" in line or "Error" in line]
+
 
 def notification_warning_errors(output_lines, project_name, log_messages, from_email, to_emails):
 
@@ -57,9 +58,6 @@ def notification_warning_errors(output_lines, project_name, log_messages, from_e
         subject = f'Compilação de {project_name} - Aviso de Erro'
         send_email(from_email, to_emails, 'error', message, subject, log_messages)
         raise AssertionError(message)
-
-
-
 
 
 def replace_tag_value(content, tag_ini, tag_end, new_value):
@@ -103,6 +101,7 @@ def set_file_version(filepath, version):
 
     logger.info(f'Defining version {major}.{minor}.{release}.{build} for project file: {filepath}')
 
+
     with open(filepath, 'r', encoding="utf-8") as file:
         file_content = file.read()
 
@@ -116,7 +115,7 @@ def set_file_version(filepath, version):
         file.write(file_content)
 
 
-# Poderiamos definir issono DOTENV?
+
 def set_delphi_compile_env_vars():
     os.environ['BDS'] = 'C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0'
     os.environ['BDSCOMMONDIR'] = 'C:\\Users\\Public\\Documents\\RAD Studio\\9.0'
@@ -256,10 +255,10 @@ def compile_scf_projects(project, version):
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
-    
-    
+
+
     output_lines = []
-    
+
     try:
         for output_line in execute_shell(commandline):
             logger.info(output_line)
@@ -271,20 +270,71 @@ def compile_scf_projects(project, version):
     return output_lines
 
 
+def parse_version(version):
+    if '.' in version:
 
-def compile_api_calculo(project, version):
+        return version.split('.')
+    elif len(version) > 1:
+        major = version[0]
+        minor = version[1:]
+        return major, minor
 
-    project_file = f'{directory}/FreteWin/WFrete4/FontesDLL/CalFrete/Vr102/PrWebServiceCalcFrete.dproj'
+    else:
+        raise ValueError(f"Invalid version format: {version}")
 
-    set_file_version(project_file, version)
 
-    set_output_bin(project_file, version)
+def update_iss_file(iss_path, version, release, build):
+    '''Alterar as variaveis dentro do arquivo ISS'''
+
+    logger.info(f'Defining version {version} (Release: {release}, Build: {build}) for project file: {iss_path}')
+    try:
+        major, minor = parse_version(version)
+
+        with open(iss_path, 'r') as file:
+            content = file.read()
+
+        logger.info(f'Defining version {major}.{minor} (Release: {release}, Build: {build}) for ISS file: {iss_path}')
+
+
+        content = re.sub(r'#define versaoMAIOR ".*?";', f'#define versaoMAIOR "{major}";', content)
+        content = re.sub(r'#define versaoMENOR ".*?";', f'#define versaoMENOR "{minor}";', content)
+        content = re.sub(r'#define Release ".*?";', f'#define Release "{release}";', content)
+        content = re.sub(r'#define Build ".*?";', f'#define Build "{build}";', content)
+
+        output_dir_pattern = r'OutputDir=".*?"'
+        new_output_dir = rf'OutputDir="C:\\teste_cicd_bin\\Vr{major}{minor}"'
+        content = re.sub(output_dir_pattern, new_output_dir, content)
+
+        with open(iss_path, 'w') as file:
+            file.write(content)
+
+        logger.info(f'ISS file updated successfully: {iss_path}')
+
+    except Exception as e:
+        logger.error(f'Failed to update ISS file: {e}')
+        raise
+
+
+
+def compile_api_calculo_32bits(project, version):
+    ''' Atualizar e compilar o arquivo ISS com as versões e releases'''
+
+    project_file = f'{directory}/PROJETOS_INNOSETUP/WSSimulacaoCalculo/DLL-WS GKO 32 bits.iss'
+
+
+    release = os.getenv('RELEASE_VERSION')
+    build = os.getenv('BUILD_VERSION')
+
+    logger.info(f'Updating ISS file and compiling project "{project}".')
+
+
+    update_iss_file(project_file, version, release, build)
+    inno_setup_path = os.getenv("InnoSetup", r"C:\\Program Files (x86)\\Inno Setup 5")
+
 
     logger.info(f'Compiling project "{project}". Project file: {project_file}')
-    commandline = [f'{os.getenv("InnoSetup")}\\ISCC.exe',
-                   project_file,
-                   '/p:Configuration=Release',
-                   '/t:Build']
+    os.chdir(inno_setup_path)
+    commandline = [f'ISCC.exe', project_file]
     try:
         for output_line in execute_shell(commandline):
             logger.info(output_line)
@@ -293,6 +343,33 @@ def compile_api_calculo(project, version):
         logger.error(message)
         raise AssertionError(message)
 
+
+def compile_api_calculo_64bits(project, version):
+    ''' Atualizar e compilar o arquivo ISS com as versões e releases'''
+
+    project_file = f'{directory}/PROJETOS_INNOSETUP/WSSimulacaoCalculo/DLL-WS GKO 64 bits.iss'
+
+
+    release = os.getenv('RELEASE_VERSION')
+    build = os.getenv('BUILD_VERSION')
+
+    logger.info(f'Updating ISS file and compiling project "{project}".')
+
+
+    update_iss_file(project_file, version, release, build)
+    inno_setup_path = os.getenv("InnoSetup", r"C:\\Program Files (x86)\\Inno Setup 5")
+
+
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    os.chdir(inno_setup_path)
+    commandline = [f'ISCC.exe', project_file]
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+    except Exception as e:
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
 
 
 
@@ -305,7 +382,7 @@ def display_output(display):
 
 
 def compile_projects():
-
+    ''' Compila BibliotecaGKOFRETE'''
     log_messages = []
     display_output(f'Starting compile packages {PACKAGES_PROJECT}')
     output_lines = compile_packages(PACKAGES_PROJECT)
@@ -331,12 +408,17 @@ def compile_projects():
 
     for version in versions:
 
-        # compile_and_check_project(LIB_PROJECT, version, compile_lib_projects)
-        # compile_and_check_project(WFRETE4_PROJECT, version, compile_wfrete4_projects)
-        # compile_and_check_project(SCF_PROJECT, version, compile_scf_projects)
+        compile_and_check_project(LIB_PROJECT, version, compile_lib_projects)
+        compile_and_check_project(WFRETE4_PROJECT, version, compile_wfrete4_projects)
+        compile_and_check_project(SCF_PROJECT, version, compile_scf_projects)
 
         #projeto é XT
         compile_and_check_project(WFRETE4_PROJECT, version, compile_xt_projects)
+
+        compile_and_check_project(API_CALCULO, version, compile_api_calculo_32bits)
+        compile_and_check_project(API_CALCULO, version, compile_api_calculo_64bits)
+
+    send_email(from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br', context ='success_compilation', subject='Compilação Realizada', content ="Compilação foi realizada com sucesso.")
 
     send_email(from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br', context ='success_compilation', subject='Compilação Realizada', content ="Compilação foi realizada com sucesso.")
 
@@ -366,6 +448,6 @@ def compile_delphi():
 
     set_delphi_compile_env_vars()
 
-    delete_dcus()
+    #delete_dcus()
 
     compile_projects()

@@ -24,6 +24,7 @@
 ### Melhorias
 * [GKOINF-5295]- Refatoração no arquivo gitlab.py
 * [GKOINF-5297] - Criaçaõ de class Enum + jinja
+* [GKOINF-5444] - Incrementando variaveis e mdoficiando estrutura em python
 
 ### Correções
 * [GKOINF-5292] - Boas praticas Flake8 em python
@@ -33,6 +34,7 @@
 
 ### Alterações na base de dados
 * [GKOINF-5220] - Instalação banco de dados POSTGRESQL
+* [GKOINF-5473] - Nova tabela POSTEGRESQL/ squema public
 
 
 ### Alteração de dependências
