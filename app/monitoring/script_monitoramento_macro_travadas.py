@@ -45,4 +45,5 @@ def kill_stucked_process():
                 logging.error(f"Failed to kill the process: {e}")
 
 
-kill_stucked_process()
+if __name__ == "__main__":
+    kill_stucked_process()
