@@ -8,7 +8,7 @@ logging.basicConfig(level=logging.DEBUG,
 
 
 def get_start_datetime_from_command_line(arguments):
-    pattern = r"/dateini:(\d{2}/\d{2}/\d{4}) /horaini: (\d{1,2}:\d{2}:\d{2}),\d{2}"
+    pattern = r"/dateini:(\d{2}/\d{2}/\d{4}) /horaini:\s?(\d{1,2}:\d{2}:\d{2}),\d{2}"
     match = re.search(pattern, arguments)
 
     if match:
@@ -20,6 +20,7 @@ def get_start_datetime_from_command_line(arguments):
 
 
 def kill_stucked_process():
+    HOURS_12 = 12
     gko_process_name = "PrSCF"
 
     for proc in psutil.process_iter(['pid', 'name']):
@@ -32,8 +33,8 @@ def kill_stucked_process():
                 
                 logging.info(f"Process {gko_process_name} executable path: {cmdline[0]}. Args: {arguments}")
                 
-                if delta > timedelta(hours=12):
-                    logging.info(f"Detected process ({proc.info['pid']}) with more than 12h of execution: {arguments}. Forcing kill...")
+                if delta > timedelta(hours=HOURS_12):
+                    logging.info(f"Detected process ({proc.info['pid']}) with more than {HOURS_12}h of execution: {arguments}. Forcing kill...")
                     proc.kill()
                     logging.info(
                         f"Process {gko_process_name} with PID {proc.info['pid']} was killed.")
