@@ -8,7 +8,7 @@ logging.basicConfig(level=logging.DEBUG,
 
 
 def get_start_datetime_from_command_line(arguments):
-    pattern = r"/dataini:(\d{2}/\d{2}/\d{4}) /horaini:(\d{1,2}:\d{2}:\d{2}),\d{2}"
+    pattern = r"/dateini:(\d{2}/\d{2}/\d{4}) /horaini: (\d{1,2}:\d{2}:\d{2}),\d{2}"
     match = re.search(pattern, arguments)
 
     if match:
@@ -30,8 +30,9 @@ def kill_stucked_process():
                 datetime_ini = get_start_datetime_from_command_line(arguments)
                 delta = datetime.now() - datetime_ini
                 
+                logging.info(f"Process {gko_process_name} executable path: {cmdline[0]}. Args: {arguments}")
+                
                 if delta > timedelta(hours=12):
-                    logging.info(f"Process {gko_process_name} executable path: {cmdline[0]}")
                     logging.info(f"Detected process ({proc.info['pid']}) with more than 12h of execution: {arguments}. Forcing kill...")
                     proc.kill()
                     logging.info(
