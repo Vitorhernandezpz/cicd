@@ -20,6 +20,7 @@
 * [GKOINF-5413] - Criação de arquivo para envio de e-mail caso dê apareça ERRO ou WARNING na compilação
 * [GKOINF-5420] - Geração projeto XT
 * [GKOINF-5450] - Criação de .env.bak para geração de Hotfix
+* [GKOINF-5519] - Automatizar atualização das variáveis 'release' e 'build' ao mudar o semestre
 
 ### Melhorias
 * [GKOINF-5295]- Refatoração no arquivo gitlab.py
