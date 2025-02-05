@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DevOps GKO</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='index-styles.css') }}">
+
+        <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
 </head>
 <body>
     <header>
@@ -53,6 +56,10 @@
                     </tbody>
                 </table>
             </section>
+
+            <div class="chart-container">
+                <!-- Exibindo o gráfico de pizza -->
+            <div style="max-width: 800px; margin: 0 auto;">{{ graph_html|safe }}</div>
         </div>
     </main>
 
