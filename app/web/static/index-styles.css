@@ -1,74 +1,56 @@
 /* Geral */
-/* body {
-    font-family: 'Arial', sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f4f5f7;
-    color:  #00bfae;
-}
-
-header {
-    background-color: #00bfae;
-    color: white;
-    padding: 20px;
-    text-align: center;
-} */
-
 html, body {
     height: 100%;  
     margin: 0;   
     padding: 0;    
-}
-
-body {
     font-family: 'Arial', sans-serif;
     background-color: #f4f5f7;
-    color:  #00bfae;
-    display: flex;
-    flex-direction: column;  
     color: #00bfae;
+}
+
+header h1 {
+    text-align: center;
+    margin: 0; 
+    padding: 20px 0;
 }
 
 footer {
     background-color: #00bfae;
     color: white;
-    padding: 20px;
+    padding: 5px 0;
     text-align: center;
-}
-
-footer {
-    background-color: #00bfae;
-    color: #ffffff;
-    padding: 1px 0;
-    position: relative;
+    /* position: absolute; */
     bottom: 0;
     width: 100%;
     box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
-    text-align: center;
     margin-top: auto;
 }
 
-/* Contêiner principal da página */
+/* Container principal para alinhar os dois elementos (tabela e card) */
 .page-container {
     display: flex;
-    flex-direction: column; 
-    height: 100%; 
+    flex-direction: column;
+    /*justify-content: space-between; */
+    min-height: 100vh;  /* Ajusta a altura mínima para ocupar toda a tela */
 }
 
-/* Container principal para alinhar os dois elementos (tabela e card) */
+/* Main container onde a tabela e o gráfico são centralizados */
 .main-container {
     display: flex;
-    justify-content: space-between;
-    margin: 20px auto;
-    padding: 0 20px;
+    justify-content: center;
+    align-items: flex-start; 
+    flex-wrap: wrap; 
+    margin: 20px;
+    gap: 20px; 
     max-width: 1200px;
+    margin: 0 auto;
 }
 
 /* Card de Release Atual */
 .dashboard-container {
-    display: flex;
-    justify-content: flex-end; 
-    width: 30%; 
+    width: 100%; 
+    max-width: 300px;
+    flex: 1;
 }
 
 .release-card {
@@ -79,9 +61,13 @@ footer {
     padding: 20px 30px;
     text-align: center;
     font-family: 'Arial', sans-serif;
-    width: 100%;
-    height: auto;
     transition: transform 0.3s;
+    height: 200px;
+
+    width: 250px;
+    margin-top: 20px;
+    margin-left: auto;
+    margin-right: auto; 
 }
 
 .release-card:hover {
@@ -97,7 +83,7 @@ footer {
 .release-card .release-value {
     font-size: 2rem;
     font-weight: bold;
-    margin: 10px 0;
+    margin: 20px 0;
 }
 
 .release-card .release-date {
@@ -105,12 +91,12 @@ footer {
     opacity: 0.9;
 }
 
-/* Tabela à Esquerda */
+/* Tabela */
 .table-container {
-    width: 65%; 
+    flex: 2;  /* Tabela ocupa mais espaço */
+    width: 100%;  /* Tabela ocupa toda a largura disponível */
 }
 
-/* Tabela */
 table {
     width: 100%;
     margin-top: 20px;
@@ -134,47 +120,69 @@ table tr:nth-child(even) {
     background-color: #f4f5f7;
 }
 
+table tr:hover {
+    background-color: #e1f5f1; /* Altera a cor de fundo na linha ao passar o mouse */
+}
+
+/* Gráfico */
+.chart-container {
+    width: 100%;
+    max-width: 800px;  /* Limita a largura do gráfico */
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Navegação */
 nav {
     display: flex;
-    justify-content: center; 
-    background-color: #00bfae; 
-    padding: 10px 0; 
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
+    justify-content: center;
+    background-color: #00bfae;
+    padding: 10px 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 nav a {
     color: #ffffff;
     text-decoration: none;
     font-size: 1.2em;
-    margin: 0 20px; 
+    margin: 0 20px;
     font-weight: bold;
-    transition: color 0.3s, text-shadow 0.3s; 
+    transition: color 0.3s, text-shadow 0.3s;
 }
 
 nav a:hover {
-    color: #b2dfdb; 
+    color: #b2dfdb;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Responsividade */
 @media (max-width: 768px) {
     .main-container {
-        flex-direction: column; /* Empilha os elementos em telas pequenas */
+        flex-direction: column;  /* Empilha os itens para telas pequenas */
         align-items: center;
     }
 
-    .dashboard-container, .table-container {
+    .dashboard-container,
+    .table-container {
         width: 100%; /* Faz ambos os elementos ocuparem 100% da largura */
         padding: 0;
         margin: 0;
     }
 
     .release-card {
-        width: 90%; /* Largura do card em telas pequenas */
-        margin-bottom: 20px;
+        width: 90%;
+        margin-bottom: 10px 15px;
     }
 
     table {
         width: 100%;
+        margin-top: 20px;
+    }
+
+    .chart-container {
+        width: 100%;
+        max-width: 100%;  /* Ajusta o gráfico para 100% da tela */
     }
 }

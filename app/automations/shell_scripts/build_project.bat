@@ -1,4 +1,4 @@
-@echo off
+@echo on
 
 echo Configurando o ambiente do RAD Studio...
 call "C:\Program Files (x86)\Embarcadero\RAD Studio\9.0\bin\rsvars.bat"
@@ -18,30 +18,25 @@ set PATH=%FrameworkDir%;%FrameworkSDKDir%;C:\Program Files (x86)\Embarcadero\RAD
 set LANGDIR=EN
 
 
-REM não irá ser dessa forma pois iremos seguir com o merge do homoog para branch de desenvolvimento
-echo Realizando checkout na branch homolog...
-git checkout homolog
 
-:: Atualiza o repositório com git pull
-echo Fazendo pull para obter as últimas atualizações...
-git pull
-
-
-
-echo Iniciando o processo de build com MSBuild...
-msbuild "Bibliotecas GKO FRETE.groupproj" /t:Build > msbuild.log 2>&1
+echo ############# Complicando Bibliotecas GKOFRETE ##############
+msbuild "Bibliotecas GKO FRETE.groupproj" /t:Build
+PAUSE 10
 
 
 if %errorlevel% neq 0 (
     echo Erro durante a compilação do projeto .groupproj!
     type msbuild.log
     exit /b 1
-)
+) else (
+        echo Nenhum erro encontrado no log.
+    )
 
 
-echo Alterando para o diretório do projeto...
+echo ############# Complicando PRSCF685 ##############
 cd "C:\Gkocorp\Desenvolvimento\compilador\Sistemas\FreteWin\wfrete4\Fontes"
-msbuild "PrSCF685_DXE_DBEX.dproj" /t:Build > msbuild.log 2>&1
+msbuild "PrSCF685_DXE_DBEX.dproj" /t:Build
+
 
 if %errorlevel% neq 0 (
     echo Erro durante a compilação do projeto .dproj!

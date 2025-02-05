@@ -37,7 +37,7 @@
 #   tags:
 #     - Delphi
 
-# #"Esse processo irá compilar a biblioteca e o prscf dentro da sua branch com merge em homolog/develop"
+# "Esse processo irá compilar a biblioteca e o prscf dentro da sua branch com merge em homolog/develop"
 # build:
 #   stage: build
 #   script:
