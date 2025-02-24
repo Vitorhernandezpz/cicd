@@ -1,68 +1,50 @@
-# stages:
-#   - #teste (será o sonarquobe)
-#   - pre-build
-#   - build
-
-
-# variables:
-#   CI_COMMIT_REF_NAME: $CI_COMMIT_REF_NAME
-#   CI_MERGE_REQUEST_TARGET_BRANCH_NAME: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-
-# teste:
-#   stage: teste
-#   script:
-#     - echo "Executando análise de qualidade de código com SonarQube..."
-#     - # sonarqube-scanner
-#   only:
-#     - merge_requests
-#     - develop
-#     - homolog
-#   allow_failure: true
-#   tags:
-#     - Delphi
-
-# "Esse processo ira dar um git merge com o homolog ou develop na sua branch"
-# pre-build:
-#   stage: pre-build
-#   script:
-#     - echo "Iniciando o processo de pré-build..."
-#     - call /automations/shell_scripts/pre-build.bat
-
-#   only:
-#     - merge_requests
-#     - develop
-#     - homolog
-
-#   allow_failure: false
-#   tags:
-#     - Delphi
-
-# "Esse processo irá compilar a biblioteca e o prscf dentro da sua branch com merge em homolog/develop"
-# build:
-#   stage: build
-#   script:
-#     - echo "Compilando Biblioteca e Prscf..."
-#     - call /automations/shell_scripts/build.bat
-
-#   only:
-#     - merge_requests
-#     - develop
-#     - homolog
-
-#   allow_failure: false
-#   tags:
-#     - Delphi
-
-
 stages:
-  - prepare
+- validate
+- generate
+- compile
+- report
+- sast
+- pre-release
+- release
+- delivery
+- publish
+- deploy
 
-create_merge_request:
-  stage: prepare
+include:
+  project: $SCI_PROJECT_TEMPLATES
+  file:
+  - default.gitlab-ci.yml
+  - flow/report/trivy.gitlab-ci.yml
+  ref: $SCI_TEMPLATE_VERSION
+
+sonar_scanner:
+  stage: sast
   script:
-    - ./mr_teste.ps1
+  - bash senior-ci/ci/ci.sh -x
   only:
-    - gkoinf-5537
-  
-  tags:
-  - Delphi
+  - branches
+  - merge_requests
+
+releasePatch:
+  stage: release
+  when: manual
+  script:
+  - bash senior-ci/ci/ci.sh -r patch
+  only:
+  - develop
+
+releaseMinor:
+  stage: release
+  when: manual
+  script:
+  - bash senior-ci/ci/ci.sh -r minor
+  only:
+  - develop
+
+releaseMajor:
+  stage: release
+  when: manual
+  script:
+  - bash senior-ci/ci/ci.sh -r major
+  only:
+  - develop
