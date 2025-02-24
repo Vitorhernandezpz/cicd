@@ -53,3 +53,16 @@
 #   tags:
 #     - Delphi
 
+
+stages:
+  - prepare
+
+create_merge_request:
+  stage: prepare
+  script:
+    - ./mr_teste.ps1
+  only:
+    - gkoinf-5537
+  
+  tags:
+  - Delphi
