@@ -1,86 +1,115 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 import os
-import requests
 import time
-import os
 from dotenv import load_dotenv
+import jenkins
+import datetime
+import psycopg2
+
 
 load_dotenv()
 
-def check_column():
-    database_url = os.getenv("SQLALCHEMY_DATABASE_URI")
+DATABASE_URL = os.getenv("SQLALCHEMY_DATABASE_URI")
+JENKINS_URL = os.getenv("URL_JENKINS")
+JENKINS_PASS = os.getenv("TOKEN_JENKINS")
+JENKINS_USER = os.getenv("USER_JENKINS")
+JENKINS_JOB = os.getenv("JOB_NAME")
 
-    engine = create_engine(database_url)
 
-    Session = sessionmaker(bind=engine)
-    session = Session()
+if not all([DATABASE_URL, JENKINS_URL, JENKINS_USER, JENKINS_PASS, JENKINS_JOB]):
+    raise ValueError("Database or Jenkins environment variables not correctly defined.")
+
+
+def get_db_connection():
+    return psycopg2.connect(DATABASE_URL)
+
+
+def check_approved_jobs():
+    conn = get_db_connection()
+    cursor = conn.cursor()
 
     query = """
-    SELECT * FROM trrresults 
-    WHERE status = 'Aprovado' AND created_at = CURRENT_DATE
+        SELECT id, status
+        FROM public.trrresults
+        WHERE status IN ('Aprovado', 'Reprovado')
+        AND created_at::date = CURRENT_DATE;
     """
+    print("Executing query for today")
+    cursor.execute(query)
+    jobs = cursor.fetchall()
 
-    result = session.execute(query)
-    rows = result.fetchall()
+    print(f"Jobs found: {jobs}")
 
-    if rows:
-        trigger_jenkins_job()
+    cursor.close()
+    conn.close()
 
-    session.close()
-
-
-def get_crumb(url_jenkins, user, token):
-
-    crumb_url = f"{url_jenkins}/crumbIssuer/api/json"
-    auth = (user, token)
-    
-    response = requests.get(crumb_url, auth=auth)
-    
-    if response.status_code == 200:
-        crumb = response.json()['crumb']
-        return crumb
-    else:
-        print("Falha ao obter o crumb.")
-        return None
-
-def trigger_jenkins_job():
-    user = os.getenv('USER')
-    url_jenkins = os.getenv('URL_JENKINS')
-    job_name = "UpdatePlanilhaDeCLientes"  
-    token_name = os.getenv('TOKEN') 
-    
-    if not url_jenkins or not user or not token_name:
-        print("Faltando variáveis de ambiente necessárias.")
-        return
+    return jobs
 
 
-    crumb = get_crumb(url_jenkins, user, token_name)
+def trigger_jenkins():
+    try:
+        server = jenkins.Jenkins(JENKINS_URL, username=JENKINS_USER, password=JENKINS_PASS)
+        server.build_job(JENKINS_JOB)
+        print(f"Jenkins triggered successfully for job {JENKINS_JOB}")
+    except Exception as e:
+        print(f"Error triggering Jenkins: {e}")
 
-    if not crumb:
-        print("Não foi possível obter o crumb.")
-        return
+def monitor_jobs():
+    last_checked_date = None
+    job_found = False
+    attempt = 0
 
+    while True:
+        now = datetime.datetime.now()
+        today = now.date()
+        day_of_week = now.weekday()
 
-    url = f"{url_jenkins}/job/{job_name}/build?token={token_name}"
-
-
-    headers = {
-        'Jenkins-Crumb': crumb
-    }
-
-
-    response = requests.post(url, headers=headers, auth=(user, token_name))
-    
-    if response.status_code == 201:
-        print("Job disparado com sucesso!")
-    else:
-        print(f"Falha ao disparar o job. {response.status_code}")
-        print(f"Resposta: {response.text}")
-trigger_jenkins_job()
-
+        if day_of_week > 4:
+            print(f"Today is weeknd ({now.strtime('%A')}), waintin until monday")
+            time.sleep(60*60*24)
+            continue
 
 
-# while True:
-#     check_column()
-#     time.sleep(300)  # Verifica a cada 5 minutos
+        if today != last_checked_date:
+            print(f"\n[{now}] New day started, checking jobs...")
+
+            last_checked_date = today
+            job_found = False
+
+
+        if not job_found:
+            if 8 <= now.hour < 18:
+                approved_jobs = check_approved_jobs()
+                attempt += 1
+                if approved_jobs:
+                    for job in approved_jobs:
+                        job_id, status = job
+                        if status == 'Aprovado':
+                            print(f"Job approved found: {job_id}. Triggering Jenkins...")
+                            trigger_jenkins()
+                            job_found = True
+                            print(f"Attempts made until approved job was found: {attempt}")
+                            print(f"Job approved found today. The loop will execute again tomorrow.")
+                            break
+                        elif status == 'Reprovado':
+                            print(f"Rejected job found: {job_id}. Considering the day as finished.")
+                            job_found = True
+                            print(f"Attempts made until finding the rejected job: {attempt}")
+                            print(f"Rejected job found. The script will wait until tomorrow.")
+                            break
+                else:
+                    print("No approved jobs found for today.")
+            else:
+                print("Outside of checking hours (08h-18h). Waiting...")
+
+            time.sleep(1200)
+        else:
+            next_day = datetime.datetime(now.year, now.month, now.day) + datetime.timedelta(days=1)
+            seconds_until_next_day = (next_day - now).total_seconds()
+            print(f"Waiting until {next_day}...")
+            time.sleep(seconds_until_next_day)
+
+
+
+if __name__ == "__main__":
+    print(f"[{datetime.datetime.now()}] Monitoring started...")
+    monitor_jobs()

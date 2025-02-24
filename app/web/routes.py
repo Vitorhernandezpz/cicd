@@ -1,3 +1,8 @@
+from datetime import datetime, timedelta, timezone
+from models.TRRresults import TRRResults, StatusEnum
+from models.ProductionResults import ProductionResults, StatusEnum
+from sqlalchemy import extract
+import os
 from flask import (
     Blueprint,
     render_template,
@@ -5,12 +10,7 @@ from flask import (
     make_response,
     jsonify
     )
-from datetime import datetime, timedelta, timezone
-from models.TRRresults import TRRResults, StatusEnum
-from models.ProductionResults import ProductionResults, StatusEnum
-from sqlalchemy import extract
 from database import get_database
-import os
 import plotly.express as px
 import plotly.io as pio
 
@@ -52,7 +52,7 @@ def index():
 
     # Gerar o gráfico de pizza
     if status_counts["Aprovado"] > 0 or status_counts["Reprovado"] > 0:
-        fig = px.pie(names=status_counts.keys(), values=status_counts.values(), title="Resultados Homologação 2025")
+        fig = px.pie(names=status_counts.keys(), values=status_counts.values(), title="")
 
         custom_colors = {
         "Aprovado": "#00bfae",
