@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 import jenkins
 import datetime
 import psycopg2
+import logging
 
+logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
 
 load_dotenv()
 
@@ -33,11 +35,11 @@ def check_approved_jobs():
         WHERE status IN ('Aprovado', 'Reprovado')
         AND created_at::date = CURRENT_DATE;
     """
-    print("Executing query for today")
+    logging.info("Executing query for today")
     cursor.execute(query)
     jobs = cursor.fetchall()
 
-    print(f"Jobs found: {jobs}")
+    logging.info(f"Jobs found: {jobs}")
 
     cursor.close()
     conn.close()
@@ -49,9 +51,9 @@ def trigger_jenkins():
     try:
         server = jenkins.Jenkins(JENKINS_URL, username=JENKINS_USER, password=JENKINS_PASS)
         server.build_job(JENKINS_JOB)
-        print(f"Jenkins triggered successfully for job {JENKINS_JOB}")
+        logging.info(f"Jenkins triggered successfully for job {JENKINS_JOB}")
     except Exception as e:
-        print(f"Error triggering Jenkins: {e}")
+        logging.error(f"Error triggering Jenkins: {e}")
 
 def monitor_jobs():
     last_checked_date = None
@@ -64,13 +66,13 @@ def monitor_jobs():
         day_of_week = now.weekday()
 
         if day_of_week > 4:
-            print(f"Today is weeknd ({now.strtime('%A')}), waintin until monday")
+            logging.warning(f"Today is weeknd ({now.strtime('%A')}), waintin until monday")
             time.sleep(60*60*24)
             continue
 
 
         if today != last_checked_date:
-            print(f"\n[{now}] New day started, checking jobs...")
+            logging.info(f"\n[{now}] New day started, checking jobs...")
 
             last_checked_date = today
             job_found = False
@@ -84,32 +86,32 @@ def monitor_jobs():
                     for job in approved_jobs:
                         job_id, status = job
                         if status == 'Aprovado':
-                            print(f"Job approved found: {job_id}. Triggering Jenkins...")
+                            logging.info(f"Job approved found: {job_id}. Triggering Jenkins...")
                             trigger_jenkins()
                             job_found = True
-                            print(f"Attempts made until approved job was found: {attempt}")
-                            print(f"Job approved found today. The loop will execute again tomorrow.")
+                            logging.info(f"Attempts made until approved job was found: {attempt}")
+                            logging.info(f"Job approved found today. The loop will execute again tomorrow.")
                             break
                         elif status == 'Reprovado':
-                            print(f"Rejected job found: {job_id}. Considering the day as finished.")
+                            logging.info(f"Rejected job found: {job_id}. Considering the day as finished.")
                             job_found = True
-                            print(f"Attempts made until finding the rejected job: {attempt}")
-                            print(f"Rejected job found. The script will wait until tomorrow.")
+                            logging.info(f"Attempts made until finding the rejected job: {attempt}")
+                            logging.info(f"Rejected job found. The script will wait until tomorrow.")
                             break
                 else:
-                    print("No approved jobs found for today.")
+                    logging.info("No approved jobs found for today.")
             else:
-                print("Outside of checking hours (08h-18h). Waiting...")
+                logging.info("Outside of checking hours (08h-18h). Waiting...")
 
             time.sleep(1200)
         else:
             next_day = datetime.datetime(now.year, now.month, now.day) + datetime.timedelta(days=1)
             seconds_until_next_day = (next_day - now).total_seconds()
-            print(f"Waiting until {next_day}...")
+            logging.info(f"Waiting until {next_day}...")
             time.sleep(seconds_until_next_day)
 
 
 
 if __name__ == "__main__":
-    print(f"[{datetime.datetime.now()}] Monitoring started...")
+    logging.info(f"[{datetime.datetime.now()}] Monitoring started...")
     monitor_jobs()
