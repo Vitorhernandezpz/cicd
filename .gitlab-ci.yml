@@ -14,6 +14,8 @@ include:
   project: $SCI_PROJECT_TEMPLATES
   file:
   - default.gitlab-ci.yml
+  - flow/release/complete.gitlab-ci.yml
+  - flow/release/one-click.gitlab-ci.yml
   - flow/report/trivy.gitlab-ci.yml
   ref: $SCI_TEMPLATE_VERSION
 
@@ -25,26 +27,14 @@ sonar_scanner:
   - branches
   - merge_requests
 
-releasePatch:
-  stage: release
-  when: manual
-  script:
-  - bash senior-ci/ci/ci.sh -r patch
-  only:
-  - develop
-
-releaseMinor:
-  stage: release
-  when: manual
-  script:
-  - bash senior-ci/ci/ci.sh -r minor
-  only:
-  - develop
-
-releaseMajor:
-  stage: release
-  when: manual
+release_major:
   script:
   - bash senior-ci/ci/ci.sh -r major
-  only:
-  - develop
+
+release_minor:
+  script:
+  - bash senior-ci/ci/ci.sh -r minor
+
+release_patch:
+  script:
+  - bash senior-ci/ci/ci.sh -r patch
