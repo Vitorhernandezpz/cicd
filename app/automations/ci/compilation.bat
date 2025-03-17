@@ -12,6 +12,7 @@ set InnoSetup=C:\Program Files (x86)\Inno Setup 5
 set FrameworkVersion=v3.5
 set FrameworkSDKDir=
 set PATH=%FrameworkDir%;%FrameworkSDKDir%;C:\Program Files (x86)\Embarcadero\RAD Studio\9.0\bin;C:\Program Files (x86)\Embarcadero\RAD Studio\9.0\bin64;%PATH%
+set ENV_OPTIONS=C:\WINDOWS\system32\config\systemprofile\AppData\Roaming\Embarcadero\BDS\9.0\EnvOptions.proj
 set LANGDIR=EN
 
 :: Definir caminhos de base
