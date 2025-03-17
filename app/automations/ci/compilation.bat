@@ -12,8 +12,8 @@ set InnoSetup=C:\Program Files (x86)\Inno Setup 5
 set FrameworkVersion=v3.5
 set FrameworkSDKDir=
 set PATH=%FrameworkDir%;%FrameworkSDKDir%;C:\Program Files (x86)\Embarcadero\RAD Studio\9.0\bin;C:\Program Files (x86)\Embarcadero\RAD Studio\9.0\bin64;%PATH%
-set ENV_OPTIONS=C:\WINDOWS\system32\config\systemprofile\AppData\Roaming\Embarcadero\BDS\9.0\EnvOptions.proj
 set LANGDIR=EN
+set ENV_OPTIONS=C:\WINDOWS\system32\config\systemprofile\AppData\Roaming\Embarcadero\BDS\9.0\EnvOptions.proj
 
 :: Definir caminhos de base
 set BASE_PATH=C:\GitLab-Runner\builds\fFYyhU8sz\0\gko
@@ -35,7 +35,6 @@ exit /b
 :processar
 set ARQUIVO_BPL=%BASE_PATH%\%~1
 set PROJETO_DPROJ=%BASE_PATH%\%~2
-set EXEC=
 
 :: Excluir o arquivo .bpl se ele existir
 if exist "!ARQUIVO_BPL!" (
@@ -54,7 +53,5 @@ if !errorlevel! neq 0 (
     echo Erro ao compilar o projeto: !PROJETO_DPROJ!
     exit /b !errorlevel!
 )
-
-msbuild C:\GitLab-Runner\builds\fFYyhU8sz\0\gko\scf-win-srv\Bin32\Vr682\SCF_WIN_SRV_Vr682.exe
 
 exit /b
