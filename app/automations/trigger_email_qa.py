@@ -55,21 +55,17 @@ def trigger_jenkins():
     except Exception as e:
         logging.error(f"Error triggering Jenkins: {e}")
 
-
-def is_weekend():
-    return datetime.datetime.now().weekday() > 4
-
-
 def monitor_jobs():
     last_checked_date = None
+    job_found = False
     attempt = 0
 
     while True:
         now = datetime.datetime.now()
         today = now.date()
+        day_of_week = now.weekday()
 
-
-        if is_weekend():
+        if day_of_week > 4:
             logging.warning(f"Today is weeknd ({now.strtime('%A')}), waintin until monday")
             time.sleep(60*60*24)
             continue
@@ -77,33 +73,38 @@ def monitor_jobs():
 
         if today != last_checked_date:
             logging.info(f"\n[{now}] New day started, checking jobs...")
+
             last_checked_date = today
             job_found = False
 
 
-        if not job_found and 8 <= now.hour < 18:
+        if not job_found:
+            if 8 <= now.hour < 18:
                 approved_jobs = check_approved_jobs()
                 attempt += 1
                 if approved_jobs:
-                    for job_id, status in approved_jobs:
+                    for job in approved_jobs:
+                        job_id, status = job
                         if status == 'Aprovado':
                             logging.info(f"Job approved found: {job_id}. Triggering Jenkins...")
                             trigger_jenkins()
                             job_found = True
+                            logging.info(f"Attempts made until approved job was found: {attempt}")
                             logging.info(f"Job approved found today. The loop will execute again tomorrow.")
                             break
                         elif status == 'Reprovado':
                             logging.info(f"Rejected job found: {job_id}. Considering the day as finished.")
                             job_found = True
+                            logging.info(f"Attempts made until finding the rejected job: {attempt}")
                             logging.info(f"Rejected job found. The script will wait until tomorrow.")
                             break
                 else:
                     logging.info("No approved jobs found for today.")
-        else:
-            if not job_found:
+            else:
                 logging.info("Outside of checking hours (08h-18h). Waiting...")
+
             time.sleep(1200)
-        if job_found:
+        else:
             next_day = datetime.datetime(now.year, now.month, now.day) + datetime.timedelta(days=1)
             seconds_until_next_day = (next_day - now).total_seconds()
             logging.info(f"Waiting until {next_day}...")
