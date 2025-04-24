@@ -62,7 +62,7 @@ def pull():
     def pull_callback(project, branch):
         display_output(
             f'Pulling project "{project}" from branch "{branch}"...')
-        execute_git_command("pull")
+        execute_git_command("pull", ["origin", branch])
     process_projects(pull_callback)
 
 

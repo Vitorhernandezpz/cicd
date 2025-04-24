@@ -23,7 +23,9 @@ source venv/bin/activate  # No Windows: venv\Scripts\activate
 #Instalar as dependências necessárias
 pip install -r requirements.txt
 
-Create a.env file at the root of your project to store necessary environment variables.´
+Para utilizar o .env necesário realizar a descritografia do arquivo
+
+openssl enc -aes-256-cbc -d -salt -in .env.enc -out .env -pass pass:{pegar-senha-com-devops} -pbkdf2
 ```
 
 ### Technologies

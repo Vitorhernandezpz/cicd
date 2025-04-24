@@ -40,7 +40,9 @@ from builder.runners.copy_files_to_client_sheets import	(
 )
 
 
-
+from builder.runners.compile_xt_files import (
+    compile_xt,
+)
 
 
 STEP_01_VALIDATE_SETTINGS = 'validate_settings'
@@ -143,11 +145,11 @@ if __name__ == '__main__':
         zip_folder()
 
     if args.step == STEP_08_COPY_FILES:
-        copy_zip_files()
+       # copy_zip_files()
         copy_qa_files(outputbin, environment)
 
     if args.step == STEP_09_COPY_CLIENT_SHEETS:
         copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path)
 
     if args.step == STEP_10_FILES_TMSXT_APP:
-        pass
+        compile_xt()

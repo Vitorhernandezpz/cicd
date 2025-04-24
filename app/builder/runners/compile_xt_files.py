@@ -1,14 +1,9 @@
 import os
 import subprocess
 import zipfile
-import datetime as dt
 from datetime import datetime
 from dotenv import load_dotenv
-from builder.version_control.gitlab import (add,
-strash,
-strash_drop,
-checkout,
-pull)
+from builder.version_control.gitlab import pull
 
 # Verificar se podemos ter um main diferente para esse projeto.
 
@@ -17,17 +12,9 @@ outputbin = os.getenv("OUTPUTBIN")
 release_version = os.getenv("RELEASE_VERSION")
 build_version = os.getenv("BUILD_VERSION")
 full_release = release_version + '.' + build_version
-current_date = dt.now()
+current_date = datetime.now()
 year = current_date.strftime("%Y")
 month = current_date.strftime("%m")
-
-
-def git():
-    checkout()
-    add()
-    strash()
-    strash_drop()
-    pull()
 
 
 def use_nvm():
@@ -66,7 +53,6 @@ def check_directories():
 
 
 def create_zip_from_directory():
-    """Create Zip file to the XT modules"""
     load_dotenv()
 
     output_bin = os.getenv('OUTPUTBIN')
@@ -104,12 +90,12 @@ def get_current_date():
 
 
 def run_npm_build():
-    """Function that run a npm on XT directory"""
-    directory = r"C:\xt"
+    directory = r"C:/Xt"
     try:
         os.chdir(directory)
 
-        result = subprocess.run(["npm", "run", "build"], check=False)
+        npm_path = r"C:/Program Files/nodejs/npm"
+        result = subprocess.run([npm_path, "run", "build"], check=False, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
         if result.returncode == 0:
             print("Build successful!")
@@ -128,7 +114,7 @@ def create_directory(path):
     os.makedirs(path, exist_ok=True)
 
 
-def create_directory():
+def choose_directory():
     """Choose what environment is, then create the directory"""
     if environment != "ENV_PRODUCTION":
         destination_dir = os.getenv("DIRECTORY_HOMOLOGATION")
@@ -139,3 +125,12 @@ def create_directory():
 
     release = os.path.join(month_year, full_release)
     create_directory(release)
+
+
+
+def compile_xt():
+    use_nvm()
+    run_npm_build()
+    check_directories()
+    create_zip_from_directory()
+    # choose_directory()
