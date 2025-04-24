@@ -79,7 +79,7 @@ def monitor_jobs():
 
 
         if not job_found:
-            if 8 <= now.hour < 18:
+            if 8 <= now.hour < 20:
                 approved_jobs = check_approved_jobs()
                 attempt += 1
                 if approved_jobs:
@@ -92,6 +92,7 @@ def monitor_jobs():
                             logging.info(f"Attempts made until approved job was found: {attempt}")
                             logging.info(f"Job approved found today. The loop will execute again tomorrow.")
                             break
+
                         elif status == 'Reprovado':
                             logging.info(f"Rejected job found: {job_id}. Considering the day as finished.")
                             job_found = True

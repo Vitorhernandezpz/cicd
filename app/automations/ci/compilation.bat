@@ -20,11 +20,11 @@ set BASE_PATH=C:\GitLab-Runner\builds\fFYyhU8sz\0\gko
 set FRETEWIN_PATH=C:\GitLab-Runner\builds\fFYyhU8sz\0\gko\wfrete4\componentes
 
 :: Excluir o arquivo .bpl e rodar o msbuild
-call :processar "Likeon\Lkp10\Bin\DBEX\LikeonDXE.bpl" "Likeon\Lkp10\Likeon\LikeonDXE.dproj"
-call :processar "Likeon\Lkp10\Bin\DBEX\LikeonEngineDXE.bpl" "Likeon\Lkp10\LikeonEngine\LikeonEngineDXE.dproj"
-call :processar "Likeon\Lkp10\Bin\DBEX\LikeonPV2DXE.bpl" "Likeon\Lkp10\LikeonPV2\LikeonPV2DXE.dproj"
-call :processar "FreteWin\WFrete4\Componentes\Bin\DBEX\DevExpComponents.bpl" "FreteWin\WFrete4\Componentes\DevExpComponents.dproj"
-call :processar "FreteWin\WFrete4\Componentes\Bin\DBEX\PScfDXE.bpl" "FreteWin\WFrete4\Componentes\PscfDXE.dproj"
+call :processar "likeon\Lkp10\Bin\DBEX\LikeonDXE.bpl" "likeon\Lkp10\Likeon\LikeonDXE.dproj"
+call :processar "likeon\Lkp10\Bin\DBEX\LikeonEngineDXE.bpl" "likeon\Lkp10\LikeonEngine\LikeonEngineDXE.dproj"
+call :processar "likeon\Lkp10\Bin\DBEX\LikeonPV2DXE.bpl" "likeon\Lkp10\LikeonPV2\LikeonPV2DXE.dproj"
+call :processar "wfrete4\Componentes\Bin\DBEX\DevExpComponents.bpl" "wFrete4\Componentes\DevExpComponents.dproj"
+call :processar "wfrete4\Componentes\Bin\DBEX\PScfDXE.bpl" "wFrete4\Componentes\PscfDXE.dproj"
 
 
 echo Processo concluído!

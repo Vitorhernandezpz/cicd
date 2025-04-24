@@ -79,7 +79,7 @@ def extract_xml_tag_content(content, tag_ini, tag_end):
 
 
 def handle_version_info_tag(content, major, minor, release, build):
-    old_value_substring = extract_xml_tag_content(content, '<VerInfo_Keys>', '</VerInfo_Keys>')
+    version_string = f"{major}.{minor}.{release}.{build}"
 
     new_value_substring = '<VerInfo_Keys>CompanyName=Senior Sistemas;FileDescription=;'\
         f'FileVersion={major}.{minor}.{release}.{build};InternalName=;'\
@@ -88,7 +88,8 @@ def handle_version_info_tag(content, major, minor, release, build):
                     f'ProductVersion={major}.{minor}.{release}.{build};'\
                         'Comments=</VerInfo_Keys>'
 
-    content = str(content).replace(old_value_substring, new_value_substring)
+    content = re.sub(r'FileVersion=\d+\.\d+\.\d+\.\d+', f'FileVersion={version_string}', content)
+    content = re.sub(r'ProductVersion=\d+\.\d+\.\d+\.\d+', f'ProductVersion={version_string}', content)
     return content
 
 
@@ -110,6 +111,7 @@ def set_file_version(filepath, version):
     file_content = replace_tag_value(file_content, '<VerInfo_Release>', '</VerInfo_Release>', release)
     file_content = replace_tag_value(file_content, '<VerInfo_Build>', '</VerInfo_Build>', build)
     file_content = handle_version_info_tag(file_content, major, minor, release, build)
+
 
     with open(filepath, 'w', encoding="utf-8") as file:
         file.write(file_content)
@@ -148,7 +150,7 @@ def compile_packages(project):
                    project_file,
                    '/p:Configuration=Release',
                    '/t:Build']
-    
+
     output_lines = []
 
     try:
@@ -215,9 +217,11 @@ def compile_wfrete4_projects(project, version):
 
 
 def compile_xt_projects(project, version):
-    valid_versions = ['682', '683', '685']
+    valid_versions = ['682', '683', '685', '686']
     if version not in valid_versions:
-        raise ValueError(f"Invalid version {version}. Valid versions are: {', '.join(valid_versions)}")
+        logger.info(f"Invalid version {version}. Valid versions are: {', '.join(valid_versions)}")
+        return
+
 
     project_file = f'{directory}/FreteWin/wfrete4/Fontes/PrSCF{version}_DXE_DBEX_XT.dproj'
 
@@ -420,8 +424,6 @@ def compile_projects():
 
     send_email(from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br', context ='success_compilation', subject='Compilação Realizada', content ="Compilação foi realizada com sucesso.")
 
-    send_email(from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br', context ='success_compilation', subject='Compilação Realizada', content ="Compilação foi realizada com sucesso.")
-
 def compile_and_check_project(project_name, version=None, compile_function=None):
 
 
@@ -431,7 +433,7 @@ def compile_and_check_project(project_name, version=None, compile_function=None)
     if version:
         output_lines = compile_function(project_name, version)
     else:
-         output_lines = compile_function()
+        output_lines = compile_function(project_name,version)
 
     if output_lines is None:
         output_lines = []
