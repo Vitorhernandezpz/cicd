@@ -4,14 +4,14 @@ from datetime import datetime as dt
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
 from builder.setup.validate_settings import (
-    ENV_PRODUCTION,
+    ENV_HOMOLOG
 )
 
 
 load_dotenv()
 logger = get_logger(__name__)
 
-environment = os.getenv('ENVIRONMENT')
+
 outputbin = os.getenv("OUTPUTBIN")
 
 release_version = os.getenv("RELEASE_VERSION")
@@ -47,12 +47,13 @@ def copy_zip_files():
                     shutil.copy(zip_path, versions_path)
                     logger.info(f"Copy: {zip_path} to {versions_path}")
 
-
-if environment != ENV_PRODUCTION:
+environment = os.getenv('ENVIRONMENT')
+if environment == ENV_HOMOLOG:
     destination_dir = os.getenv("DIRECTORY_HOMOLOGATION")
     copy_zip_files()
 else:
-    destination_dir = os.getenv("DIRECTORY_PRODUTION")
+    destination_dir = os.getenv("DIRECTORY_PRODUCTION")
     copy_zip_files()
+
 
 

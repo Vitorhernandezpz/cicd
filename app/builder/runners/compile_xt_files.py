@@ -96,6 +96,8 @@ def run_npm_build():
 
         npm_path = r"C:/Program Files/nodejs/npm"
         result = subprocess.run([npm_path, "run", "build"], check=False, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        npm_path = r"C:/Program Files/nodejs/npm"
+        result = subprocess.run([npm_path, "run", "build"], check=False, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
         if result.returncode == 0:
             print("Build successful!")
@@ -129,8 +131,8 @@ def choose_directory():
 
 
 def compile_xt():
+    choose_directory()
     use_nvm()
     run_npm_build()
     check_directories()
     create_zip_from_directory()
-    # choose_directory()

@@ -274,6 +274,7 @@ def compile_scf_projects(project, version):
     return output_lines
 
 
+
 def parse_version(version):
     if '.' in version:
 
@@ -348,34 +349,6 @@ def compile_api_calculo_32bits(project, version):
         raise AssertionError(message)
 
 
-def compile_api_calculo_64bits(project, version):
-    ''' Atualizar e compilar o arquivo ISS com as versões e releases'''
-
-    project_file = f'{directory}/PROJETOS_INNOSETUP/WSSimulacaoCalculo/DLL-WS GKO 64 bits.iss'
-
-
-    release = os.getenv('RELEASE_VERSION')
-    build = os.getenv('BUILD_VERSION')
-
-    logger.info(f'Updating ISS file and compiling project "{project}".')
-
-
-    update_iss_file(project_file, version, release, build)
-    inno_setup_path = os.getenv("InnoSetup", r"C:\\Program Files (x86)\\Inno Setup 5")
-
-
-    logger.info(f'Compiling project "{project}". Project file: {project_file}')
-    os.chdir(inno_setup_path)
-    commandline = [f'ISCC.exe', project_file]
-    try:
-        for output_line in execute_shell(commandline):
-            logger.info(output_line)
-    except Exception as e:
-        message = f'Fail to compile packages file {project_file}. Message: {e}'
-        logger.error(message)
-        raise AssertionError(message)
-
-
 
 def display_output(display):
     logger.info('\n\n')
@@ -420,9 +393,7 @@ def compile_projects():
         compile_and_check_project(WFRETE4_PROJECT, version, compile_xt_projects)
 
         compile_and_check_project(API_CALCULO, version, compile_api_calculo_32bits)
-        compile_and_check_project(API_CALCULO, version, compile_api_calculo_64bits)
 
-    send_email(from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br', context ='success_compilation', subject='Compilação Realizada', content ="Compilação foi realizada com sucesso.")
 
 def compile_and_check_project(project_name, version=None, compile_function=None):
 

@@ -37,7 +37,7 @@ def create_directory(path):
 
 def copy_directories(source, destination):
     """Copies specified directories from the source to the destination"""
-    
+
     directories = ["DicSQL_DBEX", "DicORACLE_DBEX"]
     for directory in directories:
         source_dir = os.path.join(source, directory)
@@ -65,10 +65,15 @@ def copy_executable(source, destination):
 
 
 def copy_zip_files():
-    if environment != "ENV_PRODUCTION":
+    environment = os.getenv('ENVIRONMENT')
+    logger.info(f"Ambiente de execução: {environment}")
+
+    if environment == 'develop':
+        destination_dir = os.getenv("DIRECTORY_PRODUCTION")
+    elif environment == 'homolog':
         destination_dir = os.getenv("DIRECTORY_HOMOLOGATION")
     else:
-        destination_dir = os.getenv("DIRECTORY_PRODUCTION")
+        logger.info("Please check what is de enviromnnet")
     month_year = os.path.join(destination_dir, f"{year}.{month}")
     create_directory(month_year)
 
@@ -88,29 +93,18 @@ def copy_zip_files():
                 logger.info(f"Copy: {zip_path} to {versions_path}")
 
 
-# def copy_dll_calculo():
-#         release = os.path.join(month_year, full_release)
-#         for root, _, files in os.walk(outputbin):
-#             for file in files:
-#                 # Verificar e copiar arquivos setup .exe
-#                 if file.lower().startswith("setup") and file.endswith('.exe'):
-#                     exe_path = os.path.join(root, file)
-
-#                 if "Vr" in file:
-#                     version = file.split("Vr")[-1].split('.')[0]
-#                     version = f"Vr{version}"
-
-#                     versions_path = os.path.join(release, version)
-#                     os.makedirs(versions_path, exist_ok=True)
-#                     shutil.copy(exe_path, versions_path)
-#                     logger.info(f"Copy: {exe_path} to {versions_path}")
 
 
 def copy_qa_files(outputbin, environment):
-    if environment != "ENV_PRODUCTION":
+    environment = os.getenv('ENVIRONMENT')
+    logger.info(f"Ambiente de execução: {environment}")
+
+    if environment == 'develop':
+        directory_qa = os.getenv("DIRECTORY_QA_PROD")
+    elif environment == 'homolog':
         directory_qa = os.getenv("DIRECTORY_QA_HOMOLOG")
     else:
-        directory_qa = os.getenv("DIRECTORY_QA_PROD")
+        logger.info("Please check what is de enviromnnet")
 
     for file in os.listdir(outputbin):
         if "Vr" in file:

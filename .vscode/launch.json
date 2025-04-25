@@ -4,8 +4,6 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-    
-    
 
         {
             "name": "Python Debugger: Sendmail",
@@ -187,7 +185,35 @@
                 "files_tmsxt_app"
             ]
         },
+        {
+            "name": "11 - Delete zip files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delete_zip_files"
+            ]
+        },
         
+        {
+            "name": "12 - Delete all files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delete_all_files"
+            ]
+        },
     ]
 
 }

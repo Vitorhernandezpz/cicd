@@ -4,74 +4,113 @@ pipeline {
     environment {
         LC_ALL = 'pt_BR.UTF-8'
         LANG = 'pt_BR.UTF-8'
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        REQUIREMENTS_PATH = 'C:\\devops\\ci-cd\\requirements.txt'
+        WORK_DIR = 'C:\\devops\\ci-cd'
+        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
     }
 
     stages {
-        stage('Validating basic settings') {
+        stage('Install Requirements venv') {
             steps {
-                echo 'Validating basic settings...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
-                '''
-            }
-        }
-        stage('Updating local repo from Gitlab') {
-            steps {
-                echo 'Updating local repo from Gitlab...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s gitlab_operations
-                '''
-            }
-        }
-        stage('Applying Delphi setup') {
-            steps {
-                echo 'Applying Delphi setup...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_setup
-                '''
-            }
-        }
-        stage('Compiling projects') {
-            steps {
-                echo 'Compiling projects...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s delphi_run
-                '''
-            }
-        }
-         stage('Creating Dictonary') {
-            steps {
-                echo 'Creating Dictonary...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s create_dictonary
-                '''
-            }
-        }
-         stage('Digital Signature') {
-            steps {
-                echo 'Signing Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s digital_signature
-                '''
-            }
-        }
-         stage('Zip Files') {
-            steps {
-                echo 'Zip Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s zip_files
-                '''
-            }
-        }
-         stage('Copy Files to Repository (221) and Update QA FILES') {
-            steps {
-                echo 'Copy Files..'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s copy_files
-                '''
+                powershell """
+                cd ${WORK_DIR}
+                ${PYTHON_PATH} -m pip install --upgrade pip
+                ${PYTHON_PATH} -m pip install -r ${REQUIREMENTS_PATH}
+                """
             }
         }
 
+        stage('Validating basic settings') {
+            steps {
+                echo 'Validating basic settings...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s validate_settings
+                """
+            }
+        }
+
+        stage('Updating local repo from Gitlab') {
+            steps {
+                echo 'Updating local repo from Gitlab...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s gitlab_operations
+                """
+            }
+        }
+
+        stage('Applying Delphi setup') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delphi_setup
+                """
+            }
+        }
+
+        stage('Compiling projects') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delphi_run
+                """
+            }
+        }
+
+        stage('Creating Dictionary') {
+            steps {
+                echo 'Creating Dictionary...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s create_dictonary
+                """
+            }
+        }
+
+        stage('Digital Signature') {
+            steps {
+                echo 'Signing Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s digital_signature
+                """
+            }
+        }
+
+        stage('Zip Files') {
+            steps {
+                echo 'Zipping Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s zip_files
+                """
+            }
+        }
+
+        stage('Copy Files to Repository (221)') {
+            steps {
+                echo 'Copying Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_files
+                """
+            }
+        }
+                stage('Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Deleting Zip Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_zip_files
+                """
+            }
+        }
+        
+        stage('Increment number build +1 ') {
+            steps {
+                echo 'Incrementing +1 build...'
+                bat """
+                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action increment --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
+                """
+            }
+        }
     }
 
     post {
@@ -86,5 +125,3 @@ pipeline {
         }
     }
 }
-
-

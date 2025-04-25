@@ -13,7 +13,6 @@ logger = get_logger(__name__)
 outputbin = os.getenv("OUTPUTBIN")
 valid_versions_xt = ['682', '683', '685', '686']
 
-
 def rename_prscf_files(folder_path):
     for file in os.listdir(folder_path):
         logger.info(f'Processing file: {file}')
@@ -24,7 +23,7 @@ def rename_prscf_files(folder_path):
             new_file_path = os.path.join(folder_path, new_name)
             os.rename(old_file_path, new_file_path)
             logger.info(f'Renamed: {file} to {new_name}')
-        
+
         match_xt = re.match(r'^(PrSCF\d{3})_DXE_DBEX_XT\.exe$', file)
         if match_xt:
             new_name = 'PRScf_XT' + os.path.splitext(file)[1]
@@ -80,7 +79,7 @@ def zip_xt_files(zip_file_path, folder_path, dir_name):
     def add_xtfiles(zip_file_path):
         xtfiles_path = os.getenv("XTFILES")
         dir = os.path.basename(xtfiles_path)
-            
+
         with zipfile.ZipFile(zip_file_path, 'a') as zipf:
             for root, _, files in os.walk(xtfiles_path):
                 for file in files:
@@ -88,7 +87,7 @@ def zip_xt_files(zip_file_path, folder_path, dir_name):
                     arcname = os.path.join(dir, os.path.relpath(file_path, start=xtfiles_path))
                     zipf.write(file_path, arcname)
     add_xtfiles(zip_file_path)
-       
+
 
 
 
@@ -112,6 +111,8 @@ def zip_api_dic_exe(zip_file_path, folder_path, dir_name):
                 file_path = os.path.join(folder_path, file_name)
                 zipf.write(file_path, arcname=file_name)
 
+
+
 def create_folder(folder_path):
 
     expected_files = list_files(folder_path)
@@ -127,19 +128,16 @@ def create_folder(folder_path):
     # ZIP_SQL
     zip_file_path_sql = os.path.join(folder_path, f"API_SQL_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_sql, folder_path, "DicSQL_DBEX")
-
     logger.info(f"Created: {zip_file_path_sql}")
 
     zip_file_path_gko_sql = os.path.join(folder_path, f"GKO_SQL_{os.path.basename(folder_path)}.zip")
     zip_dic_and_exe(zip_file_path_gko_sql, folder_path, "DicSQL_DBEX")
-
     logger.info(f"Created: {zip_file_path_gko_sql}")
 
     folder_version = os.path.basename(folder_path)[-3:]
     if folder_version in valid_versions_xt:
         zip_file_path_xt_sql = os.path.join(folder_path, f"GKO_XT_SQL_{os.path.basename(folder_path)}.zip")
         zip_xt_files(zip_file_path_xt_sql, folder_path, "DicSQL_DBEX")
-        
 
         logger.info(f"Created: {zip_file_path_xt_sql}")
 
@@ -147,12 +145,10 @@ def create_folder(folder_path):
     # ZIP_ORACLE
     zip_file_path_oracle = os.path.join(folder_path, f"API_ORA_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_oracle, folder_path, "DicORACLE_DBEX")
-    
     logger.info(f"Created: {zip_file_path_oracle}")
-
+    
     zip_file_path_gko_oracle = os.path.join(folder_path, f"GKO_ORACLE_{os.path.basename(folder_path)}.zip")
     zip_dic_and_exe(zip_file_path_gko_oracle, folder_path, "DicORACLE_DBEX")
-    
     logger.info(f"Created: {zip_file_path_gko_oracle}")
 
     if folder_version in valid_versions_xt:
@@ -160,7 +156,8 @@ def create_folder(folder_path):
         zip_xt_files(zip_file_path_xt_oracle, folder_path, "DicORACLE_DBEX")
         
         logger.info(f"Created: {zip_file_path_xt_oracle}")
-
+    
+    
 
 
     
@@ -177,6 +174,7 @@ def zip_folder():
                 folder_path = os.path.join(root, dir_name)
                 rename_prscf_files(folder_path)
                 create_folder(folder_path)
+                
 
 
 

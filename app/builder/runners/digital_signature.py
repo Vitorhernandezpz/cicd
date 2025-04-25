@@ -9,8 +9,8 @@ logger = get_logger(__name__)
 
 
 outputbin = os.getenv("OUTPUTBIN")
-signtool_path = "./app/files/signtool.exe"
-certificate_path = "./app/files/SeniorSistemasSA1.pfx"
+signtool_path = "C:/devops/ci-cd/app/files/signtool.exe"
+certificate_path = "C:/devops/ci-cd/app/files/SeniorSistemasSA1.pfx"
 
 timestamp_url =  'http://timestamp.digicert.com'
 certificate_password = os.getenv("CERTIFICATE_PASSWORD")
