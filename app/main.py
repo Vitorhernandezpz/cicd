@@ -39,9 +39,16 @@ from builder.runners.copy_files_to_client_sheets import	(
     release_file_path,
 )
 
+from builder.runners.delete_all_files import (
+    delete_all_files,
+)
 
 from builder.runners.compile_xt_files import (
     compile_xt,
+)
+
+from miscelaneous.delete_zipfiles import (
+    delete_zip_files,
 )
 
 
@@ -55,6 +62,8 @@ STEP_07_ZIP_FILES = 'zip_files'
 STEP_08_COPY_FILES = 'copy_files'
 STEP_09_COPY_CLIENT_SHEETS = 'copy_client_sheets'
 STEP_10_FILES_TMSXT_APP= 'files_tmsxt_app'
+STEP_11_DELETE_ZIP_FILES = 'delete_zip_files'
+STEP_12_DELETE_ALL_FILES = 'delete_all_files'
 
 load_dotenv()
 
@@ -117,6 +126,9 @@ if __name__ == '__main__':
                                  STEP_08_COPY_FILES,
                                  STEP_09_COPY_CLIENT_SHEETS,
                                  STEP_10_FILES_TMSXT_APP,
+                                 STEP_11_DELETE_ZIP_FILES,
+                                 STEP_12_DELETE_ALL_FILES,
+                                 
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -145,7 +157,7 @@ if __name__ == '__main__':
         zip_folder()
 
     if args.step == STEP_08_COPY_FILES:
-       # copy_zip_files()
+        copy_zip_files()
         copy_qa_files(outputbin, environment)
 
     if args.step == STEP_09_COPY_CLIENT_SHEETS:
@@ -153,3 +165,10 @@ if __name__ == '__main__':
 
     if args.step == STEP_10_FILES_TMSXT_APP:
         compile_xt()
+
+    if args.step == STEP_11_DELETE_ZIP_FILES:
+        delete_zip_files()
+
+    if args.step == STEP_12_DELETE_ALL_FILES:
+        delete_all_files()
+

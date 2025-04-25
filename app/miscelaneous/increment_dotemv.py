@@ -1,7 +1,7 @@
 import os
 import shutil
 import argparse
-from dotenv import load_dotenv, set_key
+from dotenv import dotenv_values, set_key,load_dotenv
 from datetime import datetime
 import logging
 
@@ -24,13 +24,13 @@ when running a hotfix, ensuring that it does not interfere with
 the build sequence for the staging environment.
 """
 
-def build_production():
-    """Multiple build * 10 because the number of build production
-    is 10x than homologation"""
+def build_production(env_file_path):
 
-    build = int(os.getenv("BUILD_VERSION", 1))
+    env_vars = dotenv_values(env_file_path)
+    build = int(env_vars.get("BUILD_VERSION", 1))
     build = build * 10
-    set_key('.env', 'BUILD', str(build))
+    set_key(env_file_path, "BUILD_VERSION", str(build), quote_mode='never')
+    logger.info(f"BUILD_VERSION multiplicado por 10. Novo valor: {build}")
 
 
 def backup_env_file(env_file_path, backup_file_path):
@@ -56,10 +56,10 @@ def restore_env_file(env_file_path, backup_file_path):
 
 
 def quarter_check(env_file_path):
-    """ Check if quarter change, because we need change
-    the release version when we are in another quarter"""
+    """Check if quarter has changed, and update the release version accordingly."""
 
     def get_current_quarter():
+        """Return the current quarter based on the month."""
         month = datetime.now().month
         if month in [1, 2, 3]:
             return 1
@@ -70,38 +70,47 @@ def quarter_check(env_file_path):
         else:
             return 4
 
-    load_dotenv()
+    if not os.path.exists(env_file_path):
+        raise FileNotFoundError(f"The file {env_file_path} does not exist.")
 
-    def save_dotenv(file_path, variables):
-        with open(file_path, 'w') as f:
-            for key, value in variables.items():
-                f.write(f'{key}={value}\n')
-
-
-    env_variables = load_dotenv(env_file_path)
+    env_variables = dotenv_values(env_file_path)
 
     current_quarter = get_current_quarter()
 
 
-    release = int(env_variables.get('RELEASE_VERSION'))
-    build = int(env_variables.get('BUILD_VERSION'))
-    last_quarter = int(env_variables.get('LAST_QUARTER', '0'))
+    release = int(env_variables.get('RELEASE_VERSION', 0))
+    build = int(env_variables.get('BUILD_VERSION', 0))
+    last_quarter = int(env_variables.get('LAST_QUARTER', 0))
+
+    logger.debug(f"Current quarter: {current_quarter}, Last quarter: {last_quarter}")
 
     if last_quarter != current_quarter:
-        release += 1
-        build = 1
+        release += 1  # Incrementar a versão de release
+        build = 1  # Resetar o build para 1 (sempre que o trimestre mudar)
 
-        env_variables.update({
-            'RELEASE_VERSION': str(release),
-            'BUILD_VERSION': str(build),
-            'LAST_QUARTER': str(current_quarter)
-        })
+        logger.info(f"Quarter changed! Incrementing RELEASE_VERSION to {release}, resetting BUILD_VERSION to 1.")
 
-        save_dotenv(env_file_path, env_variables)
+        with open(env_file_path, 'r') as file:
+            lines = file.readlines()
 
-        logger.info(f"Quarter changed! RELEASE has been incremented to {release}, BUILD reset to 1.")
+        updated_lines = []
+        for line in lines:
+            if line.startswith('RELEASE_VERSION='):
+                updated_lines.append(f'RELEASE_VERSION={release}\n')
+            elif line.startswith('BUILD_VERSION='):
+                updated_lines.append(f'BUILD_VERSION={build}\n')
+            elif line.startswith('LAST_QUARTER='):
+                updated_lines.append(f'LAST_QUARTER={current_quarter}\n')
+            else:
+                updated_lines.append(line)
+
+        with open(env_file_path, 'w') as file:
+            file.writelines(updated_lines)
+
+        logger.info(f"Successfully updated .env with new RELEASE_VERSION and BUILD_VERSION.")
     else:
-        logger.error("The quarter has not changed. No update necessary.")
+        logger.info("The quarter has not changed. No updates to RELEASE_VERSION or BUILD_VERSION.")
+
 
 
 
@@ -137,7 +146,6 @@ def increment_env_variable(env_file_path, variable_name):
         file.writelines(updated_lines)
 
 
-""" VERIFICAR SE SERÁ UM MAIN A PARTE OU JUNTARÁ COM TODO O PROCESSO """
 
 
 def main():
@@ -147,12 +155,16 @@ def main():
     parser.add_argument('--action', choices=['backup',
                                              'restore',
                                              'increment',
-                                             'multiply'],
+                                             'multiply',
+                                             'quarter'
+                                             ],
                         required=True,
                         help="Action to perform: backup, restore, or increment")
 
     parser.add_argument('--env_file', default='.env', help="Path to the .env file (default: .env)")
     parser.add_argument('--backup', default='.env.bak', help="Path to the backup file (default: .env.bak)")
+    parser.add_argument('--var_name', default='BUILD_VERSION', help="Variável de ambiente a ser incrementada")
+
 
 
     args = parser.parse_args()
@@ -164,9 +176,9 @@ def main():
     elif args.action == 'increment':
         increment_env_variable(args.env_file, args.var_name)
     elif args.action == 'multiply':
-        build_production()
-    else:
-        quarter_check()
+        build_production(args.env_file,)
+    elif args.action == 'quarter':
+        quarter_check(args.env_file)
 
 
 if __name__ == "__main__":

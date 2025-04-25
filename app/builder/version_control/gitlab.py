@@ -59,10 +59,14 @@ def clone():
 
 
 def pull():
+    ''' Caso o git pull perca a referencia do token e o mesmo ainda esteja valido
+        subsstituit o scritp para que ele leia como pull origin branc'''
     def pull_callback(project, branch):
         display_output(
             f'Pulling project "{project}" from branch "{branch}"...')
-        execute_git_command("pull", ["origin", branch])
+        #execute_git_command("pull", ["origin", branch])
+        execute_git_command("pull")
+    
     process_projects(pull_callback)
 
 

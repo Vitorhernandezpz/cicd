@@ -1,0 +1,99 @@
+pipeline {
+    agent any
+
+    environment {
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+    }
+        stages {
+        stage('Update build env') {
+            steps {
+                echo 'Updating number of build...'
+                bat '''
+                    C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action multiply --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
+                    '''
+            }
+        }
+
+    stages {
+        stage('Validating basic settings') {
+            steps {
+                echo 'Validating basic settings...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s validate_settings
+                '''
+            }
+        }
+        stage('Updating local repo from Gitlab') {
+            steps {
+                echo 'Updating local repo from Gitlab...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s gitlab_operations
+                '''
+            }
+        }
+        stage('Applying Delphi setup') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s delphi_setup
+                '''
+            }
+        }
+        stage('Compiling projects') {
+            steps {
+                echo 'Compiling projects...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s delphi_run
+                '''
+            }
+        }
+         stage('Creating Dictonary') {
+            steps {
+                echo 'Creating Dictonary...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s create_dictonary
+                '''
+            }
+        }
+         stage('Digital Signature') {
+            steps {
+                echo 'Signing Files...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s digital_signature
+                '''
+            }
+        }
+         stage('Zip Files') {
+            steps {
+                echo 'Zip Files...'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s zip_files
+                '''
+            }
+        }
+         stage('Copy Files to Repository (221) and Update QA FILES') {
+            steps {
+                echo 'Copy Files..'
+                bat '''
+                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s copy_files
+                '''
+            }
+        }
+
+    }
+
+    post {
+        always {
+            echo 'Pipeline executando!'
+        }
+        success {
+            echo 'Pipeline executado com sucesso!'
+        }
+        failure {
+            echo 'Pipeline falhou. Verifique os logs para mais detalhes.'
+        }
+    }
+}
+
+
