@@ -128,7 +128,6 @@ if __name__ == '__main__':
                                  STEP_10_FILES_TMSXT_APP,
                                  STEP_11_DELETE_ZIP_FILES,
                                  STEP_12_DELETE_ALL_FILES,
-                                 
                                  ],
                         required=True)
     args = parser.parse_args()

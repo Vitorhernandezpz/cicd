@@ -4,96 +4,155 @@ pipeline {
     environment {
         LC_ALL = 'pt_BR.UTF-8'
         LANG = 'pt_BR.UTF-8'
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        ENVIRONMENT = 'develop' 
+        UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
     }
-        stages {
-        stage('Update build env') {
-            steps {
-                echo 'Updating number of build...'
-                bat '''
-                    C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action multiply --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
-                    '''
-            }
-        }
 
     stages {
-        stage('Validating basic settings') {
+
+
+        stage('Backup build env') {
             steps {
-                echo 'Validating basic settings...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s validate_settings
-                '''
-            }
-        }
-        stage('Updating local repo from Gitlab') {
-            steps {
-                echo 'Updating local repo from Gitlab...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s gitlab_operations
-                '''
-            }
-        }
-        stage('Applying Delphi setup') {
-            steps {
-                echo 'Applying Delphi setup...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s delphi_setup
-                '''
-            }
-        }
-        stage('Compiling projects') {
-            steps {
-                echo 'Compiling projects...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s delphi_run
-                '''
-            }
-        }
-         stage('Creating Dictonary') {
-            steps {
-                echo 'Creating Dictonary...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s create_dictonary
-                '''
-            }
-        }
-         stage('Digital Signature') {
-            steps {
-                echo 'Signing Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s digital_signature
-                '''
-            }
-        }
-         stage('Zip Files') {
-            steps {
-                echo 'Zip Files...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s zip_files
-                '''
-            }
-        }
-         stage('Copy Files to Repository (221) and Update QA FILES') {
-            steps {
-                echo 'Copy Files..'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e develop -s copy_files
-                '''
+                echo 'Backing up build version...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action backup --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
             }
         }
 
+        stage('Update build env') {
+            steps {
+                echo 'Multiplying build version by 10 (for production)...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action multiply --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+            }
+        }
+        
+        stage('Deleting all files') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
+                """
+            }
+        }
+        
+        stage('Validating basic settings') {
+            steps {
+                echo 'Validating settings...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
+                """
+            }
+        }
+
+        stage('Updating local repo from Gitlab') {
+            steps {
+                echo 'Pulling latest changes from Gitlab...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s gitlab_operations
+                """
+            }
+        }
+
+        stage('Applying Delphi setup') {
+            steps {
+                echo 'Running Delphi setup...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
+                """
+            }
+        }
+
+        stage('Compiling projects') {
+            steps {
+                echo 'Compiling Delphi projects...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
+                """
+            }
+        }
+
+        stage('Creating Dictionary') {
+            steps {
+                echo 'Generating dictionary...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
+                """
+            }
+        }
+
+        stage('Digital Signature') {
+            steps {
+                echo 'Signing executables...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
+                """
+            }
+        }
+
+        stage('Zip Files') {
+            steps {
+                echo 'Zipping final build artifacts...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_files
+                """
+            }
+        }
+
+        stage('Copy Files to Repository (221) and Update QA FILES') {
+            steps {
+                echo 'Copying build to QA/Production repository...'
+                bat """
+                    set ENVIRONMENT=${ENVIRONMENT}
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                """
+            }
+        }
+
+        stage('Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Cleaning up zipped files...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delete_zip_files
+                """
+            }
+        }
+        
+        stage('Update com site GKORETE') {
+            steps {
+                echo 'Updating pakages of gko files on website ...'
+                bat """
+                ${PYTHON_PATH} ${UPDATE_SITE}
+                """
+            }
+        }
+
+        stage('Restore .env from Backup') {
+            steps {
+                echo 'Restoring .env from backup...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+            }
+        }
     }
 
     post {
         always {
-            echo 'Pipeline executando!'
+            echo 'Pipeline concluída (com ou sem sucesso).'
         }
         success {
-            echo 'Pipeline executado com sucesso!'
+            echo 'Pipeline executada com sucesso!'
         }
         failure {
-            echo 'Pipeline falhou. Verifique os logs para mais detalhes.'
+            echo 'Pipeline falhou. Verifique os logs para mais informações.'
         }
     }
 }
-
-
