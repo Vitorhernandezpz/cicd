@@ -22,7 +22,11 @@ def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_
 
 
             if os.path.exists(version_path):
+
+                logger.info("Copying to client spreadsheet directory - DEVELOPER ACCESS")
                 copy_destination(version_path, directory_sheets, version)
+
+                logger.info("Copying to client spreadsheet directory - SUPPORT ACCESS")
                 copy_destination(version_path, directory_support, version)
 
     update_release_file(release_file_path)

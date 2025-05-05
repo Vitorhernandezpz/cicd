@@ -2,8 +2,14 @@ pipeline {
     agent any
 
     environment {
-        ENV_FILE = '.env'
-        BACKUP_FILE = '.env.bak'
+        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        ENVIRONMENT = 'develop'
     }
 
     parameters {
@@ -17,17 +23,21 @@ pipeline {
         stage('Check Parameters') {
             steps {
                 script {
+                    def missingParams = []
                     if (!params.TASK_NUMBER?.trim()) {
-                        error "TASK_NUMBER cannot be empty"
+                        missingParams.add('TASK_NUMBER')
                     }
                     if (!params.REASON?.trim()) {
-                        error "REASON cannot be empty"
+                        missingParams.add('REASON')
                     }
                     if (!params.RELEASE_NUMBER?.trim()) {
-                        error "RELEASE_NUMBER cannot be empty"
+                        missingParams.add('RELEASE_NUMBER')
                     }
                     if (!params.BUILD_NUMBER?.trim()) {
-                        error "BUILD_NUMBER cannot be empty"
+                        missingParams.add('BUILD_NUMBER')
+                    }
+                    if (missingParams.size() > 0) {
+                        error "Missing required parameters: ${missingParams.join(', ')}"
                     }
                 }
             }
@@ -37,11 +47,9 @@ pipeline {
             steps {
                 script {
                     echo "Fazendo backup do arquivo .env..."
-                    // Executar a função de backup do arquivo .env
-                    bat '''
-                    C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action backup --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
-
-                    '''
+                    bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action backup --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                    """
                 }
             }
         }
@@ -49,7 +57,7 @@ pipeline {
         stage('Solicitar Build Version') {
             steps {
                 script {
-                    // Solicitar o input para a versão do build
+                    // Solicitar a versão do build
                     env.BUILD_VERSION = input(
                         id: 'BuildVersionInput', 
                         message: 'Please provide the build version:', 
@@ -69,15 +77,11 @@ pipeline {
         stage('Update .env File') {
             steps {
                 script {
-                    // UPDATE FILE .ENV
-                    def envFilePath = 'C:\\devops\\ci-cd\\.env'
-
+                    // Atualizar o arquivo .env
                     echo "Lendo o arquivo .env e substituindo a versão do build..."
-
-                    def content = readFile(envFilePath)
+                    def content = readFile(ENV_FILE)
                     content = content.replaceAll(/(?m)^BUILD_VERSION=\d+/, "BUILD_VERSION=${env.BUILD_VERSION}")
-                    writeFile(file: envFilePath, text: content)
-
+                    writeFile(file: ENV_FILE, text: content)
                     echo ".env file updated with BUILD_VERSION=${env.BUILD_VERSION}"
                 }
             }
@@ -87,34 +91,102 @@ pipeline {
             steps {
                 echo 'Motivo de Hotfix...'
                 bat """
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
+                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
                     -t ${params.TASK_NUMBER} ^
                     -r \"${params.REASON}\" ^
                     -e ${params.RELEASE_NUMBER} ^
                     -b ${params.BUILD_NUMBER}
                 """
-    }
-}
-
-        stage('Validating basic settings') {
-            steps {
-                echo 'Validando configurações básicas...'
-                bat '''
-                C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\main.py -e homolog -s validate_settings
-                '''
             }
         }
 
-        stage('Restaurar Backup do .env') {
+        stage('Validating Settings') {
+            steps {
+                echo 'Validando configurações...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
+                """
+            }
+        }
+
+        stage('Applying Delphi Setup') {
+            steps {
+                echo 'Aplicando configuração Delphi...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
+                """
+            }
+        }
+
+        stage('Compiling Projects') {
+            steps {
+                echo 'Compilando projetos Delphi...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
+                """
+            }
+        }
+
+        stage('Creating Dictionary') {
+            steps {
+                echo 'Gerando dicionário...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
+                """
+            }
+        }
+
+        stage('Digital Signature') {
+            steps {
+                echo 'Assinando os executáveis...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
+                """
+            }
+        }
+
+        stage('Zip Files') {
+            steps {
+                echo 'Comprimindo arquivos do build...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_files
+                """
+            }
+        }
+
+        stage('Copy Files to Repository (221) and Update QA Files') {
+            steps {
+                echo 'Copiando build para repositório QA/Produção...'
+                bat """
+                set ENVIRONMENT=${ENVIRONMENT}
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                """
+            }
+        }
+
+        stage('Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Removendo arquivos zipados...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delete_zip_files
+                """
+            }
+        }
+
+        stage('Restore .env Backup') {
             steps {
                 script {
                     echo "Restaurando o arquivo .env a partir do backup..."
-                    // Chamar o script Python para restaurar o arquivo .env
-                    bat '''
-                    C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action restore --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
-                    '''
+                    def backupExists = fileExists(BACKUP_FILE)
+                    if (backupExists) {
+                        bat """
+                        ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                        """
+                    } else {
+                        echo "Backup não encontrado, não foi possível restaurar o arquivo .env."
+                    }
+                }
+            }
         }
-    }
-}
     }
 }

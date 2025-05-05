@@ -10,6 +10,8 @@ pipeline {
         WORK_DIR = 'C:\\devops\\ci-cd'
         ENV_FILE = 'C:\\devops\\ci-cd\\.env'
         BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+
     }
 
     stages {
@@ -23,6 +25,24 @@ pipeline {
             }
         }
 
+        stage('Quarter Check .env') {
+            steps {
+                echo 'Checking if quarter has changed...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action quarter --env_file ${ENV_FILE}
+                """
+            }
+        }
+        
+        stage('Deleting all files') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
+                """
+            }
+        }
+        
         stage('Validating basic settings') {
             steps {
                 echo 'Validating basic settings...'
@@ -94,7 +114,7 @@ pipeline {
                 """
             }
         }
-                stage('Delete Zip Files OUTPUBIN') {
+        stage('Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Deleting Zip Files...'
                 bat """
@@ -102,7 +122,6 @@ pipeline {
                 """
             }
         }
-        
         stage('Increment number build +1 ') {
             steps {
                 echo 'Incrementing +1 build...'
