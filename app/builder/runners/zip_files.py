@@ -156,16 +156,6 @@ def create_folder(folder_path):
         zip_xt_files(zip_file_path_xt_oracle, folder_path, "DicORACLE_DBEX")
         
         logger.info(f"Created: {zip_file_path_xt_oracle}")
-    
-    
-
-
-    
-    
-    
-    
-    
-    
 
 def zip_folder():
     for root, dirs, _ in os.walk(outputbin):

@@ -154,10 +154,10 @@ if __name__ == '__main__':
 
     if args.step == STEP_07_ZIP_FILES:
         zip_folder()
+        copy_qa_files(outputbin, environment)
 
     if args.step == STEP_08_COPY_FILES:
         copy_zip_files()
-        copy_qa_files(outputbin, environment)
 
     if args.step == STEP_09_COPY_CLIENT_SHEETS:
         copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path)
