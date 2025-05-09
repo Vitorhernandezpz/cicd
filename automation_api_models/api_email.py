@@ -1,4 +1,4 @@
-import Send_Mail as sm
+import send_email as sm
 
 file = "C:\\temp\\restoreSQL.txt"
 
