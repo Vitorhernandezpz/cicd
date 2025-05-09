@@ -6,6 +6,7 @@ import builder.setup.validate_settings as vs
 from dotenv import load_dotenv
 from builder.setup.delphi import delete_dcus
 from miscelaneous.send_mail import send_email
+from datetime import datetime
 
 
 logger = get_logger(__file__)
@@ -28,6 +29,7 @@ def filter_relevant_output(output_lines):
     return [line for line in output_lines if "Warning" in line or "Error" in line]
 
 
+_notified_today = {}
 def notification_warning_errors(output_lines, project_name, log_messages, from_email, to_emails):
 
     warnings_count = 0
@@ -42,6 +44,21 @@ def notification_warning_errors(output_lines, project_name, log_messages, from_e
             parts = line.split()
             if parts[0].isdigit():
                 errors_count += int(parts[0])
+
+    if warnings_count == 0 and errors_count == 0:
+        return 
+
+    today = datetime.now().date()
+    signature = f"{project_name}:{warnings_count}:{errors_count}:{hash(''.join(output_lines))}"
+
+
+    if _notified_today.get(signature) == today:
+        logger.info(f"[{project_name}] Erro já notificado hoje. Ignorando reenvio.")
+        return
+
+    _notified_today[signature] = today
+
+    message = f"Compilation finished with {warnings_count} Warning(s) and {errors_count} Error(s)."
 
     if warnings_count > 0 or errors_count > 0:
         message = f"Compilation finished with {warnings_count} Warning(s) and {errors_count} Error(s)."
