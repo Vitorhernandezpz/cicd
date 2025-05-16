@@ -10,17 +10,18 @@ pipeline {
         ENV_FILE = 'C:\\devops\\ci-cd\\.env'
         DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
         ENVIRONMENT = 'develop'
+        UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
     }
-
+    
     parameters {
         string(name: 'TASK_NUMBER', defaultValue: '', description: 'Enter the task number associated with the hotfix')
         string(name: 'REASON', defaultValue: '', description: 'Enter the reason for the hotfix')
         string(name: 'RELEASE_NUMBER', defaultValue: '', description: 'Enter the release number')
         string(name: 'BUILD_NUMBER', defaultValue: '', description: 'Enter the build number')
     }
-
+    
     stages {
-        stage('Check Parameters') {
+        stage('01- Check Parameters') {
             steps {
                 script {
                     def missingParams = []
@@ -43,7 +44,7 @@ pipeline {
             }
         }
 
-        stage('Backup .env') {
+        stage('02- Backup .env') {
             steps {
                 script {
                     echo "Fazendo backup do arquivo .env..."
@@ -54,10 +55,10 @@ pipeline {
             }
         }
 
-        stage('Solicitar Build Version') {
+        stage('03- Solicitar Build Version') {
             steps {
                 script {
-                    // Solicitar a vers√£o do build
+                    // Solicitar a vers„o do build
                     env.BUILD_VERSION = input(
                         id: 'BuildVersionInput', 
                         message: 'Please provide the build version:', 
@@ -69,16 +70,16 @@ pipeline {
                             )
                         ]
                     )
-                    echo "A vers√£o do build fornecida √©: ${env.BUILD_VERSION}"
+                    echo "A vers„o do build fornecida È: ${env.BUILD_VERSION}"
                 }
             }
         }
 
-        stage('Update .env File') {
+        stage('04- Update .env File') {
             steps {
                 script {
                     // Atualizar o arquivo .env
-                    echo "Lendo o arquivo .env e substituindo a vers√£o do build..."
+                    echo "Lendo o arquivo .env e substituindo a vers„o do build..."
                     def content = readFile(ENV_FILE)
                     content = content.replaceAll(/(?m)^BUILD_VERSION=\d+/, "BUILD_VERSION=${env.BUILD_VERSION}")
                     writeFile(file: ENV_FILE, text: content)
@@ -87,7 +88,7 @@ pipeline {
             }
         }
 
-        stage('Why Hotfix') {
+        stage('05- Why Hotfix') {
             steps {
                 echo 'Motivo de Hotfix...'
                 bat """
@@ -99,26 +100,49 @@ pipeline {
                 """
             }
         }
-
-        stage('Validating Settings') {
+        
+        stage('06- Deleting all files') {
             steps {
-                echo 'Validando configura√ß√µes...'
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
+                """
+            }
+        }
+        stage('07- Validating Settings') {
+            steps {
+                echo 'Validando configuraÁıes...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
                 """
             }
         }
-
-        stage('Applying Delphi Setup') {
+        stage('08- Updating local repo from Gitlab') {
             steps {
-                echo 'Aplicando configura√ß√£o Delphi...'
+                echo 'Updating local repo from Gitlab...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s gitlab_operations
+                """
+            }
+        }
+        
+        stage('09- Applying Delphi Setup') {
+            steps {
+                echo 'Aplicando configuraÁ„o Delphi...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
                 """
             }
         }
-
-        stage('Compiling Projects') {
+        stage('10- Compiling tmsxt-app') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s files_tmsxt_app
+                """
+            }
+        }
+        stage('11- Compiling Projects') {
             steps {
                 echo 'Compilando projetos Delphi...'
                 bat """
@@ -127,25 +151,25 @@ pipeline {
             }
         }
 
-        stage('Creating Dictionary') {
+        stage('12- Creating Dictionary') {
             steps {
-                echo 'Gerando dicion√°rio...'
+                echo 'Gerando dicion·rio...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
                 """
             }
         }
 
-        stage('Digital Signature') {
+        stage('13- Digital Signature') {
             steps {
-                echo 'Assinando os execut√°veis...'
+                echo 'Assinando os execut·veis...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
                 """
             }
         }
 
-        stage('Zip Files') {
+        stage('14- Zip Files') {
             steps {
                 echo 'Comprimindo arquivos do build...'
                 bat """
@@ -154,9 +178,9 @@ pipeline {
             }
         }
 
-        stage('Copy Files to Repository (221) and Update QA Files') {
+        stage('15- Copy Files to Repository (221) and Update QA Files') {
             steps {
-                echo 'Copiando build para reposit√≥rio QA/Produ√ß√£o...'
+                echo 'Copiando build para repositÛrio QA/ProduÁ„o...'
                 bat """
                 set ENVIRONMENT=${ENVIRONMENT}
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
@@ -164,7 +188,7 @@ pipeline {
             }
         }
 
-        stage('Delete Zip Files OUTPUBIN') {
+        stage('16- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Removendo arquivos zipados...'
                 bat """
@@ -172,18 +196,26 @@ pipeline {
                 """
             }
         }
-
-        stage('Restore .env Backup') {
+        stage('17- Update com site GKORETE') {
+            steps {
+                echo 'Updating pakages of gko files on website ...'
+                bat """
+                ${PYTHON_PATH} ${UPDATE_SITE}
+                """
+            }
+        }
+        stage('18- Restore .env Backup') {
             steps {
                 script {
                     echo "Restaurando o arquivo .env a partir do backup..."
+                    // Verificar se o backup existe antes de restaurar
                     def backupExists = fileExists(BACKUP_FILE)
                     if (backupExists) {
                         bat """
                         ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
                         """
                     } else {
-                        echo "Backup n√£o encontrado, n√£o foi poss√≠vel restaurar o arquivo .env."
+                        echo "Backup n„o encontrado, n„o foi possÌvel restaurar o arquivo .env."
                     }
                 }
             }

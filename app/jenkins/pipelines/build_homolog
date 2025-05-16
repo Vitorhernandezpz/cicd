@@ -15,7 +15,7 @@ pipeline {
     }
 
     stages {
-        stage('Install Requirements venv') {
+        stage('01- Install Requirements venv') {
             steps {
                 powershell """
                 cd ${WORK_DIR}
@@ -25,7 +25,7 @@ pipeline {
             }
         }
 
-        stage('Quarter Check .env') {
+        stage('02- Quarter Check .env') {
             steps {
                 echo 'Checking if quarter has changed...'
                 bat """
@@ -34,7 +34,7 @@ pipeline {
             }
         }
         
-        stage('Deleting all files') {
+        stage('03- Deleting all files') {
             steps {
                 echo 'Applying Delphi setup...'
                 bat """
@@ -43,7 +43,7 @@ pipeline {
             }
         }
         
-        stage('Validating basic settings') {
+        stage('04- Validating basic settings') {
             steps {
                 echo 'Validating basic settings...'
                 bat """
@@ -52,7 +52,7 @@ pipeline {
             }
         }
 
-        stage('Updating local repo from Gitlab') {
+        stage('05- Updating local repo from Gitlab') {
             steps {
                 echo 'Updating local repo from Gitlab...'
                 bat """
@@ -61,7 +61,7 @@ pipeline {
             }
         }
 
-        stage('Applying Delphi setup') {
+        stage('06- Applying Delphi setup') {
             steps {
                 echo 'Applying Delphi setup...'
                 bat """
@@ -69,8 +69,17 @@ pipeline {
                 """
             }
         }
+        stage('07- Compiling tmsxt-app') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s files_tmsxt_app
+                """
+            }
+        }
 
-        stage('Compiling projects') {
+
+        stage('08- Compiling projects') {
             steps {
                 echo 'Compiling projects...'
                 bat """
@@ -79,7 +88,7 @@ pipeline {
             }
         }
 
-        stage('Creating Dictionary') {
+        stage('09- Creating Dictionary') {
             steps {
                 echo 'Creating Dictionary...'
                 bat """
@@ -88,7 +97,7 @@ pipeline {
             }
         }
 
-        stage('Digital Signature') {
+        stage('10- Digital Signature') {
             steps {
                 echo 'Signing Files...'
                 bat """
@@ -97,7 +106,7 @@ pipeline {
             }
         }
 
-        stage('Zip Files') {
+        stage('11- Zip Files') {
             steps {
                 echo 'Zipping Files...'
                 bat """
@@ -106,7 +115,7 @@ pipeline {
             }
         }
 
-        stage('Copy Files to Repository (221)') {
+        stage('12- Copy Files to Repository (221)') {
             steps {
                 echo 'Copying Files...'
                 bat """
@@ -114,7 +123,7 @@ pipeline {
                 """
             }
         }
-        stage('Delete Zip Files OUTPUBIN') {
+        stage('13- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Deleting Zip Files...'
                 bat """
@@ -122,7 +131,8 @@ pipeline {
                 """
             }
         }
-        stage('Increment number build +1 ') {
+        
+        stage('14- Increment number build +1 ') {
             steps {
                 echo 'Incrementing +1 build...'
                 bat """
@@ -130,6 +140,7 @@ pipeline {
                 """
             }
         }
+        
     }
 
     post {
