@@ -29,12 +29,33 @@ def validate_basic_infos():
         'DIRECTORY_SHEETS',
         'DIRECTORY_SUPPORT',
         'RELEASE_TST',
+        'LAST_QUARTER',
+        'XTFILES',
+        'PATH_DICTIONARY',
+        'LIBRARY_PATH',
+        'PACKAGE_OUTPUT_DIRECTORY',
+        'DCPOUTPUT_DIRECTORY',
+        'BROWSING_PATH',
+        'UNIT_SCOPE_NAMES',
+        'DEBUG_DCU_PATH',
+        'HPP_OUTPUT_DIRECTORY',
+        'DRIVER_NAME_ORA',
+        'DRIVER_NAME_SQL',
+        'SIGNTOOL_PATH',
+        'CERTIFICATE_PATH',
+        'CERTIFICATE_PASSWORD',
+        'TIMESTAM_URL',
+        'SFTP_HOST',
+        'SFTP_PORT',
+        'SERVER_PUBLIC_KEY_HASH',
+        'SFTP_USERNAME',
+        'SFTP_PASSWORD',
         ]
     errors = []
     for env in environment_env:
-        value = os.getenv(env)
-        if value is None:
-            errors.append(f"Environment variable '{env}' not found")
+        value = os.getenv(env, '')
+        if value == '':
+            errors.append(f"Environment variable '{env}' not found/defined")
 
     if errors:
         raise EnvironmentError(" | ".join(errors))
