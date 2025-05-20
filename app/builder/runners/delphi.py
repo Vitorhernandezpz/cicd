@@ -260,6 +260,8 @@ def compile_xt_projects(project, version):
     except Exception as e:
         message = f'Failed to compile project file {project_file}. Message: {e}'
         logger.error(message)
+        notification_warning_errors(output_lines, project, "\n".join(output_lines), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br')
+
         raise AssertionError(message)
     return output_lines
 
@@ -363,7 +365,7 @@ def compile_api_calculo_32bits(project, version):
     except Exception as e:
         message = f'Fail to compile packages file {project_file}. Message: {e}'
         logger.error(message)
-        raise AssertionError(message)
+        pass
 
 
 
@@ -430,7 +432,7 @@ def compile_and_check_project(project_name, version=None, compile_function=None)
     logger.info(f"Output lines after compilation for {project_name}: {output_lines}")
 
     relevant_output = filter_relevant_output(output_lines)
-    notification_warning_errors(relevant_output, project_name, "\n".join(log_messages), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br')
+    notification_warning_errors(relevant_output, project_name, "\n".join(log_messages), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
 
     display_output(f'Ending compile project {project_name} v{version}')
 

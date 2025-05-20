@@ -112,6 +112,30 @@ def quarter_check(env_file_path):
         logger.info("The quarter has not changed. No updates to RELEASE_VERSION or BUILD_VERSION.")
 
 
+def update_version_homologation(env_file_path, new_value=685):
+    if not os.path.exists(env_file_path):
+        raise FileNotFoundError(f"The file {env_file_path} does not exist.")
+
+    with open(env_file_path, "r") as file:
+        lines = file.readlines()
+
+    updated_lines = []
+    variable_found = False
+
+    for line in lines:
+        if line.startswith("VERSIONS_HOMOLOGATION="):
+            updated_lines.append(f"VERSIONS_HOMOLOGATION={new_value}\n")
+            variable_found = True
+            logger.info(f"VERSIONS_HOMOLOGATION atualizado para {new_value}")
+        else:
+            updated_lines.append(line)
+
+    if not variable_found:
+        updated_lines.append(f"VERSIONS_HOMOLOGATION={new_value}\n")
+        logger.info(f"VERSIONS_HOMOLOGATION adicionada com valor {new_value}")
+
+    with open(env_file_path, "w") as file:
+        file.writelines(updated_lines)
 
 
 def increment_env_variable(env_file_path, variable_name):
@@ -156,7 +180,9 @@ def main():
                                              'restore',
                                              'increment',
                                              'multiply',
-                                             'quarter'
+                                             'quarter',
+                                             'update_homologation'
+
                                              ],
                         required=True,
                         help="Action to perform: backup, restore, or increment")
@@ -179,6 +205,8 @@ def main():
         build_production(args.env_file,)
     elif args.action == 'quarter':
         quarter_check(args.env_file)
+    elif args.action == 'update_homologation':
+        update_version_homologation(args.env_file)
 
 
 if __name__ == "__main__":
