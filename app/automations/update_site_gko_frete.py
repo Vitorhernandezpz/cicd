@@ -26,7 +26,6 @@ now = datetime.now()
 year = str(now.year)
 month = f"{now.month:02d}"
 
-
 class SFTPGko:
     def __init__(self, hostname, port, username, password):
         self.hostname = hostname
@@ -37,14 +36,26 @@ class SFTPGko:
         self.sftp = None
 
     def connect(self):
-        try:
-            self.transport = paramiko.Transport((self.hostname, self.port))
-            self.transport.connect(username=self.username, password=self.password)
-            self.sftp = paramiko.SFTPClient.from_transport(self.transport)
-            logger.info(f"Connected to the server {self.hostname} successfully.")
-        except Exception as e:
-            logger.error(f"Error connecting to the SFTP server: {e}")
-            raise
+        retries = 5 
+        delay = 5  
+        attempt = 0
+
+        while attempt < retries:
+            try:
+                logger.info(f"Attempting to connect to {self.hostname} (Attempt {attempt + 1})")
+                self.transport = paramiko.Transport((self.hostname, self.port))
+                self.transport.connect(username=self.username, password=self.password)
+                self.sftp = paramiko.SFTPClient.from_transport(self.transport)
+                logger.info(f"Connected to the server {self.hostname} successfully.")
+                return  # Successful connection, break out of the loop
+            except Exception as e:
+                logger.error(f"Error connecting to the SFTP server: {e}")
+                attempt += 1
+                if attempt >= retries:
+                    logger.critical(f"Failed to connect after {retries} attempts.")
+                    raise
+                logger.info(f"Retrying in {delay} seconds...")
+                time.sleep(delay)
 
     def disconnect(self):
         if self.sftp:
@@ -63,10 +74,6 @@ class SFTPGko:
             except FileNotFoundError:
                 logger.info(f"Creating remote directory: {remote_path}")
                 self.sftp.mkdir(remote_path)
-            except Exception as e:
-                logger.error(f"Error checking remote directory: {e}")
-                logger.error(f"Error checking remote directory: {e}")
-                return
         except Exception as e:
             logger.error(f"Error creating remote directory: {e}")
             logger.error(f"Error creating remote directory: {e}")
@@ -92,7 +99,7 @@ class SFTPGko:
                 transferred = transferred_size
                 percent = (transferred / file_size) * 100
 
-                logger.info(f"\rUploading: {transferred_size / 1024:.2f} KB / {file_size / 1024:.2f} KB ({percent:.2f}%)", end="")
+                logger.info(f"\rUploading: {transferred_size / 1024:.2f} KB / {file_size / 1024:.2f} KB ({percent:.2f}%)")
 
             with open(local_file_path, 'rb') as local_f:
                 self.sftp.putfo(local_f, remote_file_path, callback=progress)
@@ -140,7 +147,6 @@ class SFTPGko:
         except Exception as e:
             logger.error(f"Error during version file upload: {e}")
 
-
 def main():
     hostname = os.getenv("SFTP_HOST")
     port = int(os.getenv("SFTP_PORT", 22))
@@ -161,12 +167,11 @@ def main():
         sftp_client.create_remote_dir(remote_base_dir)
 
         local_dir = sftp_client.get_dynamic_directories()
-        versions_to_upload = [682, 683, 684, 685]
+        versions_to_upload = [681, 682, 683, 684, 685]
 
         sftp_client.upload_version_files(local_dir, remote_base_dir, versions_to_upload)
     finally:
         sftp_client.disconnect()
-
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,91 @@
+pipeline {
+    agent any
+    environment {
+        VERSION_HOMOLOGATION   = '685'
+        LC_ALL                = 'pt_BR.UTF-8'
+        LANG                  = 'pt_BR.UTF-8'
+        PYTHON_PATH           = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        ENV_FILE              = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE           = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT         = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        SCRIPT_PATH           = 'C:\\devops\\ci-cd\\app\\main.py'
+        SEND_MAIL_PATH        = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        EMAIL_RECIPIENT       = 'usuario@dominio.com'
+        FROM_EMAIL            = 'compilador@senior.com.br'
+        TO_EMAIL              = 'debora.silva@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br'
+    }
+
+    stages {
+        stage('01 - Backup .env') {
+            steps {
+                echo 'Fazendo backup do .env...'
+                bat """
+                    "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action backup ^
+                        --env_file "${ENV_FILE}" ^
+                        --backup   "${BACKUP_FILE}"
+                """
+            }
+        }
+
+        stage('02 - Update .env VERSION_HOMOLOGATION') {
+            steps {
+                echo 'Atualizando VERSION_HOMOLOGATION no .env para ${VERSION_HOMOLOGATION}...'
+                bat """
+                    "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action update_homologation ^
+                        --env_file "${ENV_FILE}"
+                """
+            }
+        }
+
+        stage('03 - Update Local Repo') {
+            steps {
+                echo 'Sincronizando repositório local com o GitLab...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s gitlab_operations
+                """
+            }
+        }
+
+        stage('04 - Compilar projetos na versão 685') {
+            steps {
+                echo 'Compilando projetos Delphi para a versão de homologação 685...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s delphi_run
+                """
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Restaurando o .env original...'
+            bat """
+                "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action restore ^
+                    --env_file "${ENV_FILE}" ^
+                    --backup   "${BACKUP_FILE}"
+            """
+        }
+        success {
+            echo 'Compilação concluída com sucesso.'
+            bat """
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Prévia OK - Versão ${VERSION_HOMOLOGATION}" ^
+                    -m "Olá, informo que não houve erros na compilação da prévia na versão ${VERSION_HOMOLOGATION}."
+            """
+        }
+        failure {
+            echo 'Compilação falhou. Enviando e-mail de erro...'
+            bat """
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "failure" ^
+                    -s "Falha na Prévia - Versão ${VERSION_HOMOLOGATION}" ^
+                    -m "Olá, a compilação para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs para mais detalhes."
+            """
+        }
+    }
+}

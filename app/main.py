@@ -36,7 +36,10 @@ from builder.runners.copy_files_to_client_sheets import	(
     copy_clients_sheets,
     directory_sheets,
     directory_support,
-    release_file_path,
+    release_file_path_sheets,
+    release_file_path_support
+
+    
 )
 
 from builder.runners.delete_all_files import (
@@ -160,7 +163,7 @@ if __name__ == '__main__':
         copy_zip_files()
 
     if args.step == STEP_09_COPY_CLIENT_SHEETS:
-        copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path)
+        copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path_sheets, release_file_path_support)
 
     if args.step == STEP_10_FILES_TMSXT_APP:
         compile_xt()
