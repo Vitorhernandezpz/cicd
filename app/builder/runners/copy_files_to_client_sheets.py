@@ -65,7 +65,8 @@ def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_
                 logger.info(f"Copying non-XT files to client spreadsheet directory - SUPPORT ACCESS")
                 copy_destination(version_path, support_destination)
 
-    update_release_file(release_file_path_sheets, release_file_path_support)
+    update_release_file(release_file_path_sheets)
+    update_release_file(release_file_path_support)
     logger.info("Everything was copied!")
 
 def copy_xt_files(version_path, destination):
