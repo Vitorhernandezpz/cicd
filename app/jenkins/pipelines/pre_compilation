@@ -10,9 +10,8 @@ pipeline {
         DOTENV_SCRIPT         = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
         SCRIPT_PATH           = 'C:\\devops\\ci-cd\\app\\main.py'
         SEND_MAIL_PATH        = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
-        EMAIL_RECIPIENT       = 'usuario@dominio.com'
         FROM_EMAIL            = 'compilador@senior.com.br'
-        TO_EMAIL              = 'debora.silva@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br'
+        TO_EMAIL              = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,debora.silva@senior.com.br,desenvolvedores@gko.com.br'
     }
 
     stages {
@@ -66,25 +65,25 @@ pipeline {
             """
         }
         success {
-            echo 'Compilação concluída com sucesso.'
+            echo 'Compilacao concluída com sucesso.'
             bat """
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "Prévia OK - Versão ${VERSION_HOMOLOGATION}" ^
-                    -m "Olá, informo que não houve erros na compilação da prévia na versão ${VERSION_HOMOLOGATION}."
+                    -s "Previa OK - Versao ${VERSION_HOMOLOGATION}" ^
+                    -m "Ola, informo que nao houve erros na compilacao da previa na versao ${VERSION_HOMOLOGATION}."
             """
         }
         failure {
-            echo 'Compilação falhou. Enviando e-mail de erro...'
+            echo 'Compilacao falhou. Enviando e-mail de erro...'
             bat """
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "failure" ^
-                    -s "Falha na Prévia - Versão ${VERSION_HOMOLOGATION}" ^
-                    -m "Olá, a compilação para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs para mais detalhes."
+                    -s "Falha na Previa - Versao ${VERSION_HOMOLOGATION}" ^
+                    -m "Ola, a compilacao para a versao ${VERSION_HOMOLOGATION} falhou. Verifique os logs para mais detalhes."
             """
         }
     }
