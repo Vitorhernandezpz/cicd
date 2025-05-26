@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2> Links úteis</h2>
+    <p class="text">Fazer download GFClient
+        <button onclick="onClick()">
+            Download
+        </button>
+    </p>
+</section>
+    {% block script %}
+    <script>
+        function onClick() {
+            window.open("https://gf.gko.com.br/download_gfclient/setup_GFClient.zip")
+        }
+    </script>
+    {% endblock %}
+
+{% endblock %}

@@ -1,58 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevOps GKO</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='hotfix-styles.css') }}">
-</head>
-<body>
-    <header>
-        <h1>SENIOR | GKO - LOGISTICA</h1>
-        <nav>
-            <a href="/">TRR</a>
-            <a href="/hotfix">Hotfix</a>
-            <a href="/about">About</a>
-        </nav>
-    </header>
-    
-    <div class="page-container">
-        <div class="table-container">
-            <h2>Hotfix Logs</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Tarefa</th>
-                        <th>Motivo</th>
-                        <th>Release</th>
-                        <th>Build</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if logs %}
-                        {% for log in logs %}
-                            <tr>
-                                <td>{{ log.split(' - ')[0] }}</td>
-                                <td>{{ log.split(' - ')[1].split(': ')[1] }}</td>
-                                <td>{{ log.split(' - ')[2].split(': ')[1] }}</td>
-                                <td>{{ log.split(' - ')[3].split(': ')[1] }}</td>
-                                <td>{{ log.split(' - ')[4].split(': ')[1] }}</td>
-                            </tr>
-                        {% endfor %}
-                    {% else %}
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-container">
+    <div class="table-container">
+        <h2>Hotfix Logs</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tarefa</th>
+                    <th>Motivo</th>
+                    <th>Release</th>
+                    <th>Build</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if logs %}
+                    {% for log in logs %}
                         <tr>
-                            <td colspan="5">Nenhum log de hotfix encontrado.</td>
+                            <td>{{ log.split(' - ')[0] }}</td>
+                            <td>{{ log.split(' - ')[1].split(': ')[1] }}</td>
+                            <td>{{ log.split(' - ')[2].split(': ')[1] }}</td>
+                            <td>{{ log.split(' - ')[3].split(': ')[1] }}</td>
+                            <td>{{ log.split(' - ')[4].split(': ')[1] }}</td>
                         </tr>
-                    {% endif %}
-                </tbody>
-            </table>
-        </div>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">Nenhum log de hotfix encontrado.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
     </div>
-
-    <footer>
-        <p>&copy; 2024 Projeto DevOps</p>
-    </footer>
-</body>
-
-</html>
+</div>
+{% endblock %}

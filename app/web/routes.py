@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from models.TRRresults import TRRResults, StatusEnum
 from models.ProductionResults import ProductionResults, StatusEnum
-from sqlalchemy import extract
 import os
 from flask import (
     Blueprint,
@@ -84,6 +83,9 @@ def index():
 def about():
     return render_template('about.html')
 
+@bp.route('/links',  methods=['GET'])
+def links():
+    return render_template('links.html')
 
 @bp.route('/trr/result', methods=['POST'])
 def insert():
