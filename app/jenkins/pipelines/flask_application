@@ -1,6 +1,5 @@
 pipeline {
     agent any
-
     stages {
         stage('Checkout') {
             steps {
@@ -12,25 +11,33 @@ pipeline {
             steps {
                 powershell '''
                 cd C:\\devops\\ci-cd
-
+                
                 python -m pip install --upgrade pip
                 pip install -r requirements.txt
                 '''
             }
         }
 
-        stage('Deploy') {
+        stage('Running') {
             steps {
                 dir('C:/devops/ci-cd/app/web') {
                     powershell 'python main.py -e prod'
                 }
             }
         }
+        
+        //stage('Health Check') {
+        //    steps {
+        //        dir('C:/devops/ci-cd/app/miscelaneous') {
+        //            powershell 'python check_flaskserver.py'
+        //        }
+        //    }
+        //}
     }
-
+    
     post {
         success {
-            echo 'Pipeline concluÃ­do com sucesso!'
+            echo 'Pipeline concluído com sucesso!'
         }
         failure {
             echo 'Pipeline falhou.'
