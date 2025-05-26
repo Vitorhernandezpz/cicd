@@ -30,6 +30,14 @@ Você pode iniciar a automação da compilação executando o seguinte comando p
 python debbug using launch.json
 ```
 
+
+## Ambientes
+Existem duas máquinas que dão suporte para as operações de devops. São elas:
+![image info](./img/devops-gko-env.png)
+ - VM argo: responsável pelo processo de compilação.
+ - VM models: responsável por disponiblizar ambientes web para testes internos (APIs).
+  
+
 ## Links uteis para Devops 
 
 - URL JENKINS COM COMPILAÇÃO GKOFRETE: http://10.6.0.120:8080/
