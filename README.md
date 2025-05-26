@@ -33,10 +33,11 @@ python debbug using launch.json
 
 ## Ambientes
 Existem duas máquinas que dão suporte para as operações de devops. São elas:
+\
 ![image info](./img/devops-gko-env.png)
  - VM argo: responsável pelo processo de compilação.
  - VM models: responsável por disponiblizar ambientes web para testes internos (APIs).
-  
+
 
 ## Links uteis para Devops 
 
