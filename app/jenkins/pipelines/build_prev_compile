@@ -9,7 +9,7 @@ pipeline {
         SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
         EMAIL_RECIPIENT = 'usuario@dominio.com' 
         FROM_EMAIL = 'compilador@senior.com.br'
-        TO_EMAIL = 'debora.silva@senior.com.br'
+        TO_EMAIL = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'
     }
     stages {
         stage('Updating local repo from Gitlab') {
