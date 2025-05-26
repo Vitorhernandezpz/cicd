@@ -11,6 +11,9 @@ pipeline {
         DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
         ENVIRONMENT = 'develop' 
         UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
+        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL     = 'compilador@senior.com.br'
+        TO_EMAIL       = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'
     }
 
     stages {
@@ -143,14 +146,27 @@ pipeline {
     }
 
     post {
-        always {
-            echo 'Pipeline concluída (com ou sem sucesso).'
-        }
         success {
-            echo 'Pipeline executada com sucesso!'
+            echo 'Compilação GKO Frete Produção concluída com sucesso.'
+            bat """
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Compilação Produção OK" ^
+                    -m "Ola, informo que nao houve erros na compilacao do GKO liberação de release ."
+            """
         }
         failure {
-            echo 'Pipeline falhou. Verifique os logs para mais informações.'
+            echo 'Compilação GKO Frete falhou. Enviando e-mail de erro...'
+            bat """
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "failure" ^
+                    -s "Falha na Compilação GKO Frete de produção" ^
+                    -m "Olá, a compilação para a versao GKO Frete produção falhou. Verifique os logs para mais detalhes."
+            """
         }
     }
 }
