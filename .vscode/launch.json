@@ -214,6 +214,21 @@
                 "delete_all_files"
             ]
         },
+
+        {
+            "name": "13 - Incremement build number (env)",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/miscelaneous/dotenv_manager.py",
+            "args": [
+                "--action",
+                "increment_build_number",
+                "--env_file",
+                "C:/Gkocorp/projects/ci-cd/.env"
+            ]
+        },
     ]
 
 }
