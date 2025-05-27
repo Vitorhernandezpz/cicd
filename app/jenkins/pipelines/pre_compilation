@@ -7,7 +7,7 @@ pipeline {
         PYTHON_PATH           = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
         ENV_FILE              = 'C:\\devops\\ci-cd\\.env'
         BACKUP_FILE           = 'C:\\devops\\ci-cd\\.env.bak'
-        DOTENV_SCRIPT         = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        DOTENV_SCRIPT         = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
         SCRIPT_PATH           = 'C:\\devops\\ci-cd\\app\\main.py'
         SEND_MAIL_PATH        = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
         FROM_EMAIL            = 'compilador@senior.com.br'

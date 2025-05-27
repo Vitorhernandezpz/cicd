@@ -8,12 +8,12 @@ pipeline {
         SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
         ENV_FILE = 'C:\\devops\\ci-cd\\.env'
         BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
-        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
         ENVIRONMENT = 'develop' 
         UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
         SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
         FROM_EMAIL     = 'compilador@senior.com.br'
-        TO_EMAIL       = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'
+        TO_EMAIL       = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br,qa@gko.com.br'
     }
 
     stages {
@@ -126,7 +126,7 @@ pipeline {
             }
         }
         
-        stage('13- Update com site GKORETE') {
+        stage('13- Updating GKOFrete web site') {
             steps {
                 echo 'Updating pakages of gko files on website ...'
                 bat """
@@ -135,17 +135,15 @@ pipeline {
             }
         }
 
-        stage('14- Restore .env from Backup') {
-            steps {
-                echo 'Restoring .env from backup...'
-                bat """
-                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
-                """
-            }
-        }
     }
 
     post {
+        always {
+            echo 'Restoring .env from backup...'
+            bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+        }
         success {
             echo 'Compilação GKO Frete Produção concluída com sucesso.'
             bat """
@@ -154,7 +152,7 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
                     -s "Compilação Produção OK" ^
-                    -m "Ola, informo que nao houve erros na compilacao do GKO liberação de release ."
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release ."
             """
         }
         failure {

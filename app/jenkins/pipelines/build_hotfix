@@ -8,7 +8,7 @@ pipeline {
         PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
         SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
         ENV_FILE = 'C:\\devops\\ci-cd\\.env'
-        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
         ENVIRONMENT = 'develop'
         UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
     }

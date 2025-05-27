@@ -10,7 +10,11 @@ pipeline {
         WORK_DIR = 'C:\\devops\\ci-cd'
         ENV_FILE = 'C:\\devops\\ci-cd\\.env'
         BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
-        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        EMAIL_RECIPIENT = 'usuario@dominio.com' 
+        FROM_EMAIL = 'compilador@senior.com.br'
+        TO_EMAIL = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br,qa@gko.com.br'
 
     }
 
@@ -115,7 +119,7 @@ pipeline {
             }
         }
 
-        stage('12- Copy Files to Repository (221)') {
+        stage('12-  Zip Files and Copy to QA directory') {
             steps {
                 echo 'Copying Files...'
                 bat """
@@ -136,7 +140,7 @@ pipeline {
             steps {
                 echo 'Incrementing +1 build...'
                 bat """
-                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\miscelaneous\\increment_dotemv.py --action increment --env_file C:\\devops\\ci-cd\\.env --backup C:\\devops\\ci-cd\\.env.bak
+                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py --action increment_build_number --env_file C:\\devops\\ci-cd\\.env
                 """
             }
         }
@@ -144,14 +148,27 @@ pipeline {
     }
 
     post {
-        always {
-            echo 'Pipeline executando!'
-        }
         success {
-            echo 'Pipeline executado com sucesso!'
+            echo 'Compilacão de Homologação concluída com sucesso.'
+            bat """
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Compilacão de Homologação OK" ^
+                    -m "Olá, informo que não houve erros na Compilacão de Homologação executada."
+            """
         }
         failure {
-            echo 'Pipeline falhou. Verifique os logs para mais detalhes.'
+            echo 'Compilacão de Homologação falhou. Enviando e-mail de erro...'
+            bat """
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "failure" ^
+                    -s "Falha na Compilacão de Homologação" ^
+                    -m "Olá, a Compilacão de Homologação falhou. Verifique os logs no Jenkins para mais detalhes."
+            """
         }
     }
 }
