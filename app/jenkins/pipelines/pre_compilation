@@ -71,8 +71,8 @@ pipeline {
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "Previa OK - Versao ${VERSION_HOMOLOGATION}" ^
-                    -m "Ola, informo que nao houve erros na compilacao da previa na versao ${VERSION_HOMOLOGATION}."
+                    -s "Prévia OK - Versão ${VERSION_HOMOLOGATION}" ^
+                    -m "Olá, informo que não houve erros na compilação da prévia na versao ${VERSION_HOMOLOGATION}."
             """
         }
         failure {
@@ -82,8 +82,8 @@ pipeline {
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "failure" ^
-                    -s "Falha na Previa - Versao ${VERSION_HOMOLOGATION}" ^
-                    -m "Ola, a compilacao para a versao ${VERSION_HOMOLOGATION} falhou. Verifique os logs para mais detalhes."
+                    -s "Falha na Prévia - Versão ${VERSION_HOMOLOGATION}" ^
+                    -m "Olá, a compilacão para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes."
             """
         }
     }

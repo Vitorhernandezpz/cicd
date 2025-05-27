@@ -1,7 +1,7 @@
 import os
 import shutil
 import argparse
-from dotenv import dotenv_values, set_key,load_dotenv
+from dotenv import dotenv_values, set_key, load_dotenv
 from datetime import datetime
 import logging
 
@@ -25,12 +25,11 @@ the build sequence for the staging environment.
 """
 
 def build_production(env_file_path):
-
     env_vars = dotenv_values(env_file_path)
     build = int(env_vars.get("BUILD_VERSION", 1))
     build = build * 10
     set_key(env_file_path, "BUILD_VERSION", str(build), quote_mode='never')
-    logger.info(f"BUILD_VERSION multiplicado por 10. Novo valor: {build}")
+    logger.info(f"BUILD_VERSION multiplyed by 10. New value: {build}")
 
 
 def backup_env_file(env_file_path, backup_file_path):
@@ -115,6 +114,13 @@ def quarter_check(env_file_path):
 def update_version_homologation(env_file_path, new_value=685):
     if not os.path.exists(env_file_path):
         raise FileNotFoundError(f"The file {env_file_path} does not exist.")
+    
+    
+    env_vars = dotenv_values(env_file_path)
+    build = int(env_vars.get("BUILD_VERSION", 1))
+    build = build * 10
+    set_key(env_file_path, "BUILD_VERSION", str(build), quote_mode='never')
+    logger.info(f"BUILD_VERSION multiplicado por 10. Novo valor: {build}")    
 
     with open(env_file_path, "r") as file:
         lines = file.readlines()
@@ -138,47 +144,25 @@ def update_version_homologation(env_file_path, new_value=685):
         file.writelines(updated_lines)
 
 
-def increment_env_variable(env_file_path, variable_name):
+def increment_build_number(env_file_path):
+    logger.info("Incrementing BUILD_VERSION number")
     if not os.path.exists(env_file_path):
         raise FileNotFoundError(f"The file {env_file_path} does not exist.")
-
-    with open(env_file_path, "r") as file:
-        lines = file.readlines()
-
-    updated_lines = []
-    variable_found = False
-
-    for line in lines:
-        if line.startswith(f"{variable_name}="):
-            key, value = line.strip().split("=", 1)
-            try:
-                new_value = int(value) + 1
-            except ValueError:
-                raise ValueError(f"The value of {variable_name} is not an integer.")
-
-            updated_lines.append(f"{key}={new_value}\n")
-            logger.info(f"Build version incremented: {key} is now {new_value}")
-            variable_found = True
-        else:
-
-            updated_lines.append(line)
-
-    if not variable_found:
-        raise KeyError(f"The variable {variable_name} was not found in the .env file.")
-
-    with open(env_file_path, "w") as file:
-        file.writelines(updated_lines)
+    
+    env_vars = dotenv_values(env_file_path)
+    build = int(env_vars.get("BUILD_VERSION", 1))
+    build += 1
+    set_key(env_file_path, "BUILD_VERSION", str(build), quote_mode='never')
+    logger.info(f"New BUILD_VERSION number: {build}")
 
 
 
 
-def main():
+def run():
     parser = argparse.ArgumentParser(description="Manage .env file")
-
-
     parser.add_argument('--action', choices=['backup',
                                              'restore',
-                                             'increment',
+                                             'increment_build_number',
                                              'multiply',
                                              'quarter',
                                              'update_homologation'
@@ -199,8 +183,8 @@ def main():
         backup_env_file(args.env_file, args.backup)
     elif args.action == 'restore':
         restore_env_file(args.env_file, args.backup)
-    elif args.action == 'increment':
-        increment_env_variable(args.env_file, args.var_name)
+    elif args.action == 'increment_build_number':
+        increment_build_number(args.env_file)
     elif args.action == 'multiply':
         build_production(args.env_file,)
     elif args.action == 'quarter':
@@ -210,6 +194,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run()
 
 
