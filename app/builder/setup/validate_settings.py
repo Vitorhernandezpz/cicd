@@ -50,6 +50,7 @@ def validate_basic_infos():
         'SERVER_PUBLIC_KEY_HASH',
         'SFTP_USERNAME',
         'SFTP_PASSWORD',
+        'OUTPUTBIN_DEVELOP'
         ]
     errors = []
     for env in environment_env:
