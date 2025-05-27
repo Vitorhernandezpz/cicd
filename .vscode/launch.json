@@ -229,6 +229,15 @@
                 "C:/Gkocorp/projects/ci-cd/.env"
             ]
         },
+
+        {
+            "name": "14 - Update GKO Site",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/automations/update_site_gko_frete.py",
+        },
     ]
 
 }
