@@ -67,6 +67,7 @@ STEP_09_COPY_CLIENT_SHEETS = 'copy_client_sheets'
 STEP_10_FILES_TMSXT_APP= 'files_tmsxt_app'
 STEP_11_DELETE_ZIP_FILES = 'delete_zip_files'
 STEP_12_DELETE_ALL_FILES = 'delete_all_files'
+STEP_13_COPY_QA_FILES = 'copy_qa_files'
 
 load_dotenv()
 
@@ -131,6 +132,7 @@ if __name__ == '__main__':
                                  STEP_10_FILES_TMSXT_APP,
                                  STEP_11_DELETE_ZIP_FILES,
                                  STEP_12_DELETE_ALL_FILES,
+                                 STEP_13_COPY_QA_FILES,
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -157,7 +159,6 @@ if __name__ == '__main__':
 
     if args.step == STEP_07_ZIP_FILES:
         zip_folder()
-        copy_qa_files(outputbin, environment)
 
     if args.step == STEP_08_COPY_FILES:
         copy_zip_files()
@@ -173,4 +174,7 @@ if __name__ == '__main__':
 
     if args.step == STEP_12_DELETE_ALL_FILES:
         delete_all_files()
+        
+    if args.step == STEP_13_COPY_QA_FILES:
+        copy_qa_files(outputbin, environment)   
 
