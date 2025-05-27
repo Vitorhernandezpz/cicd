@@ -98,7 +98,7 @@ pipeline {
             }
         }
 
-        stage('10- Zip Files and Copy to QA directory') {
+        stage('10- Zip Files') {
             steps {
                 echo 'Zipping final build artifacts...'
                 bat """
@@ -107,7 +107,16 @@ pipeline {
             }
         }
 
-        stage('11- Copy Files to Repository (221)') {
+        stage('11-  Copy QA files to directory') {
+            steps {
+                echo 'Copying QA Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_qa_files
+                """
+            }
+        }
+
+        stage('12- Copy Files to Repository (221)') {
             steps {
                 echo 'Copying build to QA/Production repository...'
                 bat """
@@ -117,7 +126,7 @@ pipeline {
             }
         }
 
-        stage('12- Delete Zip Files OUTPUBIN') {
+        stage('13- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Cleaning up zipped files...'
                 bat """
@@ -126,7 +135,7 @@ pipeline {
             }
         }
         
-        stage('13- Updating GKOFrete web site') {
+        stage('14- Updating GKOFrete web site') {
             steps {
                 echo 'Updating pakages of gko files on website ...'
                 bat """

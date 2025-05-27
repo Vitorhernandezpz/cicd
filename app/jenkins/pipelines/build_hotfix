@@ -178,9 +178,9 @@ pipeline {
             }
         }
 
-        stage('15- Copy Files to Repository (221) and Update QA Files') {
+        stage('15- Copy Files to Repository (221)') {
             steps {
-                echo 'Copiando build para repositório QA/Produção...'
+                echo 'Copiando build para repositório Produção...'
                 bat """
                 set ENVIRONMENT=${ENVIRONMENT}
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
