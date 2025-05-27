@@ -81,7 +81,7 @@ pipeline {
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
-                    -c "failure" ^
+                    -c "error" ^
                     -s "Falha na Prévia - Versão ${VERSION_HOMOLOGATION}" ^
                     -m "Olá, a compilacão para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes."
             """
