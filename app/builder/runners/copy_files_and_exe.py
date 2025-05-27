@@ -97,7 +97,8 @@ def copy_zip_files():
 
 def copy_qa_files(outputbin, environment):
     environment = os.getenv('ENVIRONMENT')
-    logger.info(f"Ambiente de execução: {environment}")
+    logger.info(f"Environment execution: {environment}")
+    logger.info("Copying files for QA area...")
 
     if environment == 'develop':
         directory_qa = os.getenv("DIRECTORY_QA_PROD")
