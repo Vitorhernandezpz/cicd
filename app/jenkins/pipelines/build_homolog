@@ -119,15 +119,25 @@ pipeline {
             }
         }
 
-        stage('12-  Zip Files and Copy to QA directory') {
+        stage('12-  Copy QA files to directory') {
             steps {
-                echo 'Copying Files...'
+                echo 'Copying QA Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_qa_files
+                """
+            }
+        }
+
+        stage('13-  Copy files to stage area') {
+            steps {
+                echo 'Copying Files to stage area (ver_compiladas)...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_files
                 """
             }
         }
-        stage('13- Delete Zip Files OUTPUBIN') {
+
+        stage('14- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Deleting Zip Files...'
                 bat """
@@ -136,7 +146,7 @@ pipeline {
             }
         }
         
-        stage('14- Increment number build +1 ') {
+        stage('15- Increment number build +1 ') {
             steps {
                 echo 'Incrementing +1 build...'
                 bat """
