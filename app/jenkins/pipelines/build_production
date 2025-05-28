@@ -156,6 +156,7 @@ pipeline {
         success {
             echo 'Compilação GKO Frete Produção concluída com sucesso.'
             bat """
+            chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
@@ -167,6 +168,7 @@ pipeline {
         failure {
             echo 'Compilação GKO Frete falhou. Enviando e-mail de erro...'
             bat """
+            chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^

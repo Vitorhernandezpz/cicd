@@ -161,6 +161,7 @@ pipeline {
         success {
             echo 'Compilacão de Homologação concluída com sucesso.'
             bat """
+            chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
@@ -172,6 +173,7 @@ pipeline {
         failure {
             echo 'Compilacão de Homologação falhou. Enviando e-mail de erro...'
             bat """
+            chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
