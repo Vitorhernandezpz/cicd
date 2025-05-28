@@ -32,15 +32,7 @@ from builder.runners.copy_files_and_exe import (
     environment,
 
 )
-from builder.runners.copy_files_to_client_sheets import	(
-    copy_clients_sheets,
-    directory_sheets,
-    directory_support,
-    release_file_path_sheets,
-    release_file_path_support
-
-    
-)
+from builder.runners.copy_files_to_client_sheets import	copy_clients_sheets
 
 from builder.runners.delete_all_files import (
     delete_all_files,
@@ -139,42 +131,24 @@ if __name__ == '__main__':
 
     os.environ['ENVIRONMENT'] = args.environment
 
-    if args.step == STEP_01_VALIDATE_SETTINGS:
-        validate_settings()
+    step_actions = {
+        STEP_01_VALIDATE_SETTINGS: lambda: validate_settings(),
+        STEP_02_GITLAB_OPERATIONS: lambda: gitlab_operations(),
+        STEP_03_DELPHI_SETUP: lambda: delphi_setup(),
+        STEP_04_DELPHI_RUN: lambda: delphi_run(),
+        STEP_05_CREATE_DICTONARY: lambda: create_dictionary(),
+        STEP_06_DIGITAL_SIGNATURE: lambda: list_exe_and_sign(outputbin),
+        STEP_07_ZIP_FILES: lambda: zip_folder(),
+        STEP_08_COPY_FILES: lambda: copy_zip_files(),
+        STEP_09_COPY_CLIENT_SHEETS: lambda: copy_clients_sheets(),
+        STEP_10_FILES_TMSXT_APP: lambda: compile_xt(),
+        STEP_11_DELETE_ZIP_FILES: lambda: delete_zip_files(),
+        STEP_12_DELETE_ALL_FILES: lambda: delete_all_files(),
+        STEP_13_COPY_QA_FILES: lambda: copy_qa_files(outputbin, environment),
+    }
 
-    if args.step == STEP_02_GITLAB_OPERATIONS:
-        gitlab_operations()
-
-    if args.step == STEP_03_DELPHI_SETUP:
-        delphi_setup()
-
-    if args.step == STEP_04_DELPHI_RUN:
-        delphi_run()
-
-    if args.step == STEP_05_CREATE_DICTONARY:
-        create_dictionary()
-
-    if args.step == STEP_06_DIGITAL_SIGNATURE:
-        list_exe_and_sign(outputbin)
-
-    if args.step == STEP_07_ZIP_FILES:
-        zip_folder()
-
-    if args.step == STEP_08_COPY_FILES:
-        copy_zip_files()
-
-    if args.step == STEP_09_COPY_CLIENT_SHEETS:
-        copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path_sheets, release_file_path_support)
-
-    if args.step == STEP_10_FILES_TMSXT_APP:
-        compile_xt()
-
-    if args.step == STEP_11_DELETE_ZIP_FILES:
-        delete_zip_files()
-
-    if args.step == STEP_12_DELETE_ALL_FILES:
-        delete_all_files()
-        
-    if args.step == STEP_13_COPY_QA_FILES:
-        copy_qa_files(outputbin, environment)   
-
+    action = step_actions.get(args.step)
+    if action:
+        action()
+    else:
+        print(f"Unknow step: {args.step}")

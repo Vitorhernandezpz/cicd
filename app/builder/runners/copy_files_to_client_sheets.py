@@ -8,12 +8,9 @@ logger = get_logger(__name__)
 
 outputbin = os.getenv("OUTPUTBIN")
 directory_sheets = os.getenv("DIRECTORY_SHEETS")
-release_file_path_sheets = os.getenv("RELEASE_TST_SHEETS")
-release_file_path_support = os.getenv("RELEASE_TST_SUPPORT")
-
 directory_support = os.getenv("DIRECTORY_SUPPORT")
 
-def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_file_path_sheets, release_file_path_support):
+def copy_clients_sheets():
     valid_versions = ['682', '683', '685', '686']  # Versões válidas para XT
 
     for file in os.listdir(outputbin):
@@ -30,25 +27,25 @@ def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_
                     # Developer
                     destination_path = os.path.join(directory_sheets, version_folder_name)
                     os.makedirs(destination_path, exist_ok=True)
-                    logger.info("================== Copying to client spreadsheet directory - DEVELOPER ACCESS ==================")
+                    logger.info(f"================== Copying to client spreadsheet directory - DEVELOPER ACCESS ================ {destination_path}")
                     copy_destination(version_path, destination_path)
 
                     # Support
                     support_destination = os.path.join(directory_support, version_folder_name)
                     os.makedirs(support_destination, exist_ok=True)
-                    logger.info("Copying to client spreadsheet directory - SUPPORT ACCESS")
+                    logger.info(f"Copying to client spreadsheet directory - SUPPORT ACCESS: {support_destination}")
                     copy_destination(version_path, support_destination)
 
                     # XT - Developer
                     xt_path = os.path.join(destination_path, "XT")
                     os.makedirs(xt_path, exist_ok=True)
-                    logger.info("Copying XT files to client spreadsheet directory - DEVELOPER ACCESS")
+                    logger.info(f"Copying XT files to client spreadsheet directory - DEVELOPER ACCESS: {xt_path}")
                     copy_xt_files(version_path, xt_path)
 
                     # XT - Support
                     xt_support_path = os.path.join(support_destination, "XT")
                     os.makedirs(xt_support_path, exist_ok=True)
-                    logger.info("Copying XT files to client spreadsheet directory - SUPPORT ACCESS")
+                    logger.info(f"Copying XT files to client spreadsheet directory - SUPPORT ACCESS: {xt_support_path}")
                     copy_xt_files(version_path, xt_support_path)
 
                 else:
@@ -56,17 +53,16 @@ def copy_clients_sheets(outputbin, directory_sheets, directory_support, release_
 
                 destination_path = os.path.join(directory_sheets, version_folder_name)
                 os.makedirs(destination_path, exist_ok=True)
-                logger.info(f"Copying non-XT files to client spreadsheet directory - DEVELOPER ACCESS")
+                logger.info(f"Copying non-XT files to client spreadsheet directory - DEVELOPER ACCESS: {destination_path}")
                 copy_destination(version_path, destination_path)
 
                 # Support
                 support_destination = os.path.join(directory_support, version_folder_name)
                 os.makedirs(support_destination, exist_ok=True)
-                logger.info(f"Copying non-XT files to client spreadsheet directory - SUPPORT ACCESS")
+                logger.info(f"Copying non-XT files to client spreadsheet directory - SUPPORT ACCESS: {support_destination}")
                 copy_destination(version_path, support_destination)
 
-    update_release_file(release_file_path_sheets)
-    update_release_file(release_file_path_support)
+    update_release_file()
     logger.info("Everything was copied!")
 
 def copy_xt_files(version_path, destination):
@@ -114,23 +110,18 @@ def copy_destination(version_path, destination):
         logger.warning(f"Executable not found: {origem_executavel}")
 
 
-def update_release_file(release_file_path):
+def update_release_file():
+    release_file_path = os.getenv("RELEASE_TST")
+    
     if not release_file_path or not os.path.exists(release_file_path):
-        logger.error(f"Release file not found: {release_file_path}")
-        return
-
-    with open(release_file_path, 'r') as file:
-        current_version = file.read().strip()
-        logger.info(f"Current version in {release_file_path}: {current_version}")
-
-    try:
-        major, minor = current_version.split('.')
-        new_minor = int(minor) + 1
-        new_version = f"{major}.{new_minor}"
-    except ValueError:
-        logger.error(f"Invalid version format in {release_file_path}: {current_version}")
-        return
+        msg = f"Release file not found: {release_file_path}"
+        logger.error(msg)
+        return FileNotFoundError(msg)
+    
+    release = os.getenv("RELEASE_VERSION")
+    build = os.getenv("BUILD_VERSION")
 
     with open(release_file_path, 'w') as file:
-        file.write(new_version)
-        logger.info(f"Updated version in {release_file_path} to: {new_version}")
+        env_version = f"{release}.{build}"
+        file.write(env_version)
+        logger.info(f"Updated version in {release_file_path} to: {env_version}")
