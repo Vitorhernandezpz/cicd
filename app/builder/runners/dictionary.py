@@ -1,5 +1,6 @@
 import os
 import shutil
+import multiprocessing
 from dotenv import load_dotenv
 from miscelaneous.shell_utils import execute_shell
 from miscelaneous.logger import get_logger
@@ -32,49 +33,83 @@ def get_command_line(drive, version):
 def create_dic_sqlserver(version):
     try:
         for drive in DRIVER_SQL_SERVER:
-            logger.info(f'Generating Dic for {drive} to {version}')
+            logger.info(f'\t\tGenerating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:
-        logger.error(f'Error: {e}')
+        logger.error(f'\t\tError: {e}')
         return
 
 
 def create_dic_oracle(version):
     try:
         for drive in DRIVER_ORACLE:
-            logger.info(f'Generating Dic for {drive} to {version}')
+            logger.info(f'\t\tGenerating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
 
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:
-        logger.error(f'Error: {e}')
+        logger.error(f'\t\tError: {e}')
         return
 
-def get_dictionary_executable():
-    logger.info('Copying PDicV2 from prod folder to local folder...')
+def get_dictionary_exe_from_repo():
+    SOURCE_FOLDER = 'S:\\Desenvolvimento\\Sistemas\\FreteWin\\WFrete4\\Dicionario'
+    DIC_FILES = [DIC_EXE, 'PDic.ini', 'dbexpsda40.dll', 'midas.dll']
+    
+    logger.info('Copying PDic binary files from remote repo to local folder...')
+    
+    destiny_folder = f'{directory}/{DIC_LOCAL_FOLDER}'
+    logger.info(f'Remote repo folder: {SOURCE_FOLDER}')
+    logger.info(f'Destiny local folder: {destiny_folder}')
 
-    SOURCE_FOLDER = '\\10.248.194.221/gkofl/Desenvolvimento/Sistemas/FreteWin/WFrete4/Dicionario'
-    FILES_TO_GET = [DIC_EXE, 'PDic.ini', 'dbexpsda40.dll', 'midas.dll']
+    if not os.path.exists(destiny_folder):
+        os.makedirs(destiny_folder)
 
-    destiny = f'{directory}/{DIC_LOCAL_FOLDER}'
-
-    if not os.path.exists(destiny):
-        os.makedirs(destiny)
-
-    for file in FILES_TO_GET:
-        source_path = os.path.join(SOURCE_FOLDER, file)
-        destiny_path = os.path.join(destiny, file)
+    for dic_file in DIC_FILES:
+        source_path = os.path.join(SOURCE_FOLDER, dic_file)
+        destiny_folder_path = os.path.join(destiny_folder, dic_file)
 
         if os.path.exists(source_path):
-            shutil.copy(source_path, destiny_path)
-            logger.info(f'File {file} was copied for {destiny_path}')
+            try:
+                shutil.copy(source_path, destiny_folder_path)
+                logger.info(f'\t{dic_file} was copied for {destiny_folder_path}')
+            except Exception as e:
+                raise Exception(f'\tError trying to copy {dic_file} to destiny folder {destiny_folder}. Message: {e}')
         else:
-            logger.info(f"File {file} doesn't exists in {source_path}")
+            raise FileNotFoundError(f"{dic_file} doesn't exists in {source_path}")
 
 
+def wrapper_func(queue, func, args):
+    try:
+        func(args)
+        queue.put(None)
+    except Exception as e:
+        queue.put(e)
+
+def run_with_timeout(func, args=()):
+    TIMEOUT_FOR_PROCESS = 120
+    queue = multiprocessing.Queue()
+    process = multiprocessing.Process(target=wrapper_func,
+                                      args=(queue, func, *args))
+    process.start()
+    process.join(TIMEOUT_FOR_PROCESS)
+
+    if process.is_alive():
+        logger.error(f'\t\t{func.__name__} is stuck for more than {TIMEOUT_FOR_PROCESS} seconds!')
+        process.terminate()
+        process.join()
+        return False
+    
+    result = queue.get()
+    if result is None:
+        logger.info(f'\t\t{func.__name__} completed successfully.')
+        return True
+    else:
+        logger.error(f'\t\t{func.__name__} failed with error: {result}')
+        return False
+    
 def create_dictionary():
     match os.getenv('ENVIRONMENT', ''):
         case vs.ENV_HOMOLOG:
@@ -85,10 +120,35 @@ def create_dictionary():
             versions = str(os.getenv('to be define')).split(',')
         case _:
             pass
-    get_dictionary_executable()
+    
+    get_dictionary_exe_from_repo()
+    
+    logger.info(f'Versions to generate Dic: {versions}')
 
-    for version in versions:
-        version = f'{version[:1]}.{version[1:]}'
-        create_dic_sqlserver(version)
-        create_dic_oracle(version)
+    N_ATTEMPTS = 3
+    curr_attempt = 1
+    while curr_attempt <= N_ATTEMPTS:
+        logger.info(f'Creating Dic files. Attempt: {curr_attempt}')
+        try:
+            for version in versions:
+                version_formatted = f'{version[:1]}.{version[1:]}'
+                logger.info(f'\tProcessing version {version_formatted}')
 
+                if not run_with_timeout(create_dic_sqlserver,
+                                        args=(version_formatted,)):
+                    raise Exception(f'\tSkipping {version_formatted} attempt {curr_attempt} '
+                                    'due to error or timeout in create_dic_sqlserver.')
+
+                if not run_with_timeout(create_dic_oracle,
+                                        args=(version_formatted,)):
+                    raise Exception(f'\tSkipping {version_formatted}  attempt {curr_attempt} '
+                                    'due to error or timeout in create_dic_oracle.')
+                curr_attempt += 1
+        except Exception as e:
+            logger.warning(f'\t{e}. Trying one more time...')
+            curr_attempt += 1
+            continue
+        
+    if curr_attempt == N_ATTEMPTS:
+        raise Exception('Error trying to generate Dic files and number of '
+                       f'attempts ({curr_attempt}) was reached max time ({N_ATTEMPTS}).')
