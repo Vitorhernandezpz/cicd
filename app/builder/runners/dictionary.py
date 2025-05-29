@@ -143,7 +143,7 @@ def create_dictionary():
                                         args=(version_formatted,)):
                     raise Exception(f'\tSkipping {version_formatted}  attempt {curr_attempt} '
                                     'due to error or timeout in create_dic_oracle.')
-            curr_attempt += 1
+            break 
         except Exception as e:
             logger.warning(f'\t{e}. Trying one more time...')
             curr_attempt += 1
