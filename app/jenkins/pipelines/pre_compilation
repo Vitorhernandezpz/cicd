@@ -11,11 +11,11 @@ pipeline {
         SCRIPT_PATH           = 'C:\\devops\\ci-cd\\app\\main.py'
         SEND_MAIL_PATH        = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
         FROM_EMAIL            = 'compilador@senior.com.br'
-        TO_EMAIL              = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,debora.silva@senior.com.br,desenvolvedores@gko.com.br'
+        TO_EMAIL              = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'
     }
 
     stages {
-        stage('01 - Backup .env') {
+        stage('01- Backup .env file') {
             steps {
                 echo 'Fazendo backup do .env...'
                 bat """
@@ -26,7 +26,7 @@ pipeline {
             }
         }
 
-        stage('02 - Update .env VERSION_HOMOLOGATION') {
+        stage('02- Update .env VERSION_HOMOLOGATION') {
             steps {
                 echo 'Atualizando VERSION_HOMOLOGATION no .env para ${VERSION_HOMOLOGATION}...'
                 bat """
@@ -36,7 +36,7 @@ pipeline {
             }
         }
 
-        stage('03 - Update Local Repo') {
+        stage('03- Update Local Repo') {
             steps {
                 echo 'Sincronizando reposit√≥rio local com o GitLab...'
                 bat """
@@ -45,19 +45,29 @@ pipeline {
             }
         }
 
-        stage('04 - Compilar projetos na vers√£o 685') {
+        stage('04- Compiling projects for 6.85 version') {
             steps {
-                echo 'Compilando projetos Delphi para a vers√£o de homologa√ß√£o 685...'
+                echo 'Compiling Delphi projects for 6.85 version...'
                 bat """
                     "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s delphi_run
                 """
             }
         }
+
+        stage('05- Generating Dictionary') {
+            steps {
+                echo 'Generating Dictionary...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s create_dictonary
+                """
+            }
+        }
+
     }
 
     post {
         always {
-            echo 'Restaurando o .env original...'
+            echo 'Restogin original .env file...'
             bat """
                 "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action restore ^
                     --env_file "${ENV_FILE}" ^
@@ -65,27 +75,27 @@ pipeline {
             """
         }
         success {
-            echo 'Compilacao conclu√≠da com sucesso.'
+            echo 'CompilaÁ„o concluÌda com sucesso.'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "Pr√©via OK - Vers√£o ${VERSION_HOMOLOGATION}" ^
-                    -m "Ol√°, informo que n√£o houve erros na compila√ß√£o da pr√©via na versao ${VERSION_HOMOLOGATION}."
+                    -s "PrÈvia OK - Vers„o ${VERSION_HOMOLOGATION}" ^
+                    -m "Ol·, informo que n„o houve erros na compilaÁ„o da prÈvia na vers„o ${VERSION_HOMOLOGATION}."
             """
         }
         failure {
-            echo 'Compilacao falhou. Enviando e-mail de erro...'
+            echo 'Compilac„o falhou. Enviando e-mail de erro...'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
-                    -s "Falha na Pr√©via - Vers√£o ${VERSION_HOMOLOGATION}" ^
-                    -m "Ol√°, a compilac√£o para a vers√£o ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes."
+                    -s "Falha na PrÈvia - Vers„o ${VERSION_HOMOLOGATION}" ^
+                    -m "Ol·, a compilaÁ„o para a vers„o ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes."
             """
         }
     }
