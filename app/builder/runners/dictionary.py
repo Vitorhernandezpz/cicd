@@ -55,7 +55,7 @@ def create_dic_oracle(version):
         return
 
 def get_dictionary_exe_from_repo():
-    SOURCE_FOLDER = 'S:\\Desenvolvimento\\Sistemas\\FreteWin\\WFrete4\\Dicionario'
+    SOURCE_FOLDER = '//gko-dell/gkofl/Desenvolvimento/Sistemas/FreteWin/WFrete4/Dicionario'
     DIC_FILES = [DIC_EXE, 'PDic.ini', 'dbexpsda40.dll', 'midas.dll']
     
     logger.info('Copying PDic binary files from remote repo to local folder...')
