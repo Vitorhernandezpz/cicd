@@ -39,6 +39,7 @@ def list_files(folder_path):
         "DICSQL": os.path.isdir(os.path.join(folder_path, "DicSQL_DBEX")),
         "PRSCF": os.path.isfile(os.path.join(folder_path, "PRScf.exe")),
         "WSGKO": os.path.isfile(os.path.join(folder_path, "WSGKO.dll")),
+        "PrWebServiceCalcFrete": os.path.isfile(os.path.join(folder_path, "PrWebServiceCalcFrete.dll")),
         "DICORA": os.path.isdir(os.path.join(folder_path, "DicORACLE_DBEX"))
     }
 
@@ -110,6 +111,20 @@ def zip_api_dic_exe(zip_file_path, folder_path, dir_name):
             if file_name.startswith("SCF_WIN_SRV_Vr") and os.path.isfile(os.path.join(folder_path, file_name)):
                 file_path = os.path.join(folder_path, file_name)
                 zipf.write(file_path, arcname=file_name)
+                
+def zip_api_simul_dic_exe(zip_file_path, folder_path, dir_name):
+    dir_path = os.path.join(folder_path, dir_name)
+    zip_directory(zip_file_path, dir_path)
+
+    file_names = ["PrWebServiceCalcFrete.dll"]
+
+    with zipfile.ZipFile(zip_file_path, 'a') as zipf:
+
+        for file_name in file_names:
+            file_path = os.path.join(folder_path, file_name)
+            if os.path.isfile(file_path):
+                zipf.write(file_path, arcname=file_name)
+          
 
 
 
@@ -129,6 +144,10 @@ def create_folder(folder_path):
     zip_file_path_sql = os.path.join(folder_path, f"API_SQL_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_sql, folder_path, "DicSQL_DBEX")
     logger.info(f"Created: {zip_file_path_sql}")
+    
+    zip_file_path_sql = os.path.join(folder_path, f"API_SIMUL_SQL_{os.path.basename(folder_path)}.zip")
+    zip_api_simul_dic_exe(zip_file_path_sql, folder_path, "DicSQL_DBEX")
+    logger.info(f"Created: {zip_file_path_sql}")
 
     zip_file_path_gko_sql = os.path.join(folder_path, f"GKO_SQL_{os.path.basename(folder_path)}.zip")
     zip_dic_and_exe(zip_file_path_gko_sql, folder_path, "DicSQL_DBEX")
@@ -145,6 +164,10 @@ def create_folder(folder_path):
     # ZIP_ORACLE
     zip_file_path_oracle = os.path.join(folder_path, f"API_ORA_{os.path.basename(folder_path)}.zip")
     zip_api_dic_exe(zip_file_path_oracle, folder_path, "DicORACLE_DBEX")
+    logger.info(f"Created: {zip_file_path_oracle}")
+    
+    zip_file_path_oracle = os.path.join(folder_path, f"API_SIMUL_ORA_{os.path.basename(folder_path)}.zip")
+    zip_api_simul_dic_exe(zip_file_path_oracle, folder_path, "DicORACLE_DBEX")
     logger.info(f"Created: {zip_file_path_oracle}")
     
     zip_file_path_gko_oracle = os.path.join(folder_path, f"GKO_ORACLE_{os.path.basename(folder_path)}.zip")
