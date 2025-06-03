@@ -25,7 +25,7 @@ def send_email(from_email, to_emails, context, subject, content, jenkins_build_u
     elif context == 'success':
         mail_template = 'mail_success.html'
     elif context == 'warning':
-        mail_template = 'mail_warning.html'
+        mail_template = 'mail_notification.html'
     else:
         mail_template = 'mail_error.html'
 

@@ -260,7 +260,9 @@ def compile_xt_projects(project, version):
     except Exception as e:
         message = f'Failed to compile project file {project_file}. Message: {e}'
         logger.error(message)
-        notification_warning_errors(output_lines, project, "\n".join(output_lines), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br')
+        notification_warning_errors(output_lines, project, "\n".join(output_lines),
+                                    from_email='compilador@senior.com.br',
+                                    to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
 
         raise AssertionError(message)
     return output_lines
@@ -292,7 +294,31 @@ def compile_scf_projects(project, version):
         raise AssertionError(message)
     return output_lines
 
+def compile_api_calculo(project, version):
+    project_file = f'{directory}/FreteWin/wfrete4/FontesDLL/CalFrete/Vr102/PrWebServiceCalcFrete.dproj'
 
+    set_file_version(project_file, version)
+
+    set_output_bin(project_file, version)
+
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
+                   project_file,
+                   '/p:Configuration=Release',
+                   '/t:Build']
+
+
+    output_lines = []
+
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+            output_lines.append(output_line.strip())
+    except Exception as e:
+        message = f'Fail to compile project file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
+    return output_lines
 
 def parse_version(version):
     if '.' in version:
@@ -305,68 +331,6 @@ def parse_version(version):
 
     else:
         raise ValueError(f"Invalid version format: {version}")
-
-
-def update_iss_file(iss_path, version, release, build):
-    '''Alterar as variaveis dentro do arquivo ISS'''
-
-    logger.info(f'Defining version {version} (Release: {release}, Build: {build}) for project file: {iss_path}')
-    try:
-        major, minor = parse_version(version)
-
-        with open(iss_path, 'r') as file:
-            content = file.read()
-
-        logger.info(f'Defining version {major}.{minor} (Release: {release}, Build: {build}) for ISS file: {iss_path}')
-
-
-        content = re.sub(r'#define versaoMAIOR ".*?";', f'#define versaoMAIOR "{major}";', content)
-        content = re.sub(r'#define versaoMENOR ".*?";', f'#define versaoMENOR "{minor}";', content)
-        content = re.sub(r'#define Release ".*?";', f'#define Release "{release}";', content)
-        content = re.sub(r'#define Build ".*?";', f'#define Build "{build}";', content)
-
-        output_dir_pattern = r'OutputDir=".*?"'
-        new_output_dir = rf'OutputDir="C:\\teste_cicd_bin\\Vr{major}{minor}"'
-        content = re.sub(output_dir_pattern, new_output_dir, content)
-
-        with open(iss_path, 'w') as file:
-            file.write(content)
-
-        logger.info(f'ISS file updated successfully: {iss_path}')
-
-    except Exception as e:
-        logger.error(f'Failed to update ISS file: {e}')
-        raise
-
-
-
-def compile_api_calculo_32bits(project, version):
-    ''' Atualizar e compilar o arquivo ISS com as versões e releases'''
-
-    project_file = f'{directory}/PROJETOS_INNOSETUP/WSSimulacaoCalculo/DLL-WS GKO 32 bits.iss'
-
-
-    release = os.getenv('RELEASE_VERSION')
-    build = os.getenv('BUILD_VERSION')
-
-    logger.info(f'Updating ISS file and compiling project "{project}".')
-
-
-    update_iss_file(project_file, version, release, build)
-    inno_setup_path = os.getenv("InnoSetup", r"C:\\Program Files (x86)\\Inno Setup 5")
-
-
-    logger.info(f'Compiling project "{project}". Project file: {project_file}')
-    os.chdir(inno_setup_path)
-    commandline = [f'ISCC.exe', project_file]
-    try:
-        for output_line in execute_shell(commandline):
-            logger.info(output_line)
-    except Exception as e:
-        message = f'Fail to compile packages file {project_file}. Message: {e}'
-        logger.error(message)
-        pass
-
 
 
 def display_output(display):
@@ -389,7 +353,9 @@ def compile_projects():
     logger.info(f"Output lines after compilation for {PACKAGES_PROJECT}: {output_lines}")
 
     relevant_output = filter_relevant_output(output_lines)
-    notification_warning_errors(relevant_output, PACKAGES_PROJECT, "\n".join(log_messages), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br')
+    notification_warning_errors(relevant_output, PACKAGES_PROJECT, "\n".join(log_messages),
+                                from_email='compilador@senior.com.br',
+                                to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
     display_output(f'Ending compile packages {PACKAGES_PROJECT}')
 
 
@@ -407,23 +373,16 @@ def compile_projects():
         compile_and_check_project(LIB_PROJECT, version, compile_lib_projects)
         compile_and_check_project(WFRETE4_PROJECT, version, compile_wfrete4_projects)
         compile_and_check_project(SCF_PROJECT, version, compile_scf_projects)
-
-        #projeto é XT
         compile_and_check_project(WFRETE4_PROJECT, version, compile_xt_projects)
-
-        compile_and_check_project(API_CALCULO, version, compile_api_calculo_32bits)
+        compile_and_check_project(WFRETE4_PROJECT, version, compile_api_calculo)
 
 
 def compile_and_check_project(project_name, version=None, compile_function=None):
 
-
     log_messages = []
     display_output(f'Starting compile project {project_name} v{version}')
 
-    if version:
-        output_lines = compile_function(project_name, version)
-    else:
-        output_lines = compile_function(project_name,version)
+    output_lines = compile_function(project_name, version)
 
     if output_lines is None:
         output_lines = []
@@ -432,7 +391,9 @@ def compile_and_check_project(project_name, version=None, compile_function=None)
     logger.info(f"Output lines after compilation for {project_name}: {output_lines}")
 
     relevant_output = filter_relevant_output(output_lines)
-    notification_warning_errors(relevant_output, project_name, "\n".join(log_messages), from_email='compilador@senior.com.br', to_emails='debora.silva@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
+    notification_warning_errors(relevant_output, project_name, "\n".join(log_messages),
+                                from_email='compilador@senior.com.br',
+                                to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
 
     display_output(f'Ending compile project {project_name} v{version}')
 

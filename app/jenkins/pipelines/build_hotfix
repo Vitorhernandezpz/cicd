@@ -221,4 +221,37 @@ pipeline {
             }
         }
     }
+
+    post {
+        always {
+            echo 'Restoring .env from backup...'
+            bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+        }
+        success {
+            echo 'Compilação GKO Frete Hotfix concluída com sucesso.'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Compilação Hotfix OK" ^
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release Hotfix."
+            """
+        }
+        failure {
+            echo 'Compilação GKO Frete Hotfix falhou. Enviando e-mail de erro...'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "error" ^
+                    -s "Falha na Compilação GKO Frete Hotfix" ^
+                    -m "Olá, a compilação para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes."
+            """
+        }
+    }
 }
