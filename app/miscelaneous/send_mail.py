@@ -1,6 +1,9 @@
 import os
+import base64
+import requests
+from requests.auth import HTTPBasicAuth
 from sendgrid import SendGridAPIClient
-from sendgrid.helpers.mail import Mail
+from sendgrid.helpers.mail import Mail, Attachment, FileContent, FileName, FileType, Disposition
 import argparse
 import os
 from pathlib import Path
@@ -17,7 +20,33 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
-def send_email(from_email, to_emails, context, subject, content, jenkins_build_url=''):
+def get_log_content(build_url):
+    try:
+        response = requests.get(url=f"{build_url}consoleText",
+                                auth=HTTPBasicAuth(os.getenv("JENKINS_API_USER"),
+                                                   os.getenv("JENKINS_API_TOKEN")))
+        response.raise_for_status() 
+        data = response.text
+        file_name = "console.log"
+
+        bytes_content = data.encode('utf-8')
+        base64_content = base64.b64encode(bytes_content).decode('utf-8')
+
+        attachment = Attachment(
+            FileContent(base64_content),
+            FileName(file_name),
+            FileType('text/csv'),
+            Disposition('attachment')
+        )
+        return attachment
+    except Exception as e:
+        msg = e
+        return
+        
+
+
+
+def send_email(from_email, to_emails, context, subject, content, build_url=""):
     sendgrid_api_key = os.getenv('SENDGRID_API_KEY', 'NO SENDGRID_API_KEY WAS INFORMED')
 
     if context == 'success_compilation':
@@ -33,8 +62,7 @@ def send_email(from_email, to_emails, context, subject, content, jenkins_build_u
     template_folder = f'{file_path.parent.parent}/templates/{mail_template}'
 
     with open(template_folder, 'r', encoding='utf-8') as file:
-        email_body = file.read().replace("%content%", content).replace("%attachment_url%",
-                                                                       f'{jenkins_build_url}consoleText')
+        email_body = file.read().replace("%content%", content)
 
     message = Mail(
         from_email=from_email,
@@ -42,6 +70,9 @@ def send_email(from_email, to_emails, context, subject, content, jenkins_build_u
         subject=subject,
         html_content=email_body
     )
+    
+    if build_url != "":
+        message.attachment = get_log_content(build_url)
 
     try:
         sg = SendGridAPIClient(sendgrid_api_key)
@@ -90,10 +121,10 @@ if __name__ == "__main__":
                         help="Message in text format",
                         required=True)
 
-    parser.add_argument("-a",
-                        "--attachment_url",
+    parser.add_argument("-b",
+                        "--build_url",
                         type=str,
-                        help="Jenkins Log URL",
+                        help="Jenkins build URL",
                         required=False,
                         default="")
 
@@ -104,4 +135,4 @@ if __name__ == "__main__":
                args.context,
                args.subject,
                args.message,
-               args.attachment_url)
+               args.build_url)

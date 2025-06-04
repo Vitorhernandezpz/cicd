@@ -238,6 +238,29 @@
             "justMyCode": false,
             "program": "${workspaceFolder}/app/automations/update_site_gko_frete.py",
         },
+
+        {
+            "name": "15 - Send mail",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/miscelaneous/send_mail.py",
+            "args": [
+                "-f",
+                "compilador@senior.com.br",
+                "-t",
+                "nascimento.rodolpho@senior.com.br",
+                "-c",
+                "success",
+                "-s",
+                "Teste de email por debug",
+                "-m",
+                "Mensagem teste",
+                "-b",
+                "http://10.6.0.120:8080/job/Previous%20Compilation/31/consoleText"
+            ]
+        },
     ]
 
 }

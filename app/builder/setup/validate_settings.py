@@ -50,7 +50,9 @@ def validate_basic_infos():
         'SERVER_PUBLIC_KEY_HASH',
         'SFTP_USERNAME',
         'SFTP_PASSWORD',
-        'OUTPUTBIN_DEVELOP'
+        'OUTPUTBIN_DEVELOP',
+        'JENKINS_API_USER',
+        'JENKINS_API_TOKEN'
         ]
     errors = []
     for env in environment_env:
