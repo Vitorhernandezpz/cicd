@@ -261,6 +261,48 @@
                 "http://10.6.0.120:8080/job/Previous%20Compilation/31/consoleText"
             ]
         },
+        {
+            "name": "16 - Compile Packages",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "compile_packages"
+            ]
+        },
+        {
+            "name": "17 - Compile QA project",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "compile_qa_exe_version"
+            ]
+        },
+         {
+            "name": "18 - Copy QA files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "copy_qa_files"
+            ]
+        },
     ]
 
 }

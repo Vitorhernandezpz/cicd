@@ -1,0 +1,1 @@
+QA_EXE_VERSION="685"

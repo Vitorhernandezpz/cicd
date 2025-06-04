@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from builder.setup.delphi import delete_dcus
 from miscelaneous.send_mail import send_email
 from datetime import datetime
+from builder.runners.const import QA_EXE_VERSION
 
 
 logger = get_logger(__file__)
@@ -160,7 +161,7 @@ def set_output_bin(project_file, version):
         file.write(file_content)
 
 
-def compile_packages(project):
+def compile_delphi_packages(project):
     project_file = f'{directory}\\FreteWin\\WFRETE4\\Bibliotecas GKO FRETE.groupproj'
     logger.info(f'Compiling packages project "{project}". Project file: {project_file}')
 
@@ -342,23 +343,9 @@ def display_output(display):
 
 
 
-def compile_projects():
-    ''' Compila BibliotecaGKOFRETE'''
-    log_messages = []
-    display_output(f'Starting compile packages {PACKAGES_PROJECT}')
-    output_lines = compile_packages(PACKAGES_PROJECT)
-    if output_lines is None:
-         output_lines = []
+def compile_all_projects():
 
-    log_messages.extend(output_lines)
-    logger.info(f"Output lines after compilation for {PACKAGES_PROJECT}: {output_lines}")
-
-    relevant_output = filter_relevant_output(output_lines)
-    notification_warning_errors(relevant_output, PACKAGES_PROJECT, "\n".join(log_messages),
-                                from_email='compilador@senior.com.br',
-                                to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
-    display_output(f'Ending compile packages {PACKAGES_PROJECT}')
-
+    set_delphi_compile_env_vars()
 
     versions = []
     match os.getenv('ENVIRONMENT'):
@@ -398,10 +385,37 @@ def compile_and_check_project(project_name, version=None, compile_function=None)
 
     display_output(f'Ending compile project {project_name} v{version}')
 
-def compile_delphi():
-
-    set_delphi_compile_env_vars()
+def compile_all_delphi_projects():
 
     #delete_dcus()
+    compile_packages()
 
-    compile_projects()
+    compile_all_projects()
+    
+    
+    
+def compile_packages():
+    
+    set_delphi_compile_env_vars()
+    
+    ''' Compila BibliotecaGKOFRETE'''
+    log_messages = []
+    display_output(f'Starting compile packages {PACKAGES_PROJECT}')
+    output_lines = compile_delphi_packages(PACKAGES_PROJECT)
+    if output_lines is None:
+         output_lines = []
+
+    log_messages.extend(output_lines)
+    logger.info(f"Output lines after compilation for {PACKAGES_PROJECT}: {output_lines}")
+
+    relevant_output = filter_relevant_output(output_lines)
+    notification_warning_errors(relevant_output, PACKAGES_PROJECT, "\n".join(log_messages),
+                                from_email='compilador@senior.com.br',
+                                to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
+    display_output(f'Ending compile packages {PACKAGES_PROJECT}')    
+    
+    
+def compile_qa_project():
+    set_delphi_compile_env_vars()
+    compile_and_check_project(WFRETE4_PROJECT, QA_EXE_VERSION, compile_wfrete4_projects)
+        

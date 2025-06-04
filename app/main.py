@@ -22,7 +22,11 @@ from builder.runners.digital_signature import (
 )
 
 from builder.setup.delphi import check_delphi_files
-from builder.runners.delphi import compile_delphi
+from builder.runners.delphi import (
+    compile_all_delphi_projects,
+    compile_packages,
+    compile_qa_project,
+    compile_all_projects)
 from builder.runners.dictionary import create_dictionary
 from builder.runners.digital_signature import  list_exe_and_sign
 from builder.runners.zip_files import zip_folder
@@ -60,6 +64,9 @@ STEP_10_FILES_TMSXT_APP= 'files_tmsxt_app'
 STEP_11_DELETE_ZIP_FILES = 'delete_zip_files'
 STEP_12_DELETE_ALL_FILES = 'delete_all_files'
 STEP_13_COPY_QA_FILES = 'copy_qa_files'
+STEP_14_COMPILE_DELPHI_PACKAGES = 'compile_packages'
+STEP_15_COMPILE_QA_EXE_VERSION = 'compile_qa_exe_version'
+STEP_16_COMPILE_ALL_PROJECTS = 'compile_all_projects'
 
 load_dotenv()
 
@@ -94,7 +101,7 @@ def delphi_setup():
 
 def delphi_run():
     """Function that runs delphi files"""
-    compile_delphi()
+    compile_all_delphi_projects()
 
 
 
@@ -125,6 +132,9 @@ if __name__ == '__main__':
                                  STEP_11_DELETE_ZIP_FILES,
                                  STEP_12_DELETE_ALL_FILES,
                                  STEP_13_COPY_QA_FILES,
+                                 STEP_14_COMPILE_DELPHI_PACKAGES,
+                                 STEP_15_COMPILE_QA_EXE_VERSION,
+                                 STEP_16_COMPILE_ALL_PROJECTS
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -145,6 +155,9 @@ if __name__ == '__main__':
         STEP_11_DELETE_ZIP_FILES: lambda: delete_zip_files(),
         STEP_12_DELETE_ALL_FILES: lambda: delete_all_files(),
         STEP_13_COPY_QA_FILES: lambda: copy_qa_files(outputbin, environment),
+        STEP_14_COMPILE_DELPHI_PACKAGES: lambda: compile_packages(),
+        STEP_15_COMPILE_QA_EXE_VERSION: lambda: compile_qa_project(),
+        STEP_16_COMPILE_ALL_PROJECTS: lambda: compile_all_projects(),
     }
 
     action = step_actions.get(args.step)

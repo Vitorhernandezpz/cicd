@@ -3,6 +3,8 @@ import shutil
 from datetime import datetime as dt
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
+from builder.runners.const import QA_EXE_VERSION
+from builder.runners.zip_files import rename_prscf_files
 
 
 load_dotenv()
@@ -112,10 +114,11 @@ def copy_qa_files(outputbin, environment):
             version = file.split("Vr")[-1]
             version_path = os.path.join(outputbin, file)
 
-            if version == "685":
+            if version == QA_EXE_VERSION:
+                rename_prscf_files(version_path)    
                 copy_directories(version_path, directory_qa)
                 copy_executable(version_path, directory_qa)
                 logger.info(f"Copy of {outputbin} for {directory_qa} was successful.")
                 return
 
-    logger.error("Folder 685 was not found in:", outputbin)
+    logger.error(f"Folder {QA_EXE_VERSION} was not found in:", outputbin)
