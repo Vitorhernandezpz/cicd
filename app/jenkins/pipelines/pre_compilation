@@ -84,6 +84,7 @@ pipeline {
                     -c "success" ^
                     -s "Prévia OK - Versão ${VERSION_HOMOLOGATION}" ^
                     -m "Olá, informo que não houve erros na compilação da prévia na versão ${VERSION_HOMOLOGATION}."
+                    -b "${env.BUILD_URL}"
             """
         }
         failure {

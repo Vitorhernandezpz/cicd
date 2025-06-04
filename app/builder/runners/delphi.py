@@ -31,6 +31,7 @@ def filter_relevant_output(output_lines):
 
 _notified_today = {}
 def notification_warning_errors(output_lines, project_name, log_messages, from_email, to_emails):
+    return
 
     warnings_count = 0
     errors_count = 0
