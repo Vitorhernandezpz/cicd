@@ -73,25 +73,22 @@ pipeline {
                 """
             }
         }
-        stage('07- Compiling tmsxt-app') {
+        stage('07- Compiling packages') {
             steps {
-                echo 'Compiling projects...'
+                echo 'Compiling packages...'
                 bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s files_tmsxt_app
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s compile_packages
                 """
             }
         }
-
-
-        stage('08- Compiling projects') {
+        stage('08- Compiling QA exe version') {
             steps {
-                echo 'Compiling projects...'
+                echo 'Compiling QA exe version...'
                 bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delphi_run
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s compile_qa_exe_version
                 """
             }
         }
-
         stage('09- Creating Dictionary') {
             steps {
                 echo 'Creating Dictionary...'
@@ -100,26 +97,7 @@ pipeline {
                 """
             }
         }
-
-        stage('10- Digital Signature') {
-            steps {
-                echo 'Signing Files...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s digital_signature
-                """
-            }
-        }
-
-        stage('11- Zip Files') {
-            steps {
-                echo 'Zipping Files...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s zip_files
-                """
-            }
-        }
-
-        stage('12-  Copy QA files to directory') {
+        stage('10-  Copy QA files to directory') {
             steps {
                 echo 'Copying QA Files...'
                 bat """
@@ -127,8 +105,39 @@ pipeline {
                 """
             }
         }
-
-        stage('13-  Copy files to stage area') {
+        stage('11- Compiling tmsxt-app') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s files_tmsxt_app
+                """
+            }
+        }
+        stage('12- Compiling all projects') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s compile_all_projects
+                """
+            }
+        }
+        stage('13- Digital Signature') {
+            steps {
+                echo 'Signing Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s digital_signature
+                """
+            }
+        }
+        stage('14- Zip Files') {
+            steps {
+                echo 'Zipping Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s zip_files
+                """
+            }
+        }
+        stage('15-  Copy files to stage area') {
             steps {
                 echo 'Copying Files to stage area (ver_compiladas)...'
                 bat """
@@ -136,8 +145,7 @@ pipeline {
                 """
             }
         }
-
-        stage('14- Delete Zip Files OUTPUBIN') {
+        stage('16- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Deleting Zip Files...'
                 bat """
@@ -146,7 +154,7 @@ pipeline {
             }
         }
         
-        stage('15- Increment number build +1 ') {
+        stage('17- Increment number build +1 ') {
             steps {
                 echo 'Incrementing +1 build...'
                 bat """
