@@ -21,16 +21,18 @@ def rename_prscf_files(folder_path):
             new_name = 'PRScf' + os.path.splitext(file)[1]
             old_file_path = os.path.join(folder_path, file)
             new_file_path = os.path.join(folder_path, new_name)
-            os.rename(old_file_path, new_file_path)
-            logger.info(f'Renamed: {file} to {new_name}')
+            if not os.path.isfile(new_file_path):
+                os.rename(old_file_path, new_file_path)
+                logger.info(f'Renamed: {file} to {new_name}')
 
         match_xt = re.match(r'^(PrSCF\d{3})_DXE_DBEX_XT\.exe$', file)
         if match_xt:
             new_name = 'PRScf_XT' + os.path.splitext(file)[1]
             old_file_path = os.path.join(folder_path, file)
             new_file_path = os.path.join(folder_path, new_name)
-            os.rename(old_file_path, new_file_path)
-            logger.info(f'Renamed: {file} to {new_name}')
+            if not os.path.isfile(new_file_path):
+                os.rename(old_file_path, new_file_path)
+                logger.info(f'Renamed: {file} to {new_name}')
 
 
 def list_files(folder_path):
