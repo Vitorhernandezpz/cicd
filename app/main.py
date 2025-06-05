@@ -154,7 +154,7 @@ if __name__ == '__main__':
         STEP_10_FILES_TMSXT_APP: lambda: compile_xt(),
         STEP_11_DELETE_ZIP_FILES: lambda: delete_zip_files(),
         STEP_12_DELETE_ALL_FILES: lambda: delete_all_files(),
-        STEP_13_COPY_QA_FILES: lambda: copy_qa_files(outputbin, environment),
+        STEP_13_COPY_QA_FILES: lambda: copy_qa_files(),
         STEP_14_COMPILE_DELPHI_PACKAGES: lambda: compile_packages(),
         STEP_15_COMPILE_QA_EXE_VERSION: lambda: compile_qa_project(),
         STEP_16_COMPILE_ALL_PROJECTS: lambda: compile_all_projects(),
