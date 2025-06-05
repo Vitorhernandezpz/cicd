@@ -62,6 +62,14 @@ pipeline {
                 """
             }
         }
+        stage('06-  Copy QA files to directory') {
+            steps {
+                echo 'Copying QA Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_qa_files
+                """
+            }
+        }
 
     }
 

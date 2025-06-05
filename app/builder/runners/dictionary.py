@@ -33,8 +33,8 @@ def get_command_line(drive, version):
 def create_dic_sqlserver(version):
     try:
         for drive in DRIVER_SQL_SERVER:
-            logger.info(f'\t\tGenerating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
+            logger.info(f'\t\tGenerating Dic for {drive} to v{version}. Command line: {command_line}')
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:
@@ -45,8 +45,8 @@ def create_dic_sqlserver(version):
 def create_dic_oracle(version):
     try:
         for drive in DRIVER_ORACLE:
-            logger.info(f'\t\tGenerating Dic for {drive} to {version}')
             command_line = get_command_line(drive, version)
+            logger.info(f'\t\tGenerating Dic for {drive} to v{version}. Command line: {command_line}')
 
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
@@ -89,7 +89,7 @@ def wrapper_func(queue, func, args):
         queue.put(e)
 
 def run_with_timeout(func, args=()):
-    TIMEOUT_FOR_PROCESS = 120
+    TIMEOUT_FOR_PROCESS = 60
     queue = multiprocessing.Queue()
     process = multiprocessing.Process(target=wrapper_func,
                                       args=(queue, func, *args))
@@ -105,9 +105,13 @@ def run_with_timeout(func, args=()):
     result = queue.get()
     if result is None:
         logger.info(f'\t\t{func.__name__} completed successfully.')
+        process.terminate()
+        process.join()
         return True
     else:
         logger.error(f'\t\t{func.__name__} failed with error: {result}')
+        process.terminate()
+        process.join()
         return False
     
 def create_dictionary():
@@ -128,7 +132,7 @@ def create_dictionary():
     N_ATTEMPTS = 10
     curr_attempt = 1
     while curr_attempt <= N_ATTEMPTS:
-        logger.info(f'Creating Dic files. Attempt: {curr_attempt}')
+        logger.info(f'Generating Dic files (*.cds). Attempt: {curr_attempt}-{N_ATTEMPTS}')
         try:
             for version in versions:
                 version_formatted = f'{version[:1]}.{version[1:]}'
@@ -136,12 +140,12 @@ def create_dictionary():
 
                 if not run_with_timeout(create_dic_sqlserver,
                                         args=(version_formatted,)):
-                    raise Exception(f'\tSkipping {version_formatted} attempt {curr_attempt} '
+                    raise Exception(f'\tSkipping {version_formatted} attempt {curr_attempt}-{N_ATTEMPTS} '
                                     'due to error or timeout in create_dic_sqlserver.')
 
                 if not run_with_timeout(create_dic_oracle,
                                         args=(version_formatted,)):
-                    raise Exception(f'\tSkipping {version_formatted}  attempt {curr_attempt} '
+                    raise Exception(f'\tSkipping {version_formatted}  attempt {curr_attempt}-{N_ATTEMPTS} '
                                     'due to error or timeout in create_dic_oracle.')
             break 
         except Exception as e:

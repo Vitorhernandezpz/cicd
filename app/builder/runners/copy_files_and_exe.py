@@ -97,8 +97,10 @@ def copy_zip_files():
 
 
 
-def copy_qa_files(outputbin, environment):
+def copy_qa_files():
     environment = os.getenv('ENVIRONMENT')
+    outputbin = os.getenv("OUTPUTBIN")
+    
     logger.info(f"Environment execution: {environment}")
     logger.info("Copying files for QA area...")
 
@@ -115,10 +117,21 @@ def copy_qa_files(outputbin, environment):
             version_path = os.path.join(outputbin, file)
 
             if version == QA_EXE_VERSION:
-                rename_prscf_files(version_path)    
-                copy_directories(version_path, directory_qa)
-                copy_executable(version_path, directory_qa)
-                logger.info(f"Copy of {outputbin} for {directory_qa} was successful.")
+                N_ATTEMPTS = 10
+                curr_attempt = 1
+                while curr_attempt <= N_ATTEMPTS:
+                    try:
+                        rename_prscf_files(version_path)    
+                        copy_directories(version_path, directory_qa)
+                        copy_executable(version_path, directory_qa)
+                        logger.info(f"Copy of {outputbin} for {directory_qa} was successful. Attempt {curr_attempt}-{N_ATTEMPTS}")
+                        return
+                    except Exception as e:
+                        logger.warning(f'\tFail to copy QA files. Message: {e}. Trying one more time...')
+                        curr_attempt += 1
+                        continue
                 return
 
     logger.error(f"Folder {QA_EXE_VERSION} was not found in:", outputbin)
+
+

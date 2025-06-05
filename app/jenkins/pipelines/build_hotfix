@@ -11,6 +11,9 @@ pipeline {
         DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
         ENVIRONMENT = 'develop'
         UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
+        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL = 'compilador@senior.com.br'
+        TO_EMAIL = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'        
     }
     
     parameters {
