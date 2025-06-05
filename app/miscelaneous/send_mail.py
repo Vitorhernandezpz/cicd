@@ -40,8 +40,7 @@ def get_log_content(build_url):
         )
         return attachment
     except Exception as e:
-        msg = e
-        return
+        raise Exception(f'Error trying to send email. Message: {e}')
         
 
 
