@@ -81,7 +81,7 @@ pipeline {
                 """
             }
         }
-        stage('08- Compiling QA exe version') {
+        stage('08- Compiling QA exe version 6.85') {
             steps {
                 echo 'Compiling QA exe version...'
                 bat """
@@ -175,7 +175,8 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
                     -s "Compilacão de Homologação OK" ^
-                    -m "Olá, informo que não houve erros na Compilacão de Homologação executada."
+                    -m "Olá, informo que não houve erros na Compilacão de Homologação executada." ^
+                    -b "${env.BUILD_URL}"
             """
         }
         failure {
@@ -187,7 +188,8 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
                     -s "Falha na Compilacão de Homologação" ^
-                    -m "Olá, a Compilacão de Homologação falhou. Verifique os logs no Jenkins para mais detalhes."
+                    -m "Olá, a Compilacão de Homologação falhou. Verifique os logs no Jenkins para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
             """
         }
     }

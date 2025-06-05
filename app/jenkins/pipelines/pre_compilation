@@ -91,7 +91,7 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
                     -s "Prévia OK - Versão ${VERSION_HOMOLOGATION}" ^
-                    -m "Olá, informo que não houve erros na compilação da prévia na versão ${VERSION_HOMOLOGATION}."
+                    -m "Olá, informo que não houve erros na compilação da prévia na versão ${VERSION_HOMOLOGATION}." ^
                     -b "${env.BUILD_URL}"
             """
         }
@@ -104,7 +104,8 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
                     -s "Falha na Prévia - Versão ${VERSION_HOMOLOGATION}" ^
-                    -m "Olá, a compilação para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes."
+                    -m "Olá, a compilação para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
             """
         }
     }

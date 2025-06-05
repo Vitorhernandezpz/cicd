@@ -241,7 +241,8 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
                     -s "Compilação Hotfix OK" ^
-                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release Hotfix."
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release Hotfix." ^
+                    -b "${env.BUILD_URL}"
             """
         }
         failure {
@@ -253,7 +254,8 @@ pipeline {
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
                     -s "Falha na Compilação GKO Frete Hotfix" ^
-                    -m "Olá, a compilação para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes."
+                    -m "Olá, a compilação para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
             """
         }
     }

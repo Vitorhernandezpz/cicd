@@ -258,7 +258,7 @@
                 "-m",
                 "Mensagem teste",
                 "-b",
-                "http://10.6.0.120:8080/job/Previous%20Compilation/31/consoleText"
+                "http://10.6.0.120:8080/job/Previous0Compilation/43/"
             ]
         },
         {
