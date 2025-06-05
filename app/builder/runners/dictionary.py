@@ -125,7 +125,7 @@ def create_dictionary():
     
     logger.info(f'Versions to generate Dic: {versions}')
 
-    N_ATTEMPTS = 3
+    N_ATTEMPTS = 10
     curr_attempt = 1
     while curr_attempt <= N_ATTEMPTS:
         logger.info(f'Creating Dic files. Attempt: {curr_attempt}')

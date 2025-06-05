@@ -36,7 +36,7 @@ class SFTPGko:
         self.sftp = None
 
     def connect(self):
-        retries = 5 
+        retries = 10 
         delay = 5  
         attempt = 0
 
