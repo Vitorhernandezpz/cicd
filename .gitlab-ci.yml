@@ -1,10 +1,40 @@
 stages:
-  - build
+- validate
+- generate
+- compile
+- report
+- sast
+- pre-release
+- release
+- delivery
+- publish
+- deploy
 
-detect_branch:
-  stage: build
+include:
+  project: $SCI_PROJECT_TEMPLATES
+  file:
+  - default.gitlab-ci.yml
+  - flow/release/complete.gitlab-ci.yml
+  - flow/release/one-click.gitlab-ci.yml
+  - flow/report/trivy.gitlab-ci.yml
+  ref: $SCI_TEMPLATE_VERSION
+
+sonar_scanner:
+  stage: sast
   script:
-    - "echo 'Merge Request Branch : $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME'"
-    - "echo 'Target Branch : $CI_MERGE_REQUEST_TARGET_BRANCH_NAME'"
+  - bash senior-ci/ci/ci.sh -x
   only:
-    - merge_requests
+  - branches
+  - merge_requests
+
+release_major:
+  script:
+  - bash senior-ci/ci/ci.sh -r major
+
+release_minor:
+  script:
+  - bash senior-ci/ci/ci.sh -r minor
+
+release_patch:
+  script:
+  - bash senior-ci/ci/ci.sh -r patch
