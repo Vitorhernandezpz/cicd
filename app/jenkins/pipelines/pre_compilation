@@ -1,0 +1,112 @@
+pipeline {
+    agent any
+    environment {
+        VERSION_HOMOLOGATION   = '685'
+        LC_ALL                = 'pt_BR.UTF-8'
+        LANG                  = 'pt_BR.UTF-8'
+        PYTHON_PATH           = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        ENV_FILE              = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE           = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT         = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        SCRIPT_PATH           = 'C:\\devops\\ci-cd\\app\\main.py'
+        SEND_MAIL_PATH        = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL            = 'compilador@senior.com.br'
+        TO_EMAIL              = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'
+    }
+
+    stages {
+        stage('01- Backup .env file') {
+            steps {
+                echo 'Fazendo backup do .env...'
+                bat """
+                    "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action backup ^
+                        --env_file "${ENV_FILE}" ^
+                        --backup   "${BACKUP_FILE}"
+                """
+            }
+        }
+
+        stage('02- Update .env VERSION_HOMOLOGATION') {
+            steps {
+                echo 'Atualizando VERSION_HOMOLOGATION no .env para ${VERSION_HOMOLOGATION}...'
+                bat """
+                    "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action update_homologation ^
+                        --env_file "${ENV_FILE}"
+                """
+            }
+        }
+
+        stage('03- Update Local Repo') {
+            steps {
+                echo 'Sincronizando repositÃ³rio local com o GitLab...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s gitlab_operations
+                """
+            }
+        }
+
+        stage('04- Compiling projects for 6.85 version') {
+            steps {
+                echo 'Compiling Delphi projects for 6.85 version...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s delphi_run
+                """
+            }
+        }
+
+        stage('05- Generating Dictionary') {
+            steps {
+                echo 'Generating Dictionary...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s create_dictonary
+                """
+            }
+        }
+        stage('06-  Copy QA files to directory') {
+            steps {
+                echo 'Copying QA Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_qa_files
+                """
+            }
+        }
+
+    }
+
+    post {
+        always {
+            echo 'Restogin original .env file...'
+            bat """
+                "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action restore ^
+                    --env_file "${ENV_FILE}" ^
+                    --backup   "${BACKUP_FILE}"
+            """
+        }
+        success {
+            echo 'Compilação concluída com sucesso.'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Prévia OK - Versão ${VERSION_HOMOLOGATION}" ^
+                    -m "Olá, informo que não houve erros na compilação da prévia na versão ${VERSION_HOMOLOGATION}." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+        failure {
+            echo 'Compilacão falhou. Enviando e-mail de erro...'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "error" ^
+                    -s "Falha na Prévia - Versão ${VERSION_HOMOLOGATION}" ^
+                    -m "Olá, a compilação para a versão ${VERSION_HOMOLOGATION} falhou. Verifique os logs no Jenkins para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+    }
+}

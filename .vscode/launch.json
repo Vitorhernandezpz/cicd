@@ -1,0 +1,308 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Python Debugger: Sendmail",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app/miscelaneous/send_mail.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "-f",
+                "jenkins.gko@senior.com.br",
+                "-t",
+                "nascimento.rodolpho@senior.com.br",
+                "-c",
+                "success",
+                "-s",
+                "Assunto",
+                "-m",
+                "Mensagem"
+            ]
+        },
+        {
+            "name": "Python Debugger: Web App (file)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app/web/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "args": [
+                "-e",
+                "debug"
+            ]
+        },
+        {
+            "name": "Python Debugger: Check 3dParty",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app/automations/third_partyt_check_new_versions.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+        },
+        {
+            "name": "01 - Validate settings",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "validate_settings"
+            ]
+        },
+        {
+            "name": "02 - Gitlab operations",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "gitlab_operations"
+            ]
+        },
+        {
+            "name": "03 - Delphi setup",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delphi_setup"
+            ]
+        },
+        {
+            "name": "04 - Run Delphi",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delphi_run"
+            ]
+        },
+        {
+            "name": "05 - Create Dictonary",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "create_dictonary"
+            ]
+        },
+        {
+            "name": "06 - Digital Signature",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "digital_signature"
+            ]
+        },
+        {
+            "name": "07 - Zip Files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "zip_files"
+            ]
+        },
+        {
+            "name": "08 - Copy Files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "copy_files"
+            ]
+        },
+        {
+            "name": "09 - Copy Client Sheets",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "copy_client_sheets"
+            ]
+        },
+        {
+            "name": "10 - Arquivos tmsxt-app",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "files_tmsxt_app"
+            ]
+        },
+        {
+            "name": "11 - Delete zip files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delete_zip_files"
+            ]
+        },
+        
+        {
+            "name": "12 - Delete all files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "delete_all_files"
+            ]
+        },
+
+        {
+            "name": "13 - Incremement build number (env)",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/miscelaneous/dotenv_manager.py",
+            "args": [
+                "--action",
+                "increment_build_number",
+                "--env_file",
+                "C:/Gkocorp/projects/ci-cd/.env"
+            ]
+        },
+
+        {
+            "name": "14 - Update GKO Site",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/automations/update_site_gko_frete.py",
+        },
+
+        {
+            "name": "15 - Send mail",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/miscelaneous/send_mail.py",
+            "args": [
+                "-f",
+                "compilador@senior.com.br",
+                "-t",
+                "nascimento.rodolpho@senior.com.br",
+                "-c",
+                "success",
+                "-s",
+                "Teste de email por debug",
+                "-m",
+                "Mensagem teste",
+                "-b",
+                "http://10.6.0.120:8080/job/Previous0Compilation/43/"
+            ]
+        },
+        {
+            "name": "16 - Compile Packages",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "compile_packages"
+            ]
+        },
+        {
+            "name": "17 - Compile QA project",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "compile_qa_exe_version"
+            ]
+        },
+         {
+            "name": "18 - Copy QA files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "copy_qa_files"
+            ]
+        },
+    ]
+
+}
