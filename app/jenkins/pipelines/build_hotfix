@@ -1,0 +1,262 @@
+pipeline {
+    agent any
+
+    environment {
+        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        ENVIRONMENT = 'develop'
+        UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
+        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL = 'compilador@senior.com.br'
+        TO_EMAIL = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'        
+    }
+    
+    parameters {
+        string(name: 'TASK_NUMBER', defaultValue: '', description: 'Enter the task number associated with the hotfix')
+        string(name: 'REASON', defaultValue: '', description: 'Enter the reason for the hotfix')
+        string(name: 'RELEASE_NUMBER', defaultValue: '', description: 'Enter the release number')
+        string(name: 'BUILD_NUMBER', defaultValue: '', description: 'Enter the build number')
+    }
+    
+    stages {
+        stage('01- Check Parameters') {
+            steps {
+                script {
+                    def missingParams = []
+                    if (!params.TASK_NUMBER?.trim()) {
+                        missingParams.add('TASK_NUMBER')
+                    }
+                    if (!params.REASON?.trim()) {
+                        missingParams.add('REASON')
+                    }
+                    if (!params.RELEASE_NUMBER?.trim()) {
+                        missingParams.add('RELEASE_NUMBER')
+                    }
+                    if (!params.BUILD_NUMBER?.trim()) {
+                        missingParams.add('BUILD_NUMBER')
+                    }
+                    if (missingParams.size() > 0) {
+                        error "Missing required parameters: ${missingParams.join(', ')}"
+                    }
+                }
+            }
+        }
+
+        stage('02- Backup .env') {
+            steps {
+                script {
+                    echo "Fazendo backup do arquivo .env..."
+                    bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action backup --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                    """
+                }
+            }
+        }
+
+        stage('03- Solicitar Build Version') {
+            steps {
+                script {
+                    // Solicitar a versão do build
+                    env.BUILD_VERSION = input(
+                        id: 'BuildVersionInput', 
+                        message: 'Please provide the build version:', 
+                        parameters: [
+                            string(
+                                defaultValue: '1', 
+                                description: 'Enter the build version:', 
+                                name: 'BUILD_VERSION'
+                            )
+                        ]
+                    )
+                    echo "A versão do build fornecida é: ${env.BUILD_VERSION}"
+                }
+            }
+        }
+
+        stage('04- Update .env File') {
+            steps {
+                script {
+                    // Atualizar o arquivo .env
+                    echo "Lendo o arquivo .env e substituindo a versão do build..."
+                    def content = readFile(ENV_FILE)
+                    content = content.replaceAll(/(?m)^BUILD_VERSION=\d+/, "BUILD_VERSION=${env.BUILD_VERSION}")
+                    writeFile(file: ENV_FILE, text: content)
+                    echo ".env file updated with BUILD_VERSION=${env.BUILD_VERSION}"
+                }
+            }
+        }
+
+        stage('05- Why Hotfix') {
+            steps {
+                echo 'Motivo de Hotfix...'
+                bat """
+                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
+                    -t ${params.TASK_NUMBER} ^
+                    -r \"${params.REASON}\" ^
+                    -e ${params.RELEASE_NUMBER} ^
+                    -b ${params.BUILD_NUMBER}
+                """
+            }
+        }
+        
+        stage('06- Deleting all files') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
+                """
+            }
+        }
+        stage('07- Validating Settings') {
+            steps {
+                echo 'Validando configurações...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
+                """
+            }
+        }
+        stage('08- Updating local repo from Gitlab') {
+            steps {
+                echo 'Updating local repo from Gitlab...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s gitlab_operations
+                """
+            }
+        }
+        
+        stage('09- Applying Delphi Setup') {
+            steps {
+                echo 'Aplicando configuração Delphi...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
+                """
+            }
+        }
+        stage('10- Compiling tmsxt-app') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s files_tmsxt_app
+                """
+            }
+        }
+        stage('11- Compiling Projects') {
+            steps {
+                echo 'Compilando projetos Delphi...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
+                """
+            }
+        }
+
+        stage('12- Creating Dictionary') {
+            steps {
+                echo 'Gerando dicionário...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
+                """
+            }
+        }
+
+        stage('13- Digital Signature') {
+            steps {
+                echo 'Assinando os executáveis...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
+                """
+            }
+        }
+
+        stage('14- Zip Files') {
+            steps {
+                echo 'Comprimindo arquivos do build...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_files
+                """
+            }
+        }
+
+        stage('15- Copy Files to Repository (221)') {
+            steps {
+                echo 'Copiando build para repositório Produção...'
+                bat """
+                set ENVIRONMENT=${ENVIRONMENT}
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                """
+            }
+        }
+
+        stage('16- Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Removendo arquivos zipados...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delete_zip_files
+                """
+            }
+        }
+        stage('17- Update com site GKORETE') {
+            steps {
+                echo 'Updating pakages of gko files on website ...'
+                bat """
+                ${PYTHON_PATH} ${UPDATE_SITE}
+                """
+            }
+        }
+        stage('18- Restore .env Backup') {
+            steps {
+                script {
+                    echo "Restaurando o arquivo .env a partir do backup..."
+                    // Verificar se o backup existe antes de restaurar
+                    def backupExists = fileExists(BACKUP_FILE)
+                    if (backupExists) {
+                        bat """
+                        ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                        """
+                    } else {
+                        echo "Backup não encontrado, não foi possível restaurar o arquivo .env."
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Restoring .env from backup...'
+            bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+        }
+        success {
+            echo 'Compilação GKO Frete Hotfix concluída com sucesso.'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Compilação Hotfix OK" ^
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release Hotfix." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+        failure {
+            echo 'Compilação GKO Frete Hotfix falhou. Enviando e-mail de erro...'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "error" ^
+                    -s "Falha na Compilação GKO Frete Hotfix" ^
+                    -m "Olá, a compilação para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+    }
+}

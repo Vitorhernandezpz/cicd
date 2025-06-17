@@ -1,0 +1,167 @@
+from dotenv import load_dotenv
+import os
+import argparse
+from builder.setup.validate_settings import (
+    ENV_EVENTUAL,
+    ENV_HOMOLOG,
+    ENV_PRODUCTION,
+    validate_basic_infos,
+    validade_infos_homologation_compile,
+    validate_infos_production_compile,
+    validade_infos_eventual_compile)
+from builder.version_control.gitlab import (
+    clone,
+    checkout,
+    pull,
+    restore,
+    log
+)
+from builder.runners.digital_signature import (
+    list_exe_and_sign,
+    outputbin,
+)
+
+from builder.setup.delphi import check_delphi_files
+from builder.runners.delphi import (
+    compile_all_delphi_projects,
+    compile_packages,
+    compile_qa_project,
+    compile_all_projects)
+from builder.runners.dictionary import create_dictionary
+from builder.runners.digital_signature import  list_exe_and_sign
+from builder.runners.zip_files import zip_folder
+from builder.runners.copy_files_and_exe import (
+    copy_zip_files,
+    copy_qa_files,
+    environment,
+
+)
+from builder.runners.copy_files_to_client_sheets import	copy_clients_sheets
+
+from builder.runners.delete_all_files import (
+    delete_all_files,
+)
+
+from builder.runners.compile_xt_files import (
+    compile_xt,
+)
+
+from miscelaneous.delete_zipfiles import (
+    delete_zip_files,
+)
+
+
+STEP_01_VALIDATE_SETTINGS = 'validate_settings'
+STEP_02_GITLAB_OPERATIONS = 'gitlab_operations'
+STEP_03_DELPHI_SETUP = 'delphi_setup'
+STEP_04_DELPHI_RUN = 'delphi_run'
+STEP_05_CREATE_DICTONARY = 'create_dictonary'
+STEP_06_DIGITAL_SIGNATURE = 'digital_signature'
+STEP_07_ZIP_FILES = 'zip_files'
+STEP_08_COPY_FILES = 'copy_files'
+STEP_09_COPY_CLIENT_SHEETS = 'copy_client_sheets'
+STEP_10_FILES_TMSXT_APP= 'files_tmsxt_app'
+STEP_11_DELETE_ZIP_FILES = 'delete_zip_files'
+STEP_12_DELETE_ALL_FILES = 'delete_all_files'
+STEP_13_COPY_QA_FILES = 'copy_qa_files'
+STEP_14_COMPILE_DELPHI_PACKAGES = 'compile_packages'
+STEP_15_COMPILE_QA_EXE_VERSION = 'compile_qa_exe_version'
+STEP_16_COMPILE_ALL_PROJECTS = 'compile_all_projects'
+
+load_dotenv()
+
+
+
+def validate_settings():
+    """Function validate if env are define"""
+    validate_basic_infos()
+
+    if os.getenv('ENVIRONMENT') == ENV_HOMOLOG:
+        validade_infos_homologation_compile()
+
+    if os.getenv('ENVIRONMENT') == ENV_EVENTUAL:
+        validade_infos_eventual_compile()
+
+    if os.getenv('ENVIRONMENT') == ENV_PRODUCTION:
+        validate_infos_production_compile()
+
+
+def gitlab_operations():
+    """Function that runs git"""
+    clone()
+    restore()
+    checkout()
+    pull()
+    log()
+
+
+def delphi_setup():
+    """Function that evaluates delphi environment variable files"""
+    check_delphi_files()
+
+def delphi_run():
+    """Function that runs delphi files"""
+    compile_all_delphi_projects()
+
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("-e",
+                        "--environment",
+                        type=str,
+                        help="Environment to build",
+                        choices=[ENV_HOMOLOG, ENV_PRODUCTION, ENV_EVENTUAL],
+                        required=True)
+
+    parser.add_argument("-s",
+                        "--step",
+                        type=str,
+                        help="Step to run",
+                        choices=[STEP_01_VALIDATE_SETTINGS,
+                                 STEP_02_GITLAB_OPERATIONS,
+                                 STEP_03_DELPHI_SETUP,
+                                 STEP_04_DELPHI_RUN,
+                                 STEP_05_CREATE_DICTONARY,
+                                 STEP_06_DIGITAL_SIGNATURE,
+                                 STEP_07_ZIP_FILES,
+                                 STEP_08_COPY_FILES,
+                                 STEP_09_COPY_CLIENT_SHEETS,
+                                 STEP_10_FILES_TMSXT_APP,
+                                 STEP_11_DELETE_ZIP_FILES,
+                                 STEP_12_DELETE_ALL_FILES,
+                                 STEP_13_COPY_QA_FILES,
+                                 STEP_14_COMPILE_DELPHI_PACKAGES,
+                                 STEP_15_COMPILE_QA_EXE_VERSION,
+                                 STEP_16_COMPILE_ALL_PROJECTS
+                                 ],
+                        required=True)
+    args = parser.parse_args()
+
+    os.environ['ENVIRONMENT'] = args.environment
+
+    step_actions = {
+        STEP_01_VALIDATE_SETTINGS: lambda: validate_settings(),
+        STEP_02_GITLAB_OPERATIONS: lambda: gitlab_operations(),
+        STEP_03_DELPHI_SETUP: lambda: delphi_setup(),
+        STEP_04_DELPHI_RUN: lambda: delphi_run(),
+        STEP_05_CREATE_DICTONARY: lambda: create_dictionary(),
+        STEP_06_DIGITAL_SIGNATURE: lambda: list_exe_and_sign(outputbin),
+        STEP_07_ZIP_FILES: lambda: zip_folder(),
+        STEP_08_COPY_FILES: lambda: copy_zip_files(),
+        STEP_09_COPY_CLIENT_SHEETS: lambda: copy_clients_sheets(),
+        STEP_10_FILES_TMSXT_APP: lambda: compile_xt(),
+        STEP_11_DELETE_ZIP_FILES: lambda: delete_zip_files(),
+        STEP_12_DELETE_ALL_FILES: lambda: delete_all_files(),
+        STEP_13_COPY_QA_FILES: lambda: copy_qa_files(),
+        STEP_14_COMPILE_DELPHI_PACKAGES: lambda: compile_packages(),
+        STEP_15_COMPILE_QA_EXE_VERSION: lambda: compile_qa_project(),
+        STEP_16_COMPILE_ALL_PROJECTS: lambda: compile_all_projects(),
+    }
+
+    action = step_actions.get(args.step)
+    if action:
+        action()
+    else:
+        print(f"Unknow step: {args.step}")

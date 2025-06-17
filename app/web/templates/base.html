@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps GKO</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index-styles.css') }}">
+
+        <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+</head>
+<body>
+    <header>
+        <h1>SENIOR | GKO - LOGISTICA</h1>
+        <!-- Barra de navegação -->
+        <nav>
+            <a href="/">TRR</a>
+            <a href="/hotfix">Hotfix</a>
+            <a href="/links">Links úteis</a>
+            <a href="/about">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="main-container">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Projeto DevOps</p>
+    </footer>
+</body>
+{% block script %}
+{% endblock %}
+</html>

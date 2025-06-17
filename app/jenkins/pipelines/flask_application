@@ -1,0 +1,46 @@
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://git.senior.com.br/gko/ci-cd'
+            }
+        }
+
+        stage('Setup Python') {
+            steps {
+                powershell '''
+                cd C:\\devops\\ci-cd
+                
+                python -m pip install --upgrade pip
+                pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Running') {
+            steps {
+                dir('C:/devops/ci-cd/app/web') {
+                    powershell 'python main.py -e prod'
+                }
+            }
+        }
+        
+        //stage('Health Check') {
+        //    steps {
+        //        dir('C:/devops/ci-cd/app/miscelaneous') {
+        //            powershell 'python check_flaskserver.py'
+        //        }
+        //    }
+        //}
+    }
+    
+    post {
+        success {
+            echo 'Pipeline concluído com sucesso!'
+        }
+        failure {
+            echo 'Pipeline falhou.'
+        }
+    }
+}

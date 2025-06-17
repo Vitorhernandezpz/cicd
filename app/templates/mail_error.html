@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falha na execução da tarefa</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+        }
+        .header {
+            background-color: #D81C07;
+            color: #ffffff;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            padding: 20px;
+        }
+        .footer {
+            text-align: center;
+            padding: 10px;
+            color: #777777;
+            font-size: 12px;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .center-img {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .center-img img {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="center-img">
+            <img style="height:50px;max-width:100%;" src="https://git.senior.com.br/uploads/-/system/appearance/header_logo/1/Senior.png" data-imagetype="External">
+        </div>
+        <br/>
+        <div class="header">
+            <h1>Senior GKO - Notificações DevOps</h1>
+        </div>
+        <div class="content">
+            <p>Olá,</p>
+            <p>Ocorreu um problema na execução da tarefa.</p>
+            <p>%content%</p>
+            <br/>
+            <br/>
+            <p>Log da execução em anexo.</p>
+        </div>
+        <div class="footer">
+            <p>Este é um e-mail automático, por favor, não responda.</p>
+            <p>&copy; 2025 Senior Sistemas. Todos os direitos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

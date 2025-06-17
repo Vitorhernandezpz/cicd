@@ -1,0 +1,183 @@
+pipeline {
+    agent any
+
+    environment {
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        ENVIRONMENT = 'develop' 
+        UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
+        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL     = 'compilador@senior.com.br'
+        TO_EMAIL       = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br,qa@gko.com.br'
+    }
+
+    stages {
+        stage('01- Backup build env') {
+            steps {
+                echo 'Backing up build version...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action backup --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+            }
+        }
+
+        stage('02- Update build env') {
+            steps {
+                echo 'Multiplying build version by 10 (for production)...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action multiply --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+            }
+        }
+        
+        stage('03- Deleting all files') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
+                """
+            }
+        }
+        
+        stage('04- Validating basic settings') {
+            steps {
+                echo 'Validating settings...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
+                """
+            }
+        }
+
+        stage('05- Updating local repo from Gitlab') {
+            steps {
+                echo 'Pulling latest changes from Gitlab...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s gitlab_operations
+                """
+            }
+        }
+
+        stage('06- Applying Delphi setup') {
+            steps {
+                echo 'Running Delphi setup...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
+                """
+            }
+        }
+
+        stage('07- Compiling projects') {
+            steps {
+                echo 'Compiling Delphi projects...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
+                """
+            }
+        }
+
+        stage('08- Creating Dictionary') {
+            steps {
+                echo 'Generating dictionary...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
+                """
+            }
+        }
+
+        stage('09- Digital Signature') {
+            steps {
+                echo 'Signing executables...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
+                """
+            }
+        }
+
+        stage('10- Zip Files') {
+            steps {
+                echo 'Zipping final build artifacts...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_files
+                """
+            }
+        }
+
+        stage('11-  Copy QA files to directory') {
+            steps {
+                echo 'Copying QA Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_qa_files
+                """
+            }
+        }
+
+        stage('12- Copy Files to Repository (221)') {
+            steps {
+                echo 'Copying build to QA/Production repository...'
+                bat """
+                    set ENVIRONMENT=${ENVIRONMENT}
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                """
+            }
+        }
+
+        stage('13- Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Cleaning up zipped files...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delete_zip_files
+                """
+            }
+        }
+        
+        stage('14- Updating GKOFrete web site') {
+            steps {
+                echo 'Updating pakages of gko files on website ...'
+                bat """
+                ${PYTHON_PATH} ${UPDATE_SITE}
+                """
+            }
+        }
+
+    }
+
+    post {
+        always {
+            echo 'Restoring .env from backup...'
+            bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+        }
+        success {
+            echo 'Compilação GKO Frete Produção concluída com sucesso.'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Compilação Produção OK" ^
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release ." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+        failure {
+            echo 'Compilação GKO Frete falhou. Enviando e-mail de erro...'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "error" ^
+                    -s "Falha na Compilação GKO Frete de produção" ^
+                    -m "Olá, a compilação para a versao GKO Frete produção falhou. Verifique os logs para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+    }
+}
