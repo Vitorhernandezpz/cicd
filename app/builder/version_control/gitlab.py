@@ -104,6 +104,7 @@ def restore():
 
 
 def log():
+    return
     def log_callback(project, branch):
         display_output(
             f'Searching the last log on "{project}" from branch "{branch}"...')
@@ -123,6 +124,7 @@ def add():
 
 def strash():
     def log_callback(project, branch):
+        return
         display_output(
             f'Searching the last log on "{project}" from branch "{branch}"...')
         execute_git_command("strash")
@@ -131,6 +133,7 @@ def strash():
 
 def strash_drop():
     def log_callback(project, branch):
+        return
         display_output(
             f'Searching the last log on "{project}" from branch "{branch}"...')
         execute_git_command("strash", "drop")
