@@ -104,11 +104,10 @@ def restore():
 
 
 def log():
-    return
     def log_callback(project, branch):
         display_output(
             f'Searching the last log on "{project}" from branch "{branch}"...')
-        execute_git_command("log", ["-1"])
+        execute_git_command("rev-parse", ["HEAD"])
     process_projects(log_callback)
 
 
@@ -119,23 +118,5 @@ def add():
         display_output(
             f'Add  everthing on "{project}" from branch "{branch}"...')
         execute_git_command("add", ["."])
-    process_projects(log_callback)
-
-
-def strash():
-    def log_callback(project, branch):
-        return
-        display_output(
-            f'Searching the last log on "{project}" from branch "{branch}"...')
-        execute_git_command("strash")
-    process_projects(log_callback)
-
-
-def strash_drop():
-    def log_callback(project, branch):
-        return
-        display_output(
-            f'Searching the last log on "{project}" from branch "{branch}"...')
-        execute_git_command("strash", "drop")
     process_projects(log_callback)
 
