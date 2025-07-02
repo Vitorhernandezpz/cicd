@@ -4,6 +4,7 @@ stages:
 - compile
 - report
 - sast
+- sca
 - pre-release
 - release
 - delivery
@@ -13,28 +14,22 @@ stages:
 include:
   project: $SCI_PROJECT_TEMPLATES
   file:
-  - default.gitlab-ci.yml
-  - flow/release/complete.gitlab-ci.yml
-  - flow/release/one-click.gitlab-ci.yml
   - flow/report/trivy.gitlab-ci.yml
+  - flow/release/one-click.gitlab-ci.yml
+  - flow/validate/sast.gitlab-ci.yml
   ref: $SCI_TEMPLATE_VERSION
 
 sonar_scanner:
-  stage: sast
-  script:
-  - bash senior-ci/ci/ci.sh -x
-  only:
-  - branches
-  - merge_requests
+  needs: []
 
-release_major:
+release_patch:
   script:
-  - bash senior-ci/ci/ci.sh -r major
+  - bash senior-ci/ci/ci.sh -r patch
 
 release_minor:
   script:
   - bash senior-ci/ci/ci.sh -r minor
 
-release_patch:
+release_major:
   script:
-  - bash senior-ci/ci/ci.sh -r patch
+  - bash senior-ci/ci/ci.sh -r major
