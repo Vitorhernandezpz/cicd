@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 
 
 outputbin = os.getenv("OUTPUTBIN")
-valid_versions_xt = ['682', '683', '685', '686']
+valid_versions_xt = ['682', '683', '685', '686','701']
 
 def rename_prscf_files(folder_path):
     for file in os.listdir(folder_path):

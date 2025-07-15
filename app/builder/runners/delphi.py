@@ -236,7 +236,7 @@ def compile_wfrete4_projects(project, version):
 
 
 def compile_xt_projects(project, version):
-    valid_versions = ['682', '683', '685', '686']
+    valid_versions = ['682', '683', '685', '686','701']
     if version not in valid_versions:
         logger.info(f"Invalid version {version}. Valid versions are: {', '.join(valid_versions)}")
         return
