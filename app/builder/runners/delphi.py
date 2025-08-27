@@ -31,9 +31,7 @@ def filter_relevant_output(output_lines):
 
 
 _notified_today = {}
-def notification_warning_errors(output_lines, project_name, log_messages, from_email, to_emails):
-    return
-
+def fail_on_warnings_errors(output_lines, project_name):
     warnings_count = 0
     errors_count = 0
 
@@ -68,14 +66,10 @@ def notification_warning_errors(output_lines, project_name, log_messages, from_e
 
     if warnings_count > 0:
         logger.warning(message)
-        subject = f'Compilação de {project_name} - Aviso de Warning'
-        send_email(from_email, to_emails, 'warning', message, subject, log_messages)
+        raise AssertionError(message)
 
-    # IMPORTANTE: Quebrar compilação somente se tiver erro
     if errors_count > 0:
         logger.error(message)
-        subject = f'Compilação de {project_name} - Aviso de Erro'
-        send_email(from_email, to_emails, 'error', message, subject, log_messages)
         raise AssertionError(message)
 
 
@@ -262,10 +256,6 @@ def compile_xt_projects(project, version):
     except Exception as e:
         message = f'Failed to compile project file {project_file}. Message: {e}'
         logger.error(message)
-        notification_warning_errors(output_lines, project, "\n".join(output_lines),
-                                    from_email='compilador@senior.com.br',
-                                    to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
-
         raise AssertionError(message)
     return output_lines
 
@@ -379,9 +369,7 @@ def compile_and_check_project(project_name, version=None, compile_function=None)
     logger.info(f"Output lines after compilation for {project_name}: {output_lines}")
 
     relevant_output = filter_relevant_output(output_lines)
-    notification_warning_errors(relevant_output, project_name, "\n".join(log_messages),
-                                from_email='compilador@senior.com.br',
-                                to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
+    fail_on_warnings_errors(relevant_output, project_name)
 
     display_output(f'Ending compile project {project_name} v{version}')
 
@@ -409,9 +397,7 @@ def compile_packages():
     logger.info(f"Output lines after compilation for {PACKAGES_PROJECT}: {output_lines}")
 
     relevant_output = filter_relevant_output(output_lines)
-    notification_warning_errors(relevant_output, PACKAGES_PROJECT, "\n".join(log_messages),
-                                from_email='compilador@senior.com.br',
-                                to_emails='nascimento.rodolpho@senior.com.br,bruno.coutinho@senior.com.br,vitor.perez@senior.com.br')
+    fail_on_warnings_errors(relevant_output, PACKAGES_PROJECT)
     display_output(f'Ending compile packages {PACKAGES_PROJECT}')    
     
     
