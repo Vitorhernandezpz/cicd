@@ -1,3 +1,16 @@
 2024-12-02 17:13:40 - Task: testegko - Reason: api parada - Release: 557 - Build: 4312
 2024-12-02 18:02:57 - Task: 334 - Reason: 2324 - Release: 234234 - Build: 234234
 2024-12-03 10:29:09 - Task: gko-novoteste - Reason: cliente parado - Release: 557 - Build: 431
+2025-06-24 15:36:08 - Task: GKODPS-853 - Reason: Ajustes nos dicionarios  - Release: 559 - Build: 601
+2025-06-24 15:50:45 - Task: GKODPS-853 - Reason: Atualizacao dos dics - Release: 559 - Build: 601
+2025-06-25 11:55:51 - Task: GKOFRT-3537 - Reason: tarefa para atender SLA do cliente - Release: 559 - Build: 602
+2025-07-02 11:26:56 - Task: GKOFRT-3562 - Reason: LCA CLIENTE - Release: 559 - Build: 651
+2025-07-02 11:57:15 - Task: GKOFRT-3547 - Reason: SLA CLIENTE - Release: 559 - Build: 651
+2025-07-02 16:01:53 - Task: GKOFRT-3547 - Reason: SLA CLIENTE - Release: 559 - Build: 651
+2025-07-16 09:39:33 - Task: GKOFRT-3585 - Reason: SLA CLIENTE - Release: 560 - Build: 101
+2025-07-31 11:33:05 - Task: GKOFRT-3539 - Reason: sla cliente - Release: 560 - Build: 201
+2025-08-01 16:20:09 - Task: GKOFRT-3582 - Reason: sla cliente - Release: 560 - Build: 202
+2025-08-07 14:40:36 - Task: GKOFRT-3627 - Reason: Cliente parado - Release: 560 - Build: 251
+2025-08-13 13:43:56 - Task: GKOFRT-3630 - Reason: CLIENTE ENTROU EM PRODUCAO - Release: 560 - Build: 301
+2025-08-22 12:02:55 - Task: GKOFRT-3645 - Reason: sla cliente - Release: 560 - Build: 351
+2025-08-26 10:36:07 - Task: GKOFRT-3647 - Reason: visto que o mesmo se encontra parado com essa operacao. - Release: 560 - Build: 401
