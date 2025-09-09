@@ -29,11 +29,11 @@ pipeline {
             }
         }
 
-        stage('02- Quarter Check .env') {
+        stage('02- Get release number for today') {
             steps {
-                echo 'Checking if quarter has changed...'
+                echo 'Obtendo release Homologação de hoje ...'
                 bat """
-                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action quarter --env_file ${ENV_FILE}
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s get_version_number ^
                 """
             }
         }

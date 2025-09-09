@@ -26,7 +26,16 @@ pipeline {
             }
         }
 
-        stage('02- Update .env VERSION_HOMOLOGATION') {
+        stage('02- Get release number for today') {
+            steps {
+                echo 'Obtendo release Homologação de hoje ...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s get_version_number ^
+                """
+            }
+        }
+
+        stage('03- Update .env VERSION_HOMOLOGATION') {
             steps {
                 echo 'Atualizando VERSION_HOMOLOGATION no .env para ${VERSION_HOMOLOGATION}...'
                 bat """
@@ -36,7 +45,7 @@ pipeline {
             }
         }
 
-        stage('03- Update Local Repo') {
+        stage('04- Update Local Repo') {
             steps {
                 echo 'Sincronizando repositÃ³rio local com o GitLab...'
                 bat """
@@ -45,7 +54,7 @@ pipeline {
             }
         }
 
-        stage('04- Compiling projects for 6.85 version') {
+        stage('05- Compiling projects for 6.85 version') {
             steps {
                 echo 'Compiling Delphi projects for 6.85 version...'
                 bat """
@@ -54,7 +63,7 @@ pipeline {
             }
         }
 
-        stage('05- Generating Dictionary') {
+        stage('06- Generating Dictionary') {
             steps {
                 echo 'Generating Dictionary...'
                 bat """
@@ -62,7 +71,7 @@ pipeline {
                 """
             }
         }
-        stage('06-  Copy QA files to directory') {
+        stage('07-  Copy QA files to directory') {
             steps {
                 echo 'Copying QA Files...'
                 bat """

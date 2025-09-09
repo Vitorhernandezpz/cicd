@@ -26,11 +26,11 @@ pipeline {
             }
         }
 
-        stage('02- Update build env') {
+        stage('02- Get release number for today') {
             steps {
-                echo 'Multiplying build version by 10 (for production)...'
+                echo 'Obtendo release Develop...'
                 bat """
-                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action multiply --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e develop -s get_version_number 
                 """
             }
         }
