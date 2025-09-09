@@ -303,6 +303,48 @@
                 "copy_qa_files"
             ]
         },
+        {
+            "name": "19- Get Version Number for today (homolog)",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "get_version_number"
+            ]
+        },
+        {
+            "name": "20- Get Version Number for today (develop)",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "get_version_number"
+            ]
+        },
+        {
+            "name": "21- Get Version Number for Hotfix",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "get_hotfix_version_number"
+            ]
+        },
     ]
 
 }
