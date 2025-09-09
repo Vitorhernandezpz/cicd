@@ -19,8 +19,7 @@ pipeline {
     parameters {
         string(name: 'TASK_NUMBER', defaultValue: '', description: 'Enter the task number associated with the hotfix')
         string(name: 'REASON', defaultValue: '', description: 'Enter the reason for the hotfix')
-        string(name: 'RELEASE_NUMBER', defaultValue: '', description: 'Enter the release number')
-        string(name: 'BUILD_NUMBER', defaultValue: '', description: 'Enter the build number')
+
     }
     
     stages {
@@ -34,12 +33,6 @@ pipeline {
                     if (!params.REASON?.trim()) {
                         missingParams.add('REASON')
                     }
-                    if (!params.RELEASE_NUMBER?.trim()) {
-                        missingParams.add('RELEASE_NUMBER')
-                    }
-                    if (!params.BUILD_NUMBER?.trim()) {
-                        missingParams.add('BUILD_NUMBER')
-                    }
                     if (missingParams.size() > 0) {
                         error "Missing required parameters: ${missingParams.join(', ')}"
                     }
@@ -47,7 +40,16 @@ pipeline {
             }
         }
 
-        stage('02- Backup .env') {
+        stage('02- Get release number for today') {
+            steps {
+                echo 'Obtendo release Hoffix...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e develop -s get_hotfix_version_number ^
+                """
+            }
+        }
+
+        stage('03- Backup .env') {
             steps {
                 script {
                     echo "Fazendo backup do arquivo .env..."
@@ -58,53 +60,18 @@ pipeline {
             }
         }
 
-        stage('03- Solicitar Build Version') {
-            steps {
-                script {
-                    // Solicitar a versão do build
-                    env.BUILD_VERSION = input(
-                        id: 'BuildVersionInput', 
-                        message: 'Please provide the build version:', 
-                        parameters: [
-                            string(
-                                defaultValue: '1', 
-                                description: 'Enter the build version:', 
-                                name: 'BUILD_VERSION'
-                            )
-                        ]
-                    )
-                    echo "A versão do build fornecida é: ${env.BUILD_VERSION}"
-                }
-            }
-        }
-
-        stage('04- Update .env File') {
-            steps {
-                script {
-                    // Atualizar o arquivo .env
-                    echo "Lendo o arquivo .env e substituindo a versão do build..."
-                    def content = readFile(ENV_FILE)
-                    content = content.replaceAll(/(?m)^BUILD_VERSION=\d+/, "BUILD_VERSION=${env.BUILD_VERSION}")
-                    writeFile(file: ENV_FILE, text: content)
-                    echo ".env file updated with BUILD_VERSION=${env.BUILD_VERSION}"
-                }
-            }
-        }
-
-        stage('05- Why Hotfix') {
+        stage('03- Why Hotfix') {
             steps {
                 echo 'Motivo de Hotfix...'
                 bat """
                 ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
                     -t ${params.TASK_NUMBER} ^
-                    -r \"${params.REASON}\" ^
-                    -e ${params.RELEASE_NUMBER} ^
-                    -b ${params.BUILD_NUMBER}
+                    -r \"${params.REASON}\"
                 """
             }
         }
         
-        stage('06- Deleting all files') {
+        stage('04- Deleting all files') {
             steps {
                 echo 'Applying Delphi setup...'
                 bat """
@@ -112,7 +79,7 @@ pipeline {
                 """
             }
         }
-        stage('07- Validating Settings') {
+        stage('05- Validating Settings') {
             steps {
                 echo 'Validando configurações...'
                 bat """
@@ -120,7 +87,7 @@ pipeline {
                 """
             }
         }
-        stage('08- Updating local repo from Gitlab') {
+        stage('06- Updating local repo from Gitlab') {
             steps {
                 echo 'Updating local repo from Gitlab...'
                 bat """
@@ -129,7 +96,7 @@ pipeline {
             }
         }
         
-        stage('09- Applying Delphi Setup') {
+        stage('07- Applying Delphi Setup') {
             steps {
                 echo 'Aplicando configuração Delphi...'
                 bat """
@@ -137,7 +104,7 @@ pipeline {
                 """
             }
         }
-        stage('10- Compiling tmsxt-app') {
+        stage('08- Compiling tmsxt-app') {
             steps {
                 echo 'Compiling projects...'
                 bat """
@@ -145,7 +112,7 @@ pipeline {
                 """
             }
         }
-        stage('11- Compiling Projects') {
+        stage('09- Compiling Projects') {
             steps {
                 echo 'Compilando projetos Delphi...'
                 bat """
@@ -154,7 +121,7 @@ pipeline {
             }
         }
 
-        stage('12- Creating Dictionary') {
+        stage('10- Creating Dictionary') {
             steps {
                 echo 'Gerando dicionário...'
                 bat """
@@ -163,7 +130,7 @@ pipeline {
             }
         }
 
-        stage('13- Digital Signature') {
+        stage('11- Digital Signature') {
             steps {
                 echo 'Assinando os executáveis...'
                 bat """
@@ -172,7 +139,7 @@ pipeline {
             }
         }
 
-        stage('14- Zip Files') {
+        stage('12- Zip Files') {
             steps {
                 echo 'Comprimindo arquivos do build...'
                 bat """
@@ -181,7 +148,7 @@ pipeline {
             }
         }
 
-        stage('15- Copy Files to Repository (221)') {
+        stage('13- Copy Files to Repository (221)') {
             steps {
                 echo 'Copiando build para repositório Produção...'
                 bat """
@@ -191,7 +158,7 @@ pipeline {
             }
         }
 
-        stage('16- Delete Zip Files OUTPUBIN') {
+        stage('14- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Removendo arquivos zipados...'
                 bat """
@@ -199,7 +166,7 @@ pipeline {
                 """
             }
         }
-        stage('17- Update com site GKORETE') {
+        stage('15- Update com site GKORETE') {
             steps {
                 echo 'Updating pakages of gko files on website ...'
                 bat """
@@ -207,7 +174,7 @@ pipeline {
                 """
             }
         }
-        stage('18- Restore .env Backup') {
+        stage('16- Restore .env Backup') {
             steps {
                 script {
                     echo "Restaurando o arquivo .env a partir do backup..."
