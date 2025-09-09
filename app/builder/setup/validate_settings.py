@@ -53,7 +53,7 @@ def validate_basic_infos():
         'OUTPUTBIN_DEVELOP',
         'JENKINS_API_USER',
         'JENKINS_API_TOKEN',
-        'DATABASE_URL'
+        'SQLALCHEMY_DATABASE_URI'
         ]
     errors = []
     for env in environment_env:
