@@ -16,6 +16,8 @@ from builder.version_control.gitlab import (
     restore,
     log
 )
+from builder.runners.version_manager import (
+    get_version_number, get_hotfix_version_number)
 from builder.runners.digital_signature import (
     list_exe_and_sign,
     outputbin,
@@ -67,6 +69,8 @@ STEP_13_COPY_QA_FILES = 'copy_qa_files'
 STEP_14_COMPILE_DELPHI_PACKAGES = 'compile_packages'
 STEP_15_COMPILE_QA_EXE_VERSION = 'compile_qa_exe_version'
 STEP_16_COMPILE_ALL_PROJECTS = 'compile_all_projects'
+STEP_17_GET_VERSION_NUMBER = 'get_version_number'
+STEP_18_GET_HOTFIX_VERSION_NUMBER = 'get_hotfix_version_number'
 
 load_dotenv()
 
@@ -134,7 +138,9 @@ if __name__ == '__main__':
                                  STEP_13_COPY_QA_FILES,
                                  STEP_14_COMPILE_DELPHI_PACKAGES,
                                  STEP_15_COMPILE_QA_EXE_VERSION,
-                                 STEP_16_COMPILE_ALL_PROJECTS
+                                 STEP_16_COMPILE_ALL_PROJECTS,
+                                 STEP_17_GET_VERSION_NUMBER,
+                                 STEP_18_GET_HOTFIX_VERSION_NUMBER
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -158,6 +164,8 @@ if __name__ == '__main__':
         STEP_14_COMPILE_DELPHI_PACKAGES: lambda: compile_packages(),
         STEP_15_COMPILE_QA_EXE_VERSION: lambda: compile_qa_project(),
         STEP_16_COMPILE_ALL_PROJECTS: lambda: compile_all_projects(),
+        STEP_17_GET_VERSION_NUMBER: lambda: get_version_number(),
+        STEP_18_GET_HOTFIX_VERSION_NUMBER: lambda: get_hotfix_version_number()
     }
 
     action = step_actions.get(args.step)

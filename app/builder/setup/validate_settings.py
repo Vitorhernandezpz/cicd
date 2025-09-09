@@ -52,7 +52,8 @@ def validate_basic_infos():
         'SFTP_PASSWORD',
         'OUTPUTBIN_DEVELOP',
         'JENKINS_API_USER',
-        'JENKINS_API_TOKEN'
+        'JENKINS_API_TOKEN',
+        'DATABASE_URL'
         ]
     errors = []
     for env in environment_env:
