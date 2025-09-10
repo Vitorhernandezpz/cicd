@@ -50,7 +50,7 @@ def validate_basic_infos():
         'SERVER_PUBLIC_KEY_HASH',
         'SFTP_USERNAME',
         'SFTP_PASSWORD',
-        'OUTPUTBIN_DEVELOP',
+        'BASE_OUTPUTBIN',
         'JENKINS_API_USER',
         'JENKINS_API_TOKEN',
         'SQLALCHEMY_DATABASE_URI'

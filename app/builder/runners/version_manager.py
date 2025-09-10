@@ -27,10 +27,10 @@ def set_build_on_dotenv_file(release_number, build_number):
     set_key(env_path, "RELEASE_VERSION", str(release_number), quote_mode='never')
     set_key(env_path, "BUILD_VERSION", str(build_number), quote_mode='never')
     
-    new_output_path = os.environ.get("OUTPUTBIN")
+    new_output_path = os.environ.get("BASE_OUTPUTBIN")
     new_output_path = new_output_path.removesuffix("/").removesuffix("\\")
     new_output_path = f'{new_output_path}/{release_number}_{build_number}'
-    os.environ["OUTPUTBIN"] = new_output_path
+    set_key(env_path, "OUTPUTBIN", new_output_path, quote_mode='never')
 
 
 def get_db_connection():
