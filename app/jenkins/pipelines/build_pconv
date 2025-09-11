@@ -1,0 +1,147 @@
+pipeline {
+    agent any
+    environment {
+        VERSION_HOMOLOGATION   = '685'
+        LC_ALL                = 'pt_BR.UTF-8'
+        LANG                  = 'pt_BR.UTF-8'
+        PYTHON_PATH           = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        ENV_FILE              = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE           = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT         = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        SCRIPT_PATH           = 'C:\\devops\\ci-cd\\app\\main.py'
+        SEND_MAIL_PATH        = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL            = 'compilador@senior.com.br'
+        TO_EMAIL              = 'vitor.perez@senior.com.br,bruno.coutinho@senior.com.br,Nascimento.Rodolpho@senior.com.br'
+    }
+
+    stages {
+        
+        stage('01- Backup .env file') {
+            steps {
+                echo 'Fazendo backup do .env...'
+                bat """
+                    "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action backup ^
+                        --env_file "${ENV_FILE}" ^
+                        --backup   "${BACKUP_FILE}"
+                """
+            }
+        }
+        
+        stage('02- Quarter Check .env') {
+            steps {
+                echo 'Checking if quarter has changed...'
+                bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action quarter --env_file ${ENV_FILE}
+                """
+            }
+        }
+
+        stage('03- Validating basic settings') {
+            steps {
+                echo 'Validating basic settings...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s validate_settings
+                """
+            }
+        }
+
+        stage('04- Update Local Repo') {
+            steps {
+                echo 'Sincronizando repositório local com o GitLab...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s gitlab_operations
+                """
+            }
+        }
+
+        stage('05- Compile all pconv projects') {
+            steps {
+                echo 'Compiling projects...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s compile_pconv_versions_projects
+                """
+            }
+        }
+
+        stage('06- Generating Dictionary') {
+            steps {
+                echo 'Creating Dictionary...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s create_dictionary_pconv
+                """
+            }
+        }
+
+        stage('07- Copy pconv QA files to directory') {
+            steps {
+                echo 'Copying Pconv QA Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_pconv_qa_files
+                """
+            }
+        }
+
+        stage('08- Zip Pconv Files') {
+            steps {
+                echo 'Zipping Pconv Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s zip_pconv_files
+                """
+            }
+        }
+        stage('09-  Copy Pconv files to stage area') {
+            steps {
+                echo 'Copying Files to stage area (ver_compiladas)...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_pconv_zip_files
+                """
+            }
+        }
+        stage('10- Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Deleting Zip Files...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_zip_files
+                """
+            }
+        }
+
+    }
+
+    post {
+        always {
+            echo 'Restogin original .env file...'
+            bat """
+                "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action restore ^
+                    --env_file "${ENV_FILE}" ^
+                    --backup   "${BACKUP_FILE}"
+            """
+        }
+        success {
+            echo 'Compila��o conclu�da com sucesso.'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "success" ^
+                    -s "Build PCONV ${RELEASE_VERSION} OK" ^
+                    -m "Ol�, informo que n�o houve erros na compila��o do PCONV" ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+        failure {
+            echo 'Compilac�o falhou. Enviando e-mail de erro...'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "error" ^
+                    -s "Falha na Compilação do PCONV" ^
+                    -m "Ol�, a compila��o do PCONV ${RELEASE_VERSION} falhou. Verifique os logs no Jenkins para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+    }
+}

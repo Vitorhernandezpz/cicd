@@ -9,7 +9,6 @@ from miscelaneous.send_mail import send_email
 from datetime import datetime
 from builder.runners.const import QA_EXE_VERSION
 
-
 logger = get_logger(__file__)
 
 load_dotenv()
@@ -20,8 +19,9 @@ WFRETE4_PROJECT = 'wfrete4'
 BASE_LIBS_DELPHI = '/wfrete4/Bibliotecas GKO FRETE.groupproj'
 SCF_PROJECT = 'scf'
 API_CALCULO = 'projetos_innosetup'
-
-
+PCONV_PROJECT = 'Conversor'
+PMIGRACAO_PROJECT = 'MigracaoDados'
+UTIL_PROJECT = 'util'
 
 directory_homologation = os.getenv('DIRECTORY_HOMOLOGATION')
 directory = os.getenv('GKOFRETEDIR')
@@ -75,9 +75,15 @@ def fail_on_warnings_errors(output_lines, project_name):
 
 def replace_tag_value(content, tag_ini, tag_end, new_value):
     old_value_substring = extract_xml_tag_content(content, tag_ini, tag_end)
-
+    
+    if not old_value_substring or tag_ini not in old_value_substring or tag_end not in old_value_substring:
+       raise ValueError(f"Tag not found in content: {tag_ini} ... {tag_end}")
+    
     old_value_exp = fr"{tag_ini}(.*?){tag_end}"
     old_value = re.search(old_value_exp, old_value_substring)
+    
+    if not old_value:
+        raise ValueError(f"No value found between tags: {tag_ini} ... {tag_end}")
 
     new_value_subtring = old_value_substring.replace(old_value.group(1).strip(), new_value)
     content = str(content).replace(old_value_substring, new_value_subtring)
@@ -141,9 +147,13 @@ def set_delphi_compile_env_vars():
     os.environ['PATH'] = '%FrameworkDir%;%FrameworkSDKDir%;C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0\\bin;C:\\Program Files (x86)\\Embarcadero\\RAD Studio\\9.0\\bin64;%PATH%'
     os.environ['LANGDIR'] = 'EN'
 
-
-def set_output_bin(project_file, version):
-    outputbin = f"{os.getenv('OUTPUTBIN')}/Vr{version}"
+def set_output_bin(project_file, version,system='gfwin'):
+    if system == 'pconv':
+        outputbin = f"{os.getenv('OUTPUTBIN')}/Vr{version}/pconv"
+    elif system == 'gfwin':
+        outputbin = f"{os.getenv('OUTPUTBIN')}/Vr{version}"
+    else:
+        raise ValueError(f"Invalid system '{system}'. Expected 'gfwin' or 'pconv'.")
     logger.info(f'Defining output bin ({outputbin}) for project file: {project_file}')
 
     with open(project_file, 'r', encoding="utf-8") as file:
@@ -202,6 +212,55 @@ def compile_lib_projects(project, version):
         raise AssertionError(message)
     return output_lines
 
+def compile_pmigracao_projects(project, version):
+    project_file = f'{directory}/Util//MigracaoDados/PMigracaoDBEX.dproj'
+
+    set_file_version(project_file, version)
+
+    set_output_bin(project_file, version)
+
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
+                   project_file,
+                   '/p:Configuration=Release',
+                   '/t:Build']
+
+    output_lines = []
+
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+            output_lines.append(output_line.strip())
+    except Exception as e:
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
+    return output_lines
+
+def compile_pconv_projects(project, version):
+    project_file = f'{directory}/FreteWin/wfrete4/{project}/PConv{version}_DXE_DBEX.dproj'
+
+    set_file_version(project_file, version)
+
+    set_output_bin(project_file, version,'pconv')
+
+    logger.info(f'Compiling project "{project}". Project file: {project_file}')
+    commandline = [f'{os.getenv("FrameworkDir")}\\MSBuild.exe',
+                   project_file,
+                   '/p:Configuration=Release',
+                   '/t:Build']
+
+    output_lines = []
+
+    try:
+        for output_line in execute_shell(commandline):
+            logger.info(output_line)
+            output_lines.append(output_line.strip())
+    except Exception as e:
+        message = f'Fail to compile packages file {project_file}. Message: {e}'
+        logger.error(message)
+        raise AssertionError(message)
+    return output_lines
 
 def compile_wfrete4_projects(project, version):
     project_file = f'{directory}/FreteWin/wfrete4/Fontes/PrSCF{version}_DXE_DBEX.dproj'
@@ -379,9 +438,22 @@ def compile_all_delphi_projects():
     compile_packages()
 
     compile_all_projects()
+
+def compile_pconv_versions_projects():
+
+    versions = []
+    versions = str(os.getenv('VERSIONS_PCONV')).split(',')
+    display_output(f'Starting compile pconv projects')
     
+    set_delphi_compile_env_vars()
+
+    for version in versions:
+
+        compile_and_check_project(PCONV_PROJECT, version, compile_pconv_projects)
     
-    
+    compile_and_check_project(PMIGRACAO_PROJECT,'20',compile_pmigracao_projects)
+
+        
 def compile_packages():
     
     set_delphi_compile_env_vars()
