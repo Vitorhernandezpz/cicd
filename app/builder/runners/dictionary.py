@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from miscelaneous.shell_utils import execute_shell
 from miscelaneous.logger import get_logger
 import builder.setup.validate_settings as vs
+from builder.runners.copy_files import move_dict_pconv_files
 
 load_dotenv()
 
@@ -20,34 +21,35 @@ DIC_LOCAL_FOLDER = 'Dic'
 DIC_EXE = 'PDicV2.exe'
 
 
+EXECUTE_PDIC_COMMAND_GFWIN = f'{directory}/{DIC_LOCAL_FOLDER}/{DIC_EXE} /StIgnorarPastas:N /PastaGeracaoCDS:{outputbin} /Release:{release} /CriarPastas:S /ESQUEMA:G'
 
-EXECUTE_PDIC_COMMAND = f'{directory}/{DIC_LOCAL_FOLDER}/{DIC_EXE} /StIgnorarPastas:N /Release:{release} /CriarPastas:S /ESQUEMA:G'
-
-
-def get_command_line(drive, version):
-    return EXECUTE_PDIC_COMMAND + f' /DriverName:{drive} '\
-        f'/PastaGeracaoCDS:{outputbin} '\
-            f'/VersaoGeracao:{version}'
+EXECUTE_PDIC_COMMAND_PCONV = f'{directory}/{DIC_LOCAL_FOLDER}/{DIC_EXE} /esquema:G /Release:{release} /StGerarCDS:N /CriarPastas:S /Geracao:CONVERSOR'
 
 
-def create_dic_sqlserver(version):
+def get_command_line(drive, system, version=''):
+    if system == 'gfwin':
+        return EXECUTE_PDIC_COMMAND_GFWIN + f' /DriverName:{drive}'\
+                f' /VersaoGeracao:{version}'
+    elif system == 'pconv':
+        version_formatted = version.replace('.','')
+        return EXECUTE_PDIC_COMMAND_PCONV + f' /DriverName:{drive}'\
+                f' /VersaoGeracao:{version}'\
+                f' /PastaGeracaoCDS:{outputbin}/Vr{version_formatted}/pconv'
+    else:
+        raise ValueError(f"Invalid system '{system}'. Expected 'gfwin' or 'pconv'.")
+    
+def create_dic(drivers, version='',system='gfwin'):
     try:
-        for drive in DRIVER_SQL_SERVER:
-            command_line = get_command_line(drive, version)
-            logger.info(f'\t\tGenerating Dic for {drive} to v{version}. Command line: {command_line}')
-            for output_line in execute_shell(command_line):
-                logger.info(output_line)
-    except Exception as e:
-        logger.error(f'\t\tError: {e}')
-        return
-
-
-def create_dic_oracle(version):
-    try:
-        for drive in DRIVER_ORACLE:
-            command_line = get_command_line(drive, version)
-            logger.info(f'\t\tGenerating Dic for {drive} to v{version}. Command line: {command_line}')
-
+        for drive in drivers:
+            if system == 'gfwin':
+                command_line = get_command_line(drive, system, version)
+                logger.info(f'\t\tGenerating Dic for {drive} to v{version}. Command line: {command_line}')
+            elif system == 'pconv':
+                command_line = get_command_line(drive, system,version)
+                logger.info(f'\t\tGenerating Dic for {drive}. Command line: {command_line}')
+            else:
+                raise ValueError(f"Invalid system '{system}'. Expected 'gfwin' or 'pconv'.")
+                
             for output_line in execute_shell(command_line):
                 logger.info(output_line)
     except Exception as e:
@@ -81,9 +83,9 @@ def get_dictionary_exe_from_repo():
             raise FileNotFoundError(f"{dic_file} doesn't exists in {source_path}")
 
 
-def wrapper_func(queue, func, args):
+def wrapper_func(queue, func, *args):
     try:
-        func(args)
+        func(*args)
         queue.put(None)
     except Exception as e:
         queue.put(e)
@@ -114,7 +116,7 @@ def run_with_timeout(func, args=()):
         process.join()
         return False
     
-def create_dictionary():
+def create_dictionary_gfwin():
     match os.getenv('ENVIRONMENT', ''):
         case vs.ENV_HOMOLOG:
             versions = str(os.getenv('VERSIONS_HOMOLOGATION')).split(',')
@@ -138,16 +140,50 @@ def create_dictionary():
                 version_formatted = f'{version[:1]}.{version[1:]}'
                 logger.info(f'\tProcessing version {version_formatted}')
 
-                if not run_with_timeout(create_dic_sqlserver,
-                                        args=(version_formatted,)):
+                if not run_with_timeout(create_dic, args=(DRIVER_SQL_SERVER,version_formatted,'gfwin')):
                     raise Exception(f'\tSkipping {version_formatted} attempt {curr_attempt}-{N_ATTEMPTS} '
                                     'due to error or timeout in create_dic_sqlserver.')
 
-                if not run_with_timeout(create_dic_oracle,
-                                        args=(version_formatted,)):
+                if not run_with_timeout(create_dic, args=(DRIVER_ORACLE,version_formatted,'gfwin')):
                     raise Exception(f'\tSkipping {version_formatted}  attempt {curr_attempt}-{N_ATTEMPTS} '
                                     'due to error or timeout in create_dic_oracle.')
             break 
+        except Exception as e:
+            logger.warning(f'\t{e}. Trying one more time...')
+            curr_attempt += 1
+            continue
+        
+    if curr_attempt == N_ATTEMPTS:
+        raise Exception('Error trying to generate Dic files and number of '
+                       f'attempts ({curr_attempt}) was reached max time ({N_ATTEMPTS}).')
+    
+
+def create_dictionary_pconv():
+    """Function that creates the dictionary for pconv"""
+    get_dictionary_exe_from_repo()
+    versions = str(os.getenv('VERSIONS_PCONV')).split(',')
+    
+    N_ATTEMPTS = 10
+    curr_attempt = 1
+    while curr_attempt <= N_ATTEMPTS:
+        logger.info(f'Generating Dic files (*.cds). Attempt: {curr_attempt}-{N_ATTEMPTS}')
+        try:
+            
+            for version in versions:
+                version_formatted = f'{version[:1]}.{version[1:]}'
+                logger.info(f'\tProcessing version {version_formatted}')
+
+                if not run_with_timeout(create_dic, args=(DRIVER_SQL_SERVER,version_formatted,'pconv')):
+                    raise Exception(f'\tAttempt {curr_attempt}-{N_ATTEMPTS} '    
+                                    'due to error or timeout in create_dic_sqlserver.')
+                
+                
+                if not run_with_timeout(create_dic, args=(DRIVER_ORACLE,version_formatted,'pconv')):
+                    raise Exception(f'\tAttempt {curr_attempt}-{N_ATTEMPTS} '
+                                    'due to error or timeout in create_dic_oracle.')
+                    
+                move_dict_pconv_files(version)
+            break
         except Exception as e:
             logger.warning(f'\t{e}. Trying one more time...')
             curr_attempt += 1

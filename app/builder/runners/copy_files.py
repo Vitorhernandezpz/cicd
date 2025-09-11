@@ -1,12 +1,7 @@
 import os
 import shutil
-from datetime import datetime as dt
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
-from builder.setup.validate_settings import (
-    ENV_HOMOLOG
-)
-
 
 load_dotenv()
 logger = get_logger(__name__)
@@ -14,46 +9,48 @@ logger = get_logger(__name__)
 
 outputbin = os.getenv("OUTPUTBIN")
 
-release_version = os.getenv("RELEASE_VERSION")
-build_version = os.getenv("BUILD_VERSION")
+def copy_to_destination(source, destiny):
+    if not os.path.exists(destiny):
+        os.makedirs(destiny)
+    
+    for arquivo in os.listdir(source):
+        caminho_arquivo = os.path.join(source, arquivo)
+        if os.path.isfile(caminho_arquivo):
+            shutil.copy2(caminho_arquivo, os.path.join(destiny, arquivo))
 
+def move_dict_pconv_files_to_qa(version_path):
+    """Moves DicORACLE_DBEX and DicSQL_DBEX from pconv_path to the specified destination"""
+    dir_pconv_qa_dest = os.getenv('DIRECTORY_PCONV_QA_HOMOLOG')
+    
+    dic_oracle_src = os.path.join(version_path,'pconv' ,'DicORACLE_DBEX')
+    dic_sql_src = os.path.join(version_path,'pconv' ,'DicSQL_DBEX')
 
-full_release = release_version + '.' + build_version
+    dic_oracle_dst = os.path.join(dir_pconv_qa_dest, 'DicORACLE_DBEX')
+    dic_sql_dst = os.path.join(dir_pconv_qa_dest, 'DicSQL_DBEX')
 
-current_date = dt.now()
-year = current_date.strftime("%Y")
-month = current_date.strftime("%m")
+    copy_to_destination(dic_oracle_src, dic_oracle_dst)
+    logger.info(f"Copied DicORACLE_DBEX from {dic_oracle_src} to {dic_oracle_dst}")
+    copy_to_destination(dic_sql_src, dic_sql_dst)
+    logger.info(f"Copied DicSQL_DBEX from {dic_sql_src} to {dic_sql_dst}")
 
+def move_dict_pconv_files(version):
+    version_formatted = f'Vr{version}'
+    path_pconv_folder = os.path.join(outputbin, version_formatted, 'pconv')
+    dic_oracle_src = os.path.join(path_pconv_folder, version_formatted,'DicORACLE_DBEX', 'DicConversor')
+    dic_sql_src = os.path.join(path_pconv_folder, version_formatted,'DicSQL_DBEX', 'DicConversor')
 
-def copy_zip_files():
-    month_year = os.path.join(destination_dir, f"{year}.{month}")
-    os.makedirs(month_year, exist_ok=True)
+    dic_oracle_dst = os.path.join(path_pconv_folder, 'DicORACLE_DBEX')
+    dic_sql_dst = os.path.join(path_pconv_folder, 'DicSQL_DBEX')
 
-    release = os.path.join(month_year, full_release)
-    os.makedirs(release, exist_ok=True)
+    copy_to_destination(dic_oracle_src, dic_oracle_dst)
+    logger.info(f"Copied DicORACLE_DBEX from {dic_oracle_src} to {dic_oracle_dst}")
+    copy_to_destination(dic_sql_src, dic_sql_dst)
+    logger.info(f"Copied DicSQL_DBEX from {dic_sql_src} to {dic_sql_dst}")
 
+    # for file_name in os.listdir(path_pconv_folder):
+    #     full_path = os.path.join(path_pconv_folder, file_name)
 
-    for root, _, files in os.walk(outputbin):
-        for file in files:
-            if file.endswith('.zip'):
-                zip_path = os.path.join(root, file)
-
-                if "Vr" in file:
-                    version = file.split("Vr")[-1].split('.')[0]
-                    version = f"Vr{version}"
-
-                    versions_path = os.path.join(release, version)
-                    os.makedirs(versions_path, exist_ok=True)
-                    shutil.copy(zip_path, versions_path)
-                    logger.info(f"Copy: {zip_path} to {versions_path}")
-
-environment = os.getenv('ENVIRONMENT')
-if environment == ENV_HOMOLOG:
-    destination_dir = os.getenv("DIRECTORY_HOMOLOGATION")
-    copy_zip_files()
-else:
-    destination_dir = os.getenv("DIRECTORY_PRODUCTION")
-    copy_zip_files()
-
-
+    #     if os.path.isdir(full_path) and file_name == version_formatted:
+    #         shutil.rmtree(full_path)  
+    
 
