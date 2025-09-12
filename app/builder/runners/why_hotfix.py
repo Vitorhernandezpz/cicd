@@ -2,7 +2,10 @@ import os
 from datetime import datetime
 import argparse
 
-def register_hotfix(task_number, reason, release_number, build_number):
+def register_hotfix(task_number, reason):
+    
+    release_number = os.environ.get('BUILD_VERSION')
+    build_number = os.environ.get('RELEASE_VERSION')
 
     log_entry = (f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - "
                  f"Task: {task_number} - "
@@ -30,13 +33,11 @@ def main():
 
     parser.add_argument('-t', '--task_number', required=True, help="The task number associated with the hotfix")
     parser.add_argument('-r', '--reason', required=True, help="The reason for the hotfix")
-    parser.add_argument('-e', '--release_number', required=True, help="The release number")
-    parser.add_argument('-b', '--build_number', required=True, help="The build number")
 
     args = parser.parse_args()
 
 
-    register_hotfix(args.task_number, args.reason, args.release_number, args.build_number)
+    register_hotfix(args.task_number, args.reason)
 
 if __name__ == '__main__':
     main()

@@ -56,6 +56,7 @@ def create_zip_from_directory():
     load_dotenv()
 
     output_bin = os.getenv('OUTPUTBIN')
+    os.makedirs(output_bin, exist_ok=True)
 
     if not output_bin:
         print("The OUTPUTBIN variable is not defined in the .env file.")

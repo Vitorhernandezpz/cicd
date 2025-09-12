@@ -14,3 +14,6 @@
 2025-08-13 13:43:56 - Task: GKOFRT-3630 - Reason: CLIENTE ENTROU EM PRODUCAO - Release: 560 - Build: 301
 2025-08-22 12:02:55 - Task: GKOFRT-3645 - Reason: sla cliente - Release: 560 - Build: 351
 2025-08-26 10:36:07 - Task: GKOFRT-3647 - Reason: visto que o mesmo se encontra parado com essa operacao. - Release: 560 - Build: 401
+2025-09-12 16:15:54 - Task: GKOFRT-3679 - Reason: Disponibilizar 7.01 - Release: None - Build: None
+2025-09-12 16:44:39 - Task: GKOFRT-3679 - Reason: Disponibilizar v7.01 - Release: None - Build: None
+2025-09-12 17:06:13 - Task: GKOFRT-3679 - Reason: Disponibilizar 7.01 - Release: None - Build: None
