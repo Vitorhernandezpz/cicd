@@ -154,28 +154,28 @@ pipeline {
                 """
         }
         success {
-            echo 'Compilaï¿½ï¿½o GKO Frete Produï¿½ï¿½o concluï¿½da com sucesso.'
+            echo 'Compilação GKO Frete Produção concluída com sucesso.'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "Compilaï¿½ï¿½o Produï¿½ï¿½o OK" ^
-                    -m "Olï¿½, informo que nao houve erros na compilacao do GKO liberaï¿½ï¿½o de release ." ^
+                    -s "Compilação Produção OK" ^
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release ." ^
                     -b "${env.BUILD_URL}"
             """
         }
         failure {
-            echo 'Compilaï¿½ï¿½o GKO Frete falhou. Enviando e-mail de erro...'
+            echo 'Compilação GKO Frete falhou. Enviando e-mail de erro...'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
-                    -s "Falha na Compilaï¿½ï¿½o GKO Frete de produï¿½ï¿½o" ^
-                    -m "Olï¿½, a compilaï¿½ï¿½o para a versao GKO Frete produï¿½ï¿½o falhou. Verifique os logs para mais detalhes." ^
+                    -s "Falha na Compilação GKO Frete de Produção" ^
+                    -m "Olá, a Compilação para a versao GKO Frete Produção falhou. Verifique os logs para mais detalhes." ^
                     -b "${env.BUILD_URL}"
             """
         }
