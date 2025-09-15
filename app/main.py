@@ -149,7 +149,14 @@ if __name__ == '__main__':
                                  STEP_13_COPY_QA_FILES,
                                  STEP_14_COMPILE_DELPHI_PACKAGES,
                                  STEP_15_COMPILE_QA_EXE_VERSION,
-                                 STEP_16_COMPILE_ALL_PROJECTS
+                                 STEP_16_COMPILE_ALL_PROJECTS,
+                                 STEP_17_GET_VERSION_NUMBER,
+                                 STEP_18_GET_HOTFIX_VERSION_NUMBER,
+                                 STEP_19_PCONV_RUN,
+                                 STEP_20_CREATE_DICTONARY_PCONV,
+                                 STEP_21_COPY_PCONV_QA_FILES,
+                                 STEP_22_ZIP_PCONV_FILES,
+                                 STEP_23_COPY_PCONV_ZIP_FILES
                                  ],
                         required=True)
     args = parser.parse_args()
