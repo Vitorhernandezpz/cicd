@@ -171,7 +171,7 @@ def get_develop_build_number():
         query = f"""
         SELECT
             release,
-            MAX(build_number) AS build_number,
+            MAX(build_number)+1 AS build_number,
             quarter
         FROM public.versions
         WHERE environment = '{ENV_HOMOLOG}'
