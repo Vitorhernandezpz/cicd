@@ -21,6 +21,8 @@ def process_projects(callback):
     branch = os.getenv('ENVIRONMENT')
     for project in projects:
         os.chdir(get_project_path(project))
+        if project == 'util':
+            branch = 'develop'
         callback(project, branch)
 
 

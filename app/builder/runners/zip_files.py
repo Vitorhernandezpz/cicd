@@ -12,6 +12,7 @@ logger = get_logger(__name__)
 
 outputbin = os.getenv("OUTPUTBIN")
 valid_versions_xt = ['682', '683', '685', '686','701']
+valid_versions_pconv = os.getenv("VERSIONS_PCONV")
 
 def rename_prscf_files(folder_path):
     for file in os.listdir(folder_path):
@@ -35,6 +36,19 @@ def rename_prscf_files(folder_path):
                 os.remove(new_file_path)
             os.rename(old_file_path, new_file_path)
             logger.info(f'Renamed: {file} to {new_name}')
+        
+def rename_pconv_files(dir_path_pconv):
+    for file in os.listdir(dir_path_pconv):
+        logger.info(f'Processing file: {file}')
+        match_pconv = re.match(r'^(PConv\d{3})_DXE_DBEX\.exe$', file)
+        if match_pconv:
+            new_name = f'{match_pconv.group(1)}.exe'
+            old_file_path = os.path.join(dir_path_pconv, file)
+            new_file_path = os.path.join(dir_path_pconv, new_name)
+            if os.path.isfile(new_file_path):
+                os.remove(new_file_path)
+            os.rename(old_file_path, new_file_path)
+            logger.info(f'Renamed: {file} to {new_name}')
 
 
 def list_files(folder_path):
@@ -48,9 +62,9 @@ def list_files(folder_path):
     }
 
 
-def zip_directory(zip_file_path, dir_path):
+def zip_directory(zip_file_path, dir_dict_path):
     with zipfile.ZipFile(zip_file_path, 'w') as zipf:
-        for root_dir, _, files in os.walk(dir_path):
+        for root_dir, _, files in os.walk(dir_dict_path):
             for file in files:
                 file_path = os.path.join(root_dir, file)
                 arcname = os.path.relpath(file_path, start=os.path.dirname(zip_file_path))
@@ -128,6 +142,18 @@ def zip_api_simul_dic_exe(zip_file_path, folder_path, dir_name):
             file_path = os.path.join(folder_path, file_name)
             if os.path.isfile(file_path):
                 zipf.write(file_path, arcname=file_name)
+
+def zip_pconv_dic_exe(zip_file_path, folder_path_pconv_src, dir_name, version):
+    dict_dir_path = os.path.join(folder_path_pconv_src, dir_name)
+    zip_directory(zip_file_path, dict_dir_path)
+
+    file_names = [f"PConv{version[2:]}.exe"]
+
+    with zipfile.ZipFile(zip_file_path, 'a') as zipf:
+        for file_name in file_names:
+            file_path = os.path.join(folder_path_pconv_src, file_name)
+            if os.path.isfile(file_path):
+                zipf.write(file_path, arcname=file_name)
           
 
 
@@ -152,7 +178,7 @@ def create_folder(folder_path):
     zip_file_path_sql = os.path.join(folder_path, f"API_SIMUL_SQL_{os.path.basename(folder_path)}.zip")
     zip_api_simul_dic_exe(zip_file_path_sql, folder_path, "DicSQL_DBEX")
     logger.info(f"Created: {zip_file_path_sql}")
-
+    
     zip_file_path_gko_sql = os.path.join(folder_path, f"GKO_SQL_{os.path.basename(folder_path)}.zip")
     zip_dic_and_exe(zip_file_path_gko_sql, folder_path, "DicSQL_DBEX")
     logger.info(f"Created: {zip_file_path_gko_sql}")
@@ -184,14 +210,36 @@ def create_folder(folder_path):
         
         logger.info(f"Created: {zip_file_path_xt_oracle}")
 
-def zip_folder():
+def create_folder_pconv(folder_path,version):
+
+    if version[2:] in valid_versions_pconv:
+        folder_path_pconv_src = os.path.join(folder_path)
+        zip_file_path_pconv_sql = os.path.join(folder_path_pconv_src,f"PCONV_{version[2:]}_SQL.zip")
+        zip_pconv_dic_exe(zip_file_path_pconv_sql,folder_path_pconv_src,"DicSQL_DBEX",version)
+        logger.info(f"Created: {zip_file_path_pconv_sql}")
+
+    if version[2:] in valid_versions_pconv:
+        folder_path_pconv_src = os.path.join(folder_path)
+        zip_file_path_pconv_oracle = os.path.join(folder_path_pconv_src,f"PCONV_{version[2:]}_ORACLE.zip")
+        zip_pconv_dic_exe(zip_file_path_pconv_oracle,folder_path_pconv_src,"DicORACLE_DBEX",version)
+        logger.info(f"Created: {zip_file_path_pconv_oracle}")
+
+def zip_gf_folder():
     for root, dirs, _ in os.walk(outputbin):
-        for dir_name in dirs:
-            if "Vr" in dir_name:
-                folder_path = os.path.join(root, dir_name)
+        for dir_vr_name in dirs:
+            if "Vr" in dir_vr_name:
+                folder_path = os.path.join(root, dir_vr_name)
                 rename_prscf_files(folder_path)
                 create_folder(folder_path)
                 
-
+def zip_pconv_folder():
+    for root, dirs, _ in os.walk(outputbin):
+        for dir_vr_name in dirs:
+            if "Vr" in dir_vr_name:
+                if dir_vr_name[2:] in valid_versions_pconv:
+                    folder_path = os.path.join(root, dir_vr_name,'pconv')
+                    rename_pconv_files(folder_path)
+                    create_folder_pconv(folder_path,dir_vr_name)
+        break
 
 

@@ -140,7 +140,7 @@
                 "-e",
                 "homolog",
                 "-s",
-                "zip_files"
+                "zip_gf_files"
             ]
         },
         {
@@ -343,6 +343,76 @@
                 "develop",
                 "-s",
                 "get_hotfix_version_number"
+            ]
+        },
+        {
+            "name": "22 - Compile PConv Projects",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "compile_pconv_versions_projects"
+            ]
+        },
+        {
+            "name": "23 - Create PConv Dictionary",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "create_dictionary_pconv"
+            ]
+        },
+        {
+            "name": "24 - Copy PConv files to QA",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "copy_pconv_qa_files"
+            ]
+        },
+        {
+            "name": "25 - Zip PConv Files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "zip_pconv_files"
+            ]
+        },
+        {
+            "name": "26 - Copy Zipped PConv Files",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "copy_pconv_zip_files"
             ]
         },
     ]

@@ -25,16 +25,19 @@ from builder.runners.digital_signature import (
 
 from builder.setup.delphi import check_delphi_files
 from builder.runners.delphi import (
+    compile_pconv_versions_projects,
     compile_all_delphi_projects,
     compile_packages,
     compile_qa_project,
     compile_all_projects)
-from builder.runners.dictionary import create_dictionary
+from builder.runners.dictionary import create_dictionary_gfwin, create_dictionary_pconv
 from builder.runners.digital_signature import  list_exe_and_sign
-from builder.runners.zip_files import zip_folder
+from builder.runners.zip_files import zip_gf_folder, zip_pconv_folder
 from builder.runners.copy_files_and_exe import (
     copy_zip_files,
     copy_qa_files,
+    copy_pconv_qa_files,
+    copy_pconv_zip_files,
     environment,
 
 )
@@ -57,9 +60,9 @@ STEP_01_VALIDATE_SETTINGS = 'validate_settings'
 STEP_02_GITLAB_OPERATIONS = 'gitlab_operations'
 STEP_03_DELPHI_SETUP = 'delphi_setup'
 STEP_04_DELPHI_RUN = 'delphi_run'
-STEP_05_CREATE_DICTONARY = 'create_dictonary'
+STEP_05_CREATE_DICTONARY_GFWIN = 'create_dictonary'
 STEP_06_DIGITAL_SIGNATURE = 'digital_signature'
-STEP_07_ZIP_FILES = 'zip_files'
+STEP_07_ZIP_GF_FILES = 'zip_gf_files'
 STEP_08_COPY_FILES = 'copy_files'
 STEP_09_COPY_CLIENT_SHEETS = 'copy_client_sheets'
 STEP_10_FILES_TMSXT_APP= 'files_tmsxt_app'
@@ -71,6 +74,11 @@ STEP_15_COMPILE_QA_EXE_VERSION = 'compile_qa_exe_version'
 STEP_16_COMPILE_ALL_PROJECTS = 'compile_all_projects'
 STEP_17_GET_VERSION_NUMBER = 'get_version_number'
 STEP_18_GET_HOTFIX_VERSION_NUMBER = 'get_hotfix_version_number'
+STEP_19_PCONV_RUN = 'compile_pconv_versions_projects'
+STEP_20_CREATE_DICTONARY_PCONV = 'create_dictionary_pconv'
+STEP_21_COPY_PCONV_QA_FILES = 'copy_pconv_qa_files'
+STEP_22_ZIP_PCONV_FILES = 'zip_pconv_files'
+STEP_23_COPY_PCONV_ZIP_FILES = 'copy_pconv_zip_files'
 
 load_dotenv()
 
@@ -107,6 +115,9 @@ def delphi_run():
     """Function that runs delphi files"""
     compile_all_delphi_projects()
 
+def pconv_run():
+    """Function that runs pconv files"""
+    compile_pconv_versions_projects()
 
 
 if __name__ == '__main__':
@@ -127,9 +138,9 @@ if __name__ == '__main__':
                                  STEP_02_GITLAB_OPERATIONS,
                                  STEP_03_DELPHI_SETUP,
                                  STEP_04_DELPHI_RUN,
-                                 STEP_05_CREATE_DICTONARY,
+                                 STEP_05_CREATE_DICTONARY_GFWIN,
                                  STEP_06_DIGITAL_SIGNATURE,
-                                 STEP_07_ZIP_FILES,
+                                 STEP_07_ZIP_GF_FILES,
                                  STEP_08_COPY_FILES,
                                  STEP_09_COPY_CLIENT_SHEETS,
                                  STEP_10_FILES_TMSXT_APP,
@@ -138,9 +149,7 @@ if __name__ == '__main__':
                                  STEP_13_COPY_QA_FILES,
                                  STEP_14_COMPILE_DELPHI_PACKAGES,
                                  STEP_15_COMPILE_QA_EXE_VERSION,
-                                 STEP_16_COMPILE_ALL_PROJECTS,
-                                 STEP_17_GET_VERSION_NUMBER,
-                                 STEP_18_GET_HOTFIX_VERSION_NUMBER
+                                 STEP_16_COMPILE_ALL_PROJECTS
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -152,9 +161,9 @@ if __name__ == '__main__':
         STEP_02_GITLAB_OPERATIONS: lambda: gitlab_operations(),
         STEP_03_DELPHI_SETUP: lambda: delphi_setup(),
         STEP_04_DELPHI_RUN: lambda: delphi_run(),
-        STEP_05_CREATE_DICTONARY: lambda: create_dictionary(),
+        STEP_05_CREATE_DICTONARY_GFWIN: lambda: create_dictionary_gfwin(),
         STEP_06_DIGITAL_SIGNATURE: lambda: list_exe_and_sign(outputbin),
-        STEP_07_ZIP_FILES: lambda: zip_folder(),
+        STEP_07_ZIP_GF_FILES: lambda: zip_gf_folder(),
         STEP_08_COPY_FILES: lambda: copy_zip_files(),
         STEP_09_COPY_CLIENT_SHEETS: lambda: copy_clients_sheets(),
         STEP_10_FILES_TMSXT_APP: lambda: compile_xt(),
@@ -165,7 +174,12 @@ if __name__ == '__main__':
         STEP_15_COMPILE_QA_EXE_VERSION: lambda: compile_qa_project(),
         STEP_16_COMPILE_ALL_PROJECTS: lambda: compile_all_projects(),
         STEP_17_GET_VERSION_NUMBER: lambda: get_version_number(),
-        STEP_18_GET_HOTFIX_VERSION_NUMBER: lambda: get_hotfix_version_number()
+        STEP_18_GET_HOTFIX_VERSION_NUMBER: lambda: get_hotfix_version_number(),
+        STEP_19_PCONV_RUN: lambda: compile_pconv_versions_projects(),
+        STEP_20_CREATE_DICTONARY_PCONV: lambda: create_dictionary_pconv(),
+        STEP_21_COPY_PCONV_QA_FILES: lambda: copy_pconv_qa_files(),
+        STEP_22_ZIP_PCONV_FILES: lambda: zip_pconv_folder(),
+        STEP_23_COPY_PCONV_ZIP_FILES: lambda: copy_pconv_zip_files(),
     }
 
     action = step_actions.get(args.step)
