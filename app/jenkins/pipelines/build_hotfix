@@ -143,7 +143,7 @@ pipeline {
             steps {
                 echo 'Comprimindo arquivos do build...'
                 bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_files
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_gf_files
                 """
             }
         }

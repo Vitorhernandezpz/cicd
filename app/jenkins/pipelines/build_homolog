@@ -133,7 +133,7 @@ pipeline {
             steps {
                 echo 'Zipping Files...'
                 bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s zip_files
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s zip_gf_files
                 """
             }
         }
