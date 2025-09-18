@@ -111,39 +111,6 @@ def quarter_check(env_file_path):
         logger.info("The quarter has not changed. No updates to RELEASE_VERSION or BUILD_VERSION.")
 
 
-def update_version_homologation(env_file_path, new_value=685):
-    if not os.path.exists(env_file_path):
-        raise FileNotFoundError(f"The file {env_file_path} does not exist.")
-    
-    
-    env_vars = dotenv_values(env_file_path)
-    build = int(env_vars.get("BUILD_VERSION", 1))
-    build = build * 10
-    set_key(env_file_path, "BUILD_VERSION", str(build), quote_mode='never')
-    logger.info(f"BUILD_VERSION multiplicado por 10. Novo valor: {build}")    
-
-    with open(env_file_path, "r") as file:
-        lines = file.readlines()
-
-    updated_lines = []
-    variable_found = False
-
-    for line in lines:
-        if line.startswith("VERSIONS_HOMOLOGATION="):
-            updated_lines.append(f"VERSIONS_HOMOLOGATION={new_value}\n")
-            variable_found = True
-            logger.info(f"VERSIONS_HOMOLOGATION atualizado para {new_value}")
-        else:
-            updated_lines.append(line)
-
-    if not variable_found:
-        updated_lines.append(f"VERSIONS_HOMOLOGATION={new_value}\n")
-        logger.info(f"VERSIONS_HOMOLOGATION adicionada com valor {new_value}")
-
-    with open(env_file_path, "w") as file:
-        file.writelines(updated_lines)
-
-
 def increment_build_number(env_file_path):
     logger.info("Incrementing BUILD_VERSION number")
     if not os.path.exists(env_file_path):
@@ -164,9 +131,7 @@ def run():
                                              'restore',
                                              'increment_build_number',
                                              'multiply',
-                                             'quarter',
-                                             'update_homologation'
-
+                                             'quarter'
                                              ],
                         required=True,
                         help="Action to perform: backup, restore, or increment")
@@ -189,8 +154,6 @@ def run():
         build_production(args.env_file,)
     elif args.action == 'quarter':
         quarter_check(args.env_file)
-    elif args.action == 'update_homologation':
-        update_version_homologation(args.env_file)
 
 
 if __name__ == "__main__":
