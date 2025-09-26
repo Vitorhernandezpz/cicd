@@ -226,13 +226,29 @@ def get_next_hotfix_version():
         query = f"""
         SELECT
             release,
+            build_number
+        FROM public.versions
+        WHERE environment = '{ENV_PRODUCTION}'
+          and hotfix = 1
+          and date = CURRENT_DATE
+        """
+        logging.info(f"Executing query for get current Hotfix {ENV_PRODUCTION} release/build version")
+        cursor.execute(query)
+        data = cursor.fetchall()
+        if len(data) > 0:
+            release, build_number = data[0][0], data[0][1]
+            return release, build_number
+        
+        query = f"""
+        SELECT
+            release,
             MAX(build_number) AS build_number,
             quarter
         FROM public.versions
         WHERE environment = '{ENV_PRODUCTION}'
         group by quarter, release
         """
-        logging.info(f"Executing query for get last {ENV_PRODUCTION} release/build version")
+        logging.info(f"No hotfix four for today. Executing query for get last {ENV_PRODUCTION} release/build version")
         cursor.execute(query)
         data = cursor.fetchall()[0]
         release, build_number = data[0], data[1]

@@ -15,18 +15,7 @@ pipeline {
     }
 
     stages {
-
-        stage('01- Install Requirements venv') {
-            steps {
-                powershell """
-                cd ${WORK_DIR}
-                ${PYTHON_PATH} -m pip install --upgrade pip
-                ${PYTHON_PATH} -m pip install -r ${REQUIREMENTS_PATH}
-                """
-            }
-        }    
-
-        stage('02- Get release number for today') {
+        stage('01- Get release number for today') {
             steps {
                 echo 'Obtendo release Homologação de hoje ...'
                 bat """
@@ -35,7 +24,7 @@ pipeline {
             }
         }
 
-        stage('03- Deleting all files') {
+        stage('02- Deleting all files') {
             steps {
                 echo 'Applying Delphi setup...'
                 bat """
@@ -45,7 +34,7 @@ pipeline {
         }
         
 
-        stage('04- Validating basic settings') {
+        stage('03- Validating basic settings') {
             steps {
                 echo 'Validating basic settings...'
                 bat """
@@ -54,7 +43,7 @@ pipeline {
             }
         }
 
-        stage('05- Updating local repo from Gitlab') {
+        stage('04- Updating local repo from Gitlab') {
             steps {
                 echo 'Updating local repo from Gitlab...'
                 bat """
@@ -63,7 +52,7 @@ pipeline {
             }
         }
 
-        stage('06- Applying Delphi setup') {
+        stage('05- Applying Delphi setup') {
             steps {
                 echo 'Applying Delphi setup...'
                 bat """
@@ -72,7 +61,7 @@ pipeline {
             }
         }
 
-        stage('07- Compiling packages') {
+        stage('06- Compiling packages') {
             steps {
                 echo 'Compiling packages...'
                 bat """
@@ -81,7 +70,7 @@ pipeline {
             }
         }
 
-        stage('08- Compiling QA exe version 6.85') {
+        stage('07- Compiling QA exe version 6.85') {
             steps {
                 echo 'Compiling QA exe version...'
                 bat """
@@ -90,7 +79,7 @@ pipeline {
             }
         }
 
-        stage('09- Generating Dictionary') {
+        stage('08- Generating Dictionary') {
             steps {
                 echo 'Generating Dictionary...'
                 bat """
@@ -98,7 +87,7 @@ pipeline {
                 """
             }
         }
-        stage('05-  Copy QA files to directory') {
+        stage('09-  Copy QA files to directory') {
             steps {
                 echo 'Copying QA Files...'
                 bat """
