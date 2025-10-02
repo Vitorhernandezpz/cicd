@@ -415,6 +415,20 @@
                 "copy_pconv_zip_files"
             ]
         },
+        {
+            "name": "27 - trigger_email_qa",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/automations/trigger_email_qa.py",
+            "args": [
+                "-e",
+                "homolog",
+                "-s",
+                "monitor_jobs"
+            ]
+        },
     ]
 
 }
