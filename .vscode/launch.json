@@ -226,7 +226,7 @@
                 "--action",
                 "increment_build_number",
                 "--env_file",
-                "C:/Gkocorp/projects/ci-cd/.env"
+                "C:/Devops/ci-cd/.env"
             ]
         },
 
