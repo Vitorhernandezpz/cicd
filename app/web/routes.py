@@ -30,8 +30,7 @@ def __handle_error(exception):
 def index():
 
     '''Tabela refernte aos 5 dias de status de homologação'''
-    five_days_ago = datetime.now(timezone.utc) - timedelta(days=5)
-    trr = TRRResults.query.filter(TRRResults.created_at >= five_days_ago).order_by(TRRResults.created_at.desc()).all()
+    trr = TRRResults.query.order_by(TRRResults.created_at.desc()).limit(5).all()
     latest_result = trr[0] if trr else None
     release_atual = latest_result.release if latest_result else "Not Available"
     created_at = latest_result.created_at.strftime('%Y-%m-%d %H:%M:%S') if latest_result else "Not Available"
@@ -114,11 +113,7 @@ def insert():
 @bp.route('/trr/result', methods=['GET'])
 def list():
 
-    five_days_ago = datetime.now(timezone.utc) - timedelta(days=5)
-
-    query = TRRResults.query.filter(TRRResults.created_at >= five_days_ago).order_by(TRRResults.created_at.desc())
-    results = query.all()
-
+    results = TRRResults.query.order_by(TRRResults.created_at.desc()).limit(5).all()
 
     top_last_n = int(request.args.get('top_last_n', 0))
     if top_last_n > 0:

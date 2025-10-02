@@ -55,6 +55,7 @@ from miscelaneous.delete_zipfiles import (
     delete_zip_files,
 )
 
+from automations.trigger_email_qa import monitor_jobs
 
 STEP_01_VALIDATE_SETTINGS = 'validate_settings'
 STEP_02_GITLAB_OPERATIONS = 'gitlab_operations'
@@ -79,6 +80,7 @@ STEP_20_CREATE_DICTONARY_PCONV = 'create_dictionary_pconv'
 STEP_21_COPY_PCONV_QA_FILES = 'copy_pconv_qa_files'
 STEP_22_ZIP_PCONV_FILES = 'zip_pconv_files'
 STEP_23_COPY_PCONV_ZIP_FILES = 'copy_pconv_zip_files'
+STEP_24_TRIGGER_EMAIL_QA =  'monitor_jobs'
 
 load_dotenv()
 
@@ -156,7 +158,8 @@ if __name__ == '__main__':
                                  STEP_20_CREATE_DICTONARY_PCONV,
                                  STEP_21_COPY_PCONV_QA_FILES,
                                  STEP_22_ZIP_PCONV_FILES,
-                                 STEP_23_COPY_PCONV_ZIP_FILES
+                                 STEP_23_COPY_PCONV_ZIP_FILES,
+                                 STEP_24_TRIGGER_EMAIL_QA
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -187,6 +190,7 @@ if __name__ == '__main__':
         STEP_21_COPY_PCONV_QA_FILES: lambda: copy_pconv_qa_files(),
         STEP_22_ZIP_PCONV_FILES: lambda: zip_pconv_folder(),
         STEP_23_COPY_PCONV_ZIP_FILES: lambda: copy_pconv_zip_files(),
+        STEP_24_TRIGGER_EMAIL_QA: lambda: monitor_jobs()
     }
 
     action = step_actions.get(args.step)
