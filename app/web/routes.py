@@ -1,7 +1,11 @@
 from datetime import datetime, timedelta, timezone
 from models.TRRresults import TRRResults, StatusEnum
 from models.ProductionResults import ProductionResults, StatusEnum
+import sys
 import os
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from builder.runners.copy_files_to_client_sheets import copy_clients_sheets
+import logging
 from flask import (
     Blueprint,
     render_template,
@@ -103,7 +107,12 @@ def insert():
         db = get_database()
         db.session.add(trrresult)
         db.session.commit()
-        return jsonify({"status":"Success"}), 201
+        response = jsonify({"status":"Success"})
+        response.status_code = 201
+        if status_str == 'Aprovado':
+            import threading
+            threading.Thread(target=copy_clients_sheets).start()
+        return response
 
     except Exception as e:
         return __handle_error(e)
