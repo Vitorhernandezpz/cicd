@@ -167,7 +167,7 @@ def main():
         sftp_client.create_remote_dir(remote_base_dir)
 
         local_dir = sftp_client.get_dynamic_directories()
-        versions_to_upload = [681, 682, 683, 684, 685, 686]
+        versions_to_upload = [681, 682, 683, 684, 685, 686, 701]
 
         sftp_client.upload_version_files(local_dir, remote_base_dir, versions_to_upload)
     finally:
