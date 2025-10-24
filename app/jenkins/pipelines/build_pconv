@@ -89,9 +89,9 @@ pipeline {
                 """
             }
         }
-        stage('09-  Copy Pconv files to stage area') {
+        stage('09-  Copy Pconv ZIP files to stage area') {
             steps {
-                echo 'Copying Files to stage area (ver_compiladas)...'
+                echo 'Copying ZIP Files to stage area (ver_compiladas)...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s copy_pconv_zip_files
                 """
