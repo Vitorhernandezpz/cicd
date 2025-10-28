@@ -40,16 +40,7 @@ pipeline {
             }
         }
 
-        stage('02- Get release number for today') {
-            steps {
-                echo 'Obtendo release Hoffix...'
-                bat """
-                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e develop -s get_hotfix_version_number ^
-                """
-            }
-        }
-
-        stage('03- Backup .env') {
+        stage('02- Backup .env') {
             steps {
                 script {
                     echo "Fazendo backup do arquivo .env..."
@@ -60,7 +51,16 @@ pipeline {
             }
         }
 
-        stage('03- Why Hotfix') {
+        stage('03- Get release number for today') {
+            steps {
+                echo 'Obtendo release Hoffix...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e develop -s get_hotfix_version_number ^
+                """
+            }
+        }
+
+        stage('04- Why Hotfix') {
             steps {
                 echo 'Motivo de Hotfix...'
                 bat """
@@ -71,7 +71,7 @@ pipeline {
             }
         }
         
-        stage('04- Deleting all files') {
+        stage('05- Deleting all files') {
             steps {
                 echo 'Applying Delphi setup...'
                 bat """
@@ -79,15 +79,15 @@ pipeline {
                 """
             }
         }
-        stage('05- Validating Settings') {
+        stage('06- Validating Settings') {
             steps {
-                echo 'Validando configurações...'
+                echo 'Validando configuraï¿½ï¿½es...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
                 """
             }
         }
-        stage('06- Updating local repo from Gitlab') {
+        stage('07- Updating local repo from Gitlab') {
             steps {
                 echo 'Updating local repo from Gitlab...'
                 bat """
@@ -96,15 +96,15 @@ pipeline {
             }
         }
         
-        stage('07- Applying Delphi Setup') {
+        stage('08- Applying Delphi Setup') {
             steps {
-                echo 'Aplicando configuração Delphi...'
+                echo 'Aplicando configuraï¿½ï¿½o Delphi...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
                 """
             }
         }
-        stage('08- Compiling tmsxt-app') {
+        stage('09- Compiling tmsxt-app') {
             steps {
                 echo 'Compiling projects...'
                 bat """
@@ -112,7 +112,7 @@ pipeline {
                 """
             }
         }
-        stage('09- Compiling Projects') {
+        stage('10- Compiling Projects') {
             steps {
                 echo 'Compilando projetos Delphi...'
                 bat """
@@ -121,25 +121,25 @@ pipeline {
             }
         }
 
-        stage('10- Creating Dictionary') {
+        stage('11- Creating Dictionary') {
             steps {
-                echo 'Gerando dicionário...'
+                echo 'Gerando dicionï¿½rio...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
                 """
             }
         }
 
-        stage('11- Digital Signature') {
+        stage('12- Digital Signature') {
             steps {
-                echo 'Assinando os executáveis...'
+                echo 'Assinando os executï¿½veis...'
                 bat """
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
                 """
             }
         }
 
-        stage('12- Zip Files') {
+        stage('13- Zip Files') {
             steps {
                 echo 'Comprimindo arquivos do build...'
                 bat """
@@ -148,9 +148,9 @@ pipeline {
             }
         }
 
-        stage('13- Copy Files to Repository (221)') {
+        stage('14- Copy Files to Repository (221)') {
             steps {
-                echo 'Copiando build para repositório Produção...'
+                echo 'Copiando build para repositï¿½rio Produï¿½ï¿½o...'
                 bat """
                 set ENVIRONMENT=${ENVIRONMENT}
                 ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
@@ -158,7 +158,7 @@ pipeline {
             }
         }
 
-        stage('14- Delete Zip Files OUTPUBIN') {
+        stage('15- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Removendo arquivos zipados...'
                 bat """
@@ -166,7 +166,7 @@ pipeline {
                 """
             }
         }
-        stage('15- Update com site GKORETE') {
+        stage('16- Update com site GKORETE') {
             steps {
                 echo 'Updating pakages of gko files on website ...'
                 bat """
@@ -174,7 +174,7 @@ pipeline {
                 """
             }
         }
-        stage('16- Restore .env Backup') {
+        stage('17- Restore .env Backup') {
             steps {
                 script {
                     echo "Restaurando o arquivo .env a partir do backup..."
@@ -185,7 +185,7 @@ pipeline {
                         ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
                         """
                     } else {
-                        echo "Backup não encontrado, não foi possível restaurar o arquivo .env."
+                        echo "Backup nï¿½o encontrado, nï¿½o foi possï¿½vel restaurar o arquivo .env."
                     }
                 }
             }
@@ -200,28 +200,28 @@ pipeline {
                 """
         }
         success {
-            echo 'Compilação GKO Frete Hotfix concluída com sucesso.'
+            echo 'Compilaï¿½ï¿½o GKO Frete Hotfix concluï¿½da com sucesso.'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "Compilação Hotfix OK" ^
-                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release Hotfix." ^
+                    -s "Compilaï¿½ï¿½o Hotfix OK" ^
+                    -m "Olï¿½, informo que nao houve erros na compilacao do GKO liberaï¿½ï¿½o de release Hotfix." ^
                     -b "${env.BUILD_URL}"
             """
         }
         failure {
-            echo 'Compilação GKO Frete Hotfix falhou. Enviando e-mail de erro...'
+            echo 'Compilaï¿½ï¿½o GKO Frete Hotfix falhou. Enviando e-mail de erro...'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
-                    -s "Falha na Compilação GKO Frete Hotfix" ^
-                    -m "Olá, a compilação para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes." ^
+                    -s "Falha na Compilaï¿½ï¿½o GKO Frete Hotfix" ^
+                    -m "Olï¿½, a compilaï¿½ï¿½o para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes." ^
                     -b "${env.BUILD_URL}"
             """
         }
