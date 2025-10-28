@@ -2,6 +2,7 @@ import os
 import shutil
 from dotenv import load_dotenv
 from miscelaneous.logger import get_logger
+from miscelaneous.send_mail import send_email
 
 load_dotenv()
 logger = get_logger(__name__)
@@ -64,6 +65,7 @@ def copy_clients_sheets():
 
     update_release_file()
     logger.info("Everything was copied!")
+    send_email("compilador@senior.com.br","vitor.perez@senior.com.br,qa@gko.com.br","success","Atualizacao de planilha de clientes","Ola Pessoal, A planilha de clientes foi atualizada com sucesso.")
 
 def copy_xt_files(version_path, destination):
     directories = ["DicSQL_DBEX", "DicORACLE_DBEX"]
@@ -119,9 +121,11 @@ def update_release_file():
         return FileNotFoundError(msg)
     
     release = os.getenv("RELEASE_VERSION")
-    build = os.getenv("BUILD_VERSION")
+    current_build = os.getenv("BUILD_VERSION")
 
     with open(release_file_path, 'w') as file:
+        correct_build = (int(current_build)-1)
+        build = str(correct_build)
         env_version = f"{release}.{build}"
         file.write(env_version)
         logger.info(f"Updated version in {release_file_path} to: {env_version}")
