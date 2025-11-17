@@ -429,6 +429,20 @@
                 "monitor_jobs"
             ]
         },
+        {
+            "name": "28 - Finalize Release",
+            "type": "debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "finalize_release"
+            ]
+        }
     ]
 
 }

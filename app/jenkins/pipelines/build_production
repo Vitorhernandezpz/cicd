@@ -144,6 +144,15 @@ pipeline {
             }
         }
 
+        stage('15- Finalizing release') {
+            steps {
+                echo 'creating tag release and updating master branch from develop...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s finalize_release
+                """
+            }
+        }
+
     }
 
     post {
@@ -154,28 +163,28 @@ pipeline {
                 """
         }
         success {
-            echo 'CompilaÁ„o GKO Frete ProduÁ„o concluÌda com sucesso.'
+            echo 'Compila√ß√£o GKO Frete Produ√ß√£o conclu√≠da com sucesso.'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "CompilaÁ„o ProduÁ„o OK" ^
-                    -m "Ol·, informo que nao houve erros na compilacao do GKO liberaÁ„o de release ." ^
+                    -s "Compila√ß√£o Produ√ß√£o OK" ^
+                    -m "Ol√°, informo que nao houve erros na compilacao do GKO libera√ß√£o de release ." ^
                     -b "${env.BUILD_URL}"
             """
         }
         failure {
-            echo 'CompilaÁ„o GKO Frete falhou. Enviando e-mail de erro...'
+            echo 'Compila√ß√£o GKO Frete falhou. Enviando e-mail de erro...'
             bat """
             chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
-                    -s "Falha na CompilaÁ„o GKO Frete de ProduÁ„o" ^
-                    -m "Ol·, a CompilaÁ„o para a versao GKO Frete ProduÁ„o falhou. Verifique os logs para mais detalhes." ^
+                    -s "Falha na Compila√ß√£o GKO Frete de Produ√ß√£o" ^
+                    -m "Ol√°, a Compila√ß√£o para a versao GKO Frete Produ√ß√£o falhou. Verifique os logs para mais detalhes." ^
                     -b "${env.BUILD_URL}"
             """
         }

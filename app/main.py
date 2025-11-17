@@ -12,9 +12,11 @@ from builder.setup.validate_settings import (
 from builder.version_control.gitlab import (
     clone,
     checkout,
+    create_release_tag,
     pull,
     restore,
-    log
+    log,
+    update_master_from_develop
 )
 from builder.runners.version_manager import (
     get_version_number, get_hotfix_version_number)
@@ -81,6 +83,7 @@ STEP_21_COPY_PCONV_QA_FILES = 'copy_pconv_qa_files'
 STEP_22_ZIP_PCONV_FILES = 'zip_pconv_files'
 STEP_23_COPY_PCONV_ZIP_FILES = 'copy_pconv_zip_files'
 STEP_24_TRIGGER_EMAIL_QA =  'monitor_jobs'
+STEP_25_FINALIZE_RELEASE = 'finalize_release'
 
 load_dotenv()
 
@@ -107,7 +110,11 @@ def gitlab_operations():
     checkout()
     pull()
     log()
-
+    
+def finalize_release():
+    """Function that finalizes the release by creating tags and updating master branch from develop"""
+    create_release_tag()
+    update_master_from_develop()
 
 def delphi_setup():
     """Function that evaluates delphi environment variable files"""
@@ -159,7 +166,8 @@ if __name__ == '__main__':
                                  STEP_21_COPY_PCONV_QA_FILES,
                                  STEP_22_ZIP_PCONV_FILES,
                                  STEP_23_COPY_PCONV_ZIP_FILES,
-                                 STEP_24_TRIGGER_EMAIL_QA
+                                 STEP_24_TRIGGER_EMAIL_QA,
+                                 STEP_25_FINALIZE_RELEASE
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -190,7 +198,8 @@ if __name__ == '__main__':
         STEP_21_COPY_PCONV_QA_FILES: lambda: copy_pconv_qa_files(),
         STEP_22_ZIP_PCONV_FILES: lambda: zip_pconv_folder(),
         STEP_23_COPY_PCONV_ZIP_FILES: lambda: copy_pconv_zip_files(),
-        STEP_24_TRIGGER_EMAIL_QA: lambda: monitor_jobs()
+        STEP_24_TRIGGER_EMAIL_QA: lambda: monitor_jobs(),
+        STEP_25_FINALIZE_RELEASE: lambda: finalize_release()
     }
 
     action = step_actions.get(args.step)

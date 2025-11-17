@@ -12,8 +12,8 @@ logger = get_logger(__name__)
 
 
 directory = os.getenv('GKOFRETEDIR')
-release = os.getenv('RELEASE_VERSIOM')
-build = os.getenv('BUILD_VERSIOM')
+release = os.getenv('RELEASE_VERSION')
+build = os.getenv('BUILD_VERSION')
 
 
 def process_projects(callback):
@@ -121,4 +121,34 @@ def add():
             f'Add  everthing on "{project}" from branch "{branch}"...')
         execute_git_command("add", ["."])
     process_projects(log_callback)
+
+
+def update_master_from_develop():
+    """Atualiza a branch master com as alterações da branch develop"""
+    def update_master_callback(project, branch):
+        display_output(f'Updating master branch from develop for project "{project}"...')
+        execute_git_command("checkout", ["develop"])
+        execute_git_command("pull", ["origin", "develop"])
+        execute_git_command("checkout", ["master"])
+        execute_git_command("pull", ["origin", "master"])
+        execute_git_command("merge", ["develop"])
+        execute_git_command("push", ["origin", "master"])
+        logger.info(f'Master branch updated from develop for project "{project}"')
+    
+    process_projects(update_master_callback)
+
+
+def create_release_tag():
+    """Cria uma tag baseada no release.build e faz push para o repositório"""
+    tag_name = f"{release}.{build}"
+    message = f"Release {release}.{build}"
+    
+    def create_tag_callback(project, branch):
+        display_output(f'Creating tag "{tag_name}" for project "{project}"...')
+        execute_git_command("checkout", ["develop"])
+        git_create_tag(tag_name, message)
+        execute_git_command("push", ["origin", tag_name])
+        logger.info(f'Tag "{tag_name}" created and pushed for project "{project}"')
+    
+    process_projects(create_tag_callback)
 
