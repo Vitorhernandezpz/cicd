@@ -140,7 +140,7 @@ def update_master_from_develop():
 
 def create_release_tag():
     """Cria uma tag baseada no release.build e faz push para o repositório"""
-    tag_name = f"{release}.{build}"
+    tag_name = f"v{release}.{build}"
     message = f"Release {release}.{build}"
     
     def create_tag_callback(project, branch):
