@@ -91,17 +91,20 @@ def get_new_build_number():
     cursor = conn.cursor()
     
     query = f"""
-    SELECT
-        MAX(build_number) + 1 AS next_build_number,
+    SELECT 
+        build_number,
         quarter,
         release
     FROM public.versions
     WHERE environment = '{ENV_HOMOLOG}'
-    group by quarter, release
+    ORDER BY date DESC, id DESC
+    LIMIT 1;
     """
     cursor.execute(query)
     data = list(cursor.fetchall())
-    next_build_number, quarter, release = data[0][0], data[0][1], data[0][2]
+    build_number, quarter, release = data[0][0], data[0][1], data[0][2]
+    
+    next_build_number = build_number + 1 
     
     has_changed_quarter = quarter != get_quarter()
     if has_changed_quarter:
@@ -171,24 +174,26 @@ def get_develop_build_number():
         query = f"""
         SELECT
             release,
-            MAX(build_number)+1 AS build_number,
+            build_number AS build_number,
             quarter
         FROM public.versions
         WHERE environment = '{ENV_HOMOLOG}'
-        group by quarter, release
+        ORDER BY date DESC, id DESC
+        LIMIT 1;
         """
         logging.info("Executing query for get release version")
         cursor.execute(query)
         data = cursor.fetchall()[0]
         release, build_number, quarter = data[0], data[1], data[2]
-    
+        next_build_number = build_number + 1
+        
         has_changed_quarter = quarter != get_quarter()
         if has_changed_quarter:
-            build_number = 1
+            next_build_number = 1
             release += 1
             quarter = get_quarter()
             
-        build_number = build_number * 10    
+        build_number = next_build_number * 10    
         base_insert = f"""
         INSERT INTO public.versions("build_number",
                                     "date",
@@ -240,13 +245,14 @@ def get_next_hotfix_version():
             return release, build_number
         
         query = f"""
-        SELECT
-            release,
-            MAX(build_number) AS build_number,
-            quarter
-        FROM public.versions
-        WHERE environment = '{ENV_PRODUCTION}'
-        group by quarter, release
+            SELECT
+                release,
+                build_number,
+                quarter
+            FROM public.versions
+            WHERE environment = '{ENV_PRODUCTION}'
+            ORDER BY date DESC, id DESC
+            LIMIT 1;
         """
         logging.info(f"No hotfix four for today. Executing query for get last {ENV_PRODUCTION} release/build version")
         cursor.execute(query)
