@@ -20,6 +20,8 @@ def copy_clients_sheets():
 
             version_folder_name = f"Vr{version}"
             version_path = os.path.join(outputbin, file)
+            logger.info(f'OUTPUTBIN dentro do método copy_clients_sheets: '+outputbin)
+            logger.info(f'Version Path: '+version_path)
 
             if os.path.exists(version_path):
                 if version in valid_versions:
@@ -89,6 +91,7 @@ def copy_xt_files(version_path, destination):
 
 
 def copy_destination(version_path, destination):
+    logger.info('version path into copy_destination: '+version_path)
     dbex_path = os.path.join(destination, "dbex")
     os.makedirs(dbex_path, exist_ok=True)
 
