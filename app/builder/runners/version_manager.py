@@ -24,12 +24,17 @@ def set_build_on_dotenv_file(release_number, build_number):
 
     if not os.path.exists(env_path):
         raise FileNotFoundError(f".env file not found in: {env_path}")
+    logging.info(f'Old Release: ' + os.environ.get("RELEASE_VERSION"))
+    logging.info(f'Old Build: ' + os.environ.get("BUILD_VERSION"))
     set_key(env_path, "RELEASE_VERSION", str(release_number), quote_mode='never')
     set_key(env_path, "BUILD_VERSION", str(build_number), quote_mode='never')
+    logging.info(f'Current Release após o set_key: '+ str(release_number))
+    logging.info(f'Current Build após o set_key: ' + str(build_number))
     
     new_output_path = os.environ.get("BASE_OUTPUTBIN")
     new_output_path = new_output_path.removesuffix("/").removesuffix("\\")
     new_output_path = f'{new_output_path}/{release_number}_{build_number}'
+    logging.info(f'Novo outputbin: ' + new_output_path)
     set_key(env_path, "OUTPUTBIN", new_output_path, quote_mode='never')
 
 
@@ -130,6 +135,7 @@ def get_new_build_number():
         '{release}'
       )
     """
+    logging.info(f'Inserção no banco do dia: '+base_insert)
     cursor.execute(base_insert)
     conn.commit()
     cursor.close()

@@ -20,9 +20,35 @@ import plotly.io as pio
 
 bp = Blueprint("bp", __name__)
 
+# Configurar logging para arquivo
+def setup_client_sheets_logging():
+    """Configura logging específico para copy_clients_sheets em arquivo"""
+    log_dir = os.path.join(os.path.dirname(__file__), '..', 'logs')
+    os.makedirs(log_dir, exist_ok=True)
+    
+    log_file = os.path.join(log_dir, 'client_sheets_updates.log')
+    
+    # Configurar handler para arquivo
+    file_handler = logging.FileHandler(log_file, encoding='utf-8')
+    file_handler.setLevel(logging.INFO)
+    
+    # Formato do log
+    formatter = logging.Formatter(
+        '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
+    file_handler.setFormatter(formatter)
+    
+    # Obter logger específico do copy_clients_sheets
+    sheets_logger = logging.getLogger('builder.runners.copy_files_to_client_sheets')
+    sheets_logger.addHandler(file_handler)
+    sheets_logger.setLevel(logging.INFO)
+    
+    return log_file
 
 def init_routes(app):
     app.register_blueprint(bp)
+    # Configurar logging quando as rotas são inicializadas
+    setup_client_sheets_logging()
 
 
 def __handle_error(exception):
@@ -111,7 +137,17 @@ def insert():
         response = jsonify({"status":"Success"})
         response.status_code = 201
         if status_str == 'Aprovado':
-            threading.Thread(target=copy_clients_sheets).start()
+            # Função wrapper para adicionar logs específicos da API
+            def run_copy_with_api_logs():
+                api_logger = logging.getLogger('builder.runners.copy_files_to_client_sheets')
+                api_logger.info(f"=== INICIANDO ATUALIZAÇÃO VIA API === Release: {release}")
+                try:
+                    copy_clients_sheets()
+                    api_logger.info(f"=== ATUALIZAÇÃO CONCLUÍDA VIA API === Release: {release}")
+                except Exception as e:
+                    api_logger.error(f"=== ERRO NA ATUALIZAÇÃO VIA API === Release: {release}, Erro: {e}")
+            
+            threading.Thread(target=run_copy_with_api_logs).start()
         return response
 
     except Exception as e:
