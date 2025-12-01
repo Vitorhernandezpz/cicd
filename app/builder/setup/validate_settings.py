@@ -56,7 +56,8 @@ def validate_basic_infos():
         'DIRECTORY_PCONV_QA_HOMOLOG',
         'VERSIONS_PCONV',
         'DIRECTORY_PCONV_QA_PROD',
-        'SQLALCHEMY_DATABASE_URI'
+        'SQLALCHEMY_DATABASE_URI',
+        'DIRECTORY_OFICIAL'
         ]
     errors = []
     for env in environment_env:

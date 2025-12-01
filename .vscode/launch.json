@@ -442,6 +442,20 @@
                 "-s",
                 "finalize_release"
             ]
+        },
+        {
+            "name":"29 - copy oficial zip",
+            "type":"debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "copy_zip_files_to_official_directory"
+            ]
         }
     ]
 

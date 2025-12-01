@@ -2,6 +2,7 @@ import os
 import shutil
 from datetime import datetime as dt
 from dotenv import load_dotenv
+from miscelaneous.send_mail import send_email
 from miscelaneous.logger import get_logger
 from builder.runners.const import QA_EXE_VERSION
 from builder.runners.zip_files import rename_prscf_files, rename_pconv_files
@@ -203,3 +204,121 @@ def copy_pconv_qa_files():
                 return
                 
     logger.error(f"Failed to copy PCONV files after {N_ATTEMPTS} attempts")
+
+def locate_release_across_months(source_dir, target_release):
+    """
+    Busca um release específico no mês atual e no mês anterior
+    
+    Resolve o problema de releases compiladas em mês anterior mas aprovadas em mês atual
+    Exemplo: Release 561.440 compilada em novembro, mas TRR aprovado em dezembro
+    """
+    current_date = dt.now()
+    
+    logger.info(f"Searching for release {target_release} in current and previous month...")
+    
+    for months_back in range(2):
+        # Calcula a data do mês a verificar
+        year_to_check = current_date.year
+        month_to_check = current_date.month - months_back
+        
+        # Ajusta ano se mês ficou negativo
+        if month_to_check <= 0:
+            month_to_check += 12
+            year_to_check -= 1
+        
+        year_month = f"{year_to_check}.{month_to_check:02d}"
+        candidate_path = os.path.join(source_dir, year_month, target_release)
+        logger.info(f"Checking if exists: {candidate_path}")
+        
+        if os.path.exists(candidate_path):
+            logger.info(f"✓ Found release {target_release} in {year_month} ({candidate_path})")
+            return candidate_path
+        else:
+            logger.info(f"✗ Not found in {year_month}")
+    
+    logger.error(f"Release {target_release} not found in current or previous month in {source_dir}")
+    return None
+
+def copy_zip_files_to_official_directory(full_release=''):
+    """Copies ZIP files from DIRECTORY_PRODUCTION to DIRECTORY_OFICIAL_PRODUCTION"""
+    source_dir = os.getenv("DIRECTORY_PRODUCTION")
+    dest_dir = os.getenv("DIRECTORY_OFICIAL")
+    
+    if not source_dir or not dest_dir:
+        logger.error("DIRECTORY_PRODUCTION ou DIRECTORY_OFICIAL_PRODUCTION não configurados")
+        return
+    
+    logger.info("Copying ZIP files from production to official production...")
+    
+    release_dest = os.path.join(dest_dir, full_release)
+    create_directory(release_dest)
+    
+    source_release = locate_release_across_months(source_dir, full_release)
+    
+    if not os.path.exists(source_release):
+        logger.warning(f"Source release in directory_production not found: {source_release}")
+        return
+    
+    for root, _, files in os.walk(source_release):
+        for file in files:
+            if file.endswith('.zip') and "Vr" in file:
+                version = file.split("Vr")[-1].split('.')[0]
+                
+                versions_path = os.path.join(release_dest, f"Vr{version}")
+                create_directory(versions_path)
+
+                source_zip_path = os.path.join(root, file)
+                dest_zip_path = os.path.join(versions_path, file)
+                
+                shutil.copy(source_zip_path, dest_zip_path)
+                logger.info(f"Copy from production: {source_zip_path} to oficial {dest_zip_path}")
+    
+    rotate_official_releases(dest_dir, full_release)
+    
+    send_email("compilador@senior.com.br","vitor.perez@senior.com.br","success","Cópia para o repositório oficial","Ola Pessoal, o pacote oficial foi copiado para o repositório oficial com sucesso.")
+
+
+def rotate_official_releases(dest_dir, current_release):
+    """Mantém apenas os últimos 5 releases no diretório oficial removendo os mais antigos"""
+    if not os.path.exists(dest_dir):
+        return
+    
+    releases = []
+    for item in os.listdir(dest_dir):
+        item_path = os.path.join(dest_dir, item)
+        if os.path.isdir(item_path) and '.' in item:
+            parts = item.split('.')
+            if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                releases.append(item)
+            else:
+                logger.warning(f"Skipping invalid release format: {item}")
+
+    # Ordena os releases (mais recente primeiro)
+    # Converte cada release "X.Y" em lista de números [X, Y] para ordenação numérica correta
+    # Exemplo: "1.10" vira [1, 10], que é maior que "1.2" -> [1, 2]
+    
+    def get_release_version_parts(release_name):
+        string_parts = release_name.split('.')
+    
+        numeric_parts = []
+        for part in string_parts:
+            numeric_part = int(part)
+            numeric_parts.append(numeric_part)
+        return numeric_parts
+    
+    releases.sort(key=get_release_version_parts, reverse=True)
+    
+    if len(releases) > 5:
+        releases_to_remove = releases[5:]  # Mantém apenas os primeiros 5
+        for old_release in releases_to_remove:
+            if old_release != current_release:  # Não remove o release atual
+                old_release_path = os.path.join(dest_dir, old_release)
+                try:
+                    shutil.rmtree(old_release_path)
+                    logger.info(f"Removed old release from official directory: {old_release_path}")
+                except Exception as e:
+                    logger.error(f"Error removing old release: {old_release_path}, Error: {e}")
+    else:
+        logger.info("No old releases to remove; total releases within limit.")
+
+

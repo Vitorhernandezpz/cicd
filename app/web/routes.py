@@ -17,6 +17,7 @@ from flask import (
 from database import get_database
 import plotly.express as px
 import plotly.io as pio
+from builder.runners.copy_files_and_exe import copy_zip_files_to_official_directory
 
 bp = Blueprint("bp", __name__)
 
@@ -185,7 +186,24 @@ def insert_prod():
         db = get_database()
         db.session.add(prodresult)
         db.session.commit()
-        return jsonify({"status":"Success"}), 201
+        
+        response = jsonify({"status":"Success"})
+        response.status_code = 201
+        
+        if status_str == 'Aprovado':
+            def run_official_deployment():
+                
+                deploy_logger = logging.getLogger('builder.runners.copy_zip_files_to_official_directory')
+                deploy_logger.info(f"=== INICIANDO DEPLOY OFICIAL === Release: {release}")
+                try:
+                    copy_zip_files_to_official_directory(release)
+                    deploy_logger.info(f"=== DEPLOY OFICIAL CONCLUÍDO === Release: {release}")
+                except Exception as e:
+                    deploy_logger.error(f"=== ERRO NO DEPLOY OFICIAL === Release: {release}, Erro: {e}")
+            
+            threading.Thread(target=run_official_deployment).start()
+        
+        return response
 
     except Exception as e:
         return __handle_error(e)
