@@ -113,6 +113,7 @@ def gitlab_operations():
     
 def finalize_release():
     """Function that finalizes the release by creating tags and updating master branch from develop"""
+    restore()
     create_release_tag()
     update_master_from_develop()
 

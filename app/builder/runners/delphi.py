@@ -213,7 +213,7 @@ def compile_lib_projects(project, version):
     return output_lines
 
 def compile_pmigracao_projects(project, version):
-    project_file = f'{directory}/Util//MigracaoDados/PMigracaoDBEX.dproj'
+    project_file = f'{directory}/FreteWin/wfrete4/MigracaoDados/PMigracaoDBEX.dproj'
 
     set_file_version(project_file, version)
 
@@ -441,15 +441,15 @@ def compile_all_delphi_projects():
 
 def compile_pconv_versions_projects():
 
-    versions = []
-    versions = str(os.getenv('VERSIONS_PCONV')).split(',')
-    display_output(f'Starting compile pconv projects')
+    # versions = []
+    # versions = str(os.getenv('VERSIONS_PCONV')).split(',')
+    # display_output(f'Starting compile pconv projects')
     
     set_delphi_compile_env_vars()
 
-    for version in versions:
+    # for version in versions:
 
-        compile_and_check_project(PCONV_PROJECT, version, compile_pconv_projects)
+    #     compile_and_check_project(PCONV_PROJECT, version, compile_pconv_projects)
     
     compile_and_check_project(PMIGRACAO_PROJECT,'20',compile_pmigracao_projects)
 
