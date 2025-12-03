@@ -248,6 +248,12 @@ def copy_zip_files_to_official_directory(full_release=''):
         logger.error("DIRECTORY_PRODUCTION ou DIRECTORY_OFICIAL_PRODUCTION não configurados")
         return
     
+    if not full_release:
+        full_release = release_version + '.' + build_version
+        logger.info(f"Using release from .env: {full_release}")
+    else:
+        logger.info(f"Using release from API parameter: {full_release}")
+    
     logger.info("Copying ZIP files from production to official production...")
     
     release_dest = os.path.join(dest_dir, full_release)
@@ -255,7 +261,7 @@ def copy_zip_files_to_official_directory(full_release=''):
     
     source_release = locate_release_across_months(source_dir, full_release)
     
-    if not os.path.exists(source_release):
+    if not source_release or not os.path.exists(source_release):
         logger.warning(f"Source release in directory_production not found: {source_release}")
         return
     

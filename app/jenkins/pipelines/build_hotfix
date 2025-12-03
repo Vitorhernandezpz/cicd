@@ -174,7 +174,17 @@ pipeline {
                 """
             }
         }
-        stage('17- Restore .env Backup') {
+        
+        stage('17- Copy Files to oficial Repository (221)') {
+            steps {
+                echo 'Copying build to oficial repository ver_compiladas_oficial...'
+                bat """
+                ${PYTHON_PATH} ${UPDATE_SITE}
+                """
+            }
+        }
+
+        stage('18- Restore .env Backup') {
             steps {
                 script {
                     echo "Restaurando o arquivo .env a partir do backup..."
