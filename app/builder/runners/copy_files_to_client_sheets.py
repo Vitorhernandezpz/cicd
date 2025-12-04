@@ -12,6 +12,7 @@ directory_sheets = os.getenv("DIRECTORY_SHEETS")
 directory_support = os.getenv("DIRECTORY_SUPPORT")
 
 def copy_clients_sheets():
+    load_dotenv()
     valid_versions = ['682', '683', '685', '686','701']  # Versões válidas para XT
 
     for file in os.listdir(outputbin):

@@ -179,7 +179,7 @@ pipeline {
             steps {
                 echo 'Copying build to oficial repository ver_compiladas_oficial...'
                 bat """
-                ${PYTHON_PATH} -e ${ENVIRONMENT} -s copy_zip_files_to_official_directory
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_zip_files_to_official_directory
                 """
             }
         }
