@@ -113,11 +113,17 @@ def handle_version_info_tag(content, major, minor, release, build):
 
 
 def set_file_version(filepath, version):
-    file_content = ''
-    major = version[0]
-    minor = version[1:]
-    release = os.getenv('RELEASE_VERSION')
-    build = os.getenv('BUILD_VERSION')
+    if 'PConv' or 'PMigracao' in filepath:
+        major = '1'
+        minor = '0'
+        release = os.getenv('RELEASE_PCONV')
+        build = '1'
+    else:
+        file_content = ''
+        major = version[0]
+        minor = version[1:]
+        release = os.getenv('RELEASE_VERSION')
+        build = os.getenv('BUILD_VERSION')
 
     logger.info(f'Defining version {major}.{minor}.{release}.{build} for project file: {filepath}')
 
@@ -439,17 +445,17 @@ def compile_all_delphi_projects():
 
     compile_all_projects()
 
-def compile_pconv_versions_projects():
+def compile_pconv_versions_projects_and_pmigracao():
 
-    # versions = []
-    # versions = str(os.getenv('VERSIONS_PCONV')).split(',')
-    # display_output(f'Starting compile pconv projects')
+    versions = []
+    versions = str(os.getenv('VERSIONS_PCONV')).split(',')
+    display_output(f'Starting compile pconv projects')
     
     set_delphi_compile_env_vars()
 
-    # for version in versions:
+    for version in versions:
 
-    #     compile_and_check_project(PCONV_PROJECT, version, compile_pconv_projects)
+        compile_and_check_project(PCONV_PROJECT, version, compile_pconv_projects)
     
     compile_and_check_project(PMIGRACAO_PROJECT,'20',compile_pmigracao_projects)
 

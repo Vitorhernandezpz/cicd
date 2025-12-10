@@ -2,6 +2,7 @@ import os
 import zipfile
 import re
 import glob
+import shutil
 from miscelaneous.logger import get_logger
 from dotenv import load_dotenv
 
@@ -37,18 +38,32 @@ def rename_prscf_files(folder_path):
             os.rename(old_file_path, new_file_path)
             logger.info(f'Renamed: {file} to {new_name}')
         
-def rename_pconv_files(dir_path_pconv):
-    for file in os.listdir(dir_path_pconv):
+def rename_pconv_or_pmigracao_files(dir_path_exe):
+    for file in os.listdir(dir_path_exe):
         logger.info(f'Processing file: {file}')
+        
+        # Renomeia executáveis PCONV
         match_pconv = re.match(r'^(PConv\d{3})_DXE_DBEX\.exe$', file)
         if match_pconv:
             new_name = f'{match_pconv.group(1)}.exe'
-            old_file_path = os.path.join(dir_path_pconv, file)
-            new_file_path = os.path.join(dir_path_pconv, new_name)
+            old_file_path = os.path.join(dir_path_exe, file)
+            new_file_path = os.path.join(dir_path_exe, new_name)
             if os.path.isfile(new_file_path):
                 os.remove(new_file_path)
             os.rename(old_file_path, new_file_path)
-            logger.info(f'Renamed: {file} to {new_name}')
+            logger.info(f'Renamed PCONV: {file} to {new_name}')
+            
+        # Renomeia executáveis PMigração
+        match_pmigracao = re.match(r'^(PMigracao)DBEX.exe$', file)
+        if match_pmigracao:
+            new_name = 'PMigracao.exe'
+            old_file_path = os.path.join(dir_path_exe, file)
+            new_file_path = os.path.join(dir_path_exe, new_name)
+            if os.path.isfile(new_file_path):
+                os.remove(new_file_path)
+            os.rename(old_file_path, new_file_path)
+            logger.info(f'Renamed PMigração: {file} to {new_name}')
+
 
 
 def list_files(folder_path):
@@ -147,7 +162,7 @@ def zip_pconv_dic_exe(zip_file_path, folder_path_pconv_src, dir_name, version):
     dict_dir_path = os.path.join(folder_path_pconv_src, dir_name)
     zip_directory(zip_file_path, dict_dir_path)
 
-    file_names = [f"PConv{version[2:]}.exe"]
+    file_names = [f"PConv{version[2:]}.exe", "dbexpoda40.dll"]
 
     with zipfile.ZipFile(zip_file_path, 'a') as zipf:
         for file_name in file_names:
@@ -155,8 +170,6 @@ def zip_pconv_dic_exe(zip_file_path, folder_path_pconv_src, dir_name, version):
             if os.path.isfile(file_path):
                 zipf.write(file_path, arcname=file_name)
           
-
-
 
 def create_folder(folder_path):
 
@@ -238,7 +251,7 @@ def zip_pconv_folder():
             if "Vr" in dir_vr_name:
                 if dir_vr_name[2:] in valid_versions_pconv:
                     folder_path = os.path.join(root, dir_vr_name,'pconv')
-                    rename_pconv_files(folder_path)
+                    rename_pconv_or_pmigracao_files(folder_path)
                     create_folder_pconv(folder_path,dir_vr_name)
         break
 

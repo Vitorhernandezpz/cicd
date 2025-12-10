@@ -320,3 +320,46 @@ def get_version_number():
 def get_hotfix_version_number():
     release_number, build_number = get_next_hotfix_version()
     set_build_on_dotenv_file(release_number, build_number)
+
+
+def get_current_pconv_release():
+    load_dotenv()
+    current_pconv_release = os.getenv('RELEASE_PCONV')
+    
+    if not current_pconv_release:
+        raise ValueError("RELEASE_PCONV não encontrado no arquivo .env. Verifique se a variável está configurada.")
+    
+    try:
+        pconv_release = int(current_pconv_release)
+        logging.info(f"Current PCONV release: {pconv_release}")
+        return pconv_release
+    except ValueError:
+        raise ValueError(f"RELEASE_PCONV inválido no .env: '{current_pconv_release}'. Deve ser um número inteiro.")
+
+
+def increment_pconv_release():
+    """
+    Incrementa RELEASE_PCONV em +1 e atualiza o .env
+    
+    Returns:
+        int: Nova versão PCONV após incremento
+    """
+    current_pconv_release = get_current_pconv_release()
+    new_pconv_release = current_pconv_release + 1
+    
+    # Atualiza o .env
+    current_file = os.path.abspath(__file__)
+    project_root = os.path.abspath(os.path.join(current_file, '..', '..', '..', '..'))
+    env_path = os.path.join(project_root, '.env')
+    
+    if not os.path.exists(env_path):
+        raise FileNotFoundError(f".env file not found in: {env_path}")
+    
+    logging.info(f"Incrementing PCONV release: {current_pconv_release} to {new_pconv_release}")
+    
+    set_key(env_path, "RELEASE_PCONV", str(new_pconv_release), quote_mode='never')
+    
+    os.environ['RELEASE_PCONV'] = str(new_pconv_release)
+    
+    logging.info(f"RELEASE_PCONV updated to: {new_pconv_release}")
+    return new_pconv_release

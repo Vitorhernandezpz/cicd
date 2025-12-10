@@ -19,7 +19,7 @@ from builder.version_control.gitlab import (
     update_master_from_develop
 )
 from builder.runners.version_manager import (
-    get_version_number, get_hotfix_version_number)
+    get_version_number, get_hotfix_version_number, increment_pconv_release)
 from builder.runners.digital_signature import (
     list_exe_and_sign,
     outputbin,
@@ -27,7 +27,7 @@ from builder.runners.digital_signature import (
 
 from builder.setup.delphi import check_delphi_files
 from builder.runners.delphi import (
-    compile_pconv_versions_projects,
+    compile_pconv_versions_projects_and_pmigracao,
     compile_all_delphi_projects,
     compile_packages,
     compile_qa_project,
@@ -38,7 +38,7 @@ from builder.runners.zip_files import zip_gf_folder, zip_pconv_folder
 from builder.runners.copy_files_and_exe import (
     copy_zip_files,
     copy_qa_files,
-    copy_pconv_qa_files,
+    copy_pconv_and_pmigracao_qa_files,
     copy_pconv_zip_files,
     copy_zip_files_to_official_directory,
     environment,
@@ -78,14 +78,15 @@ STEP_15_COMPILE_QA_EXE_VERSION = 'compile_qa_exe_version'
 STEP_16_COMPILE_ALL_PROJECTS = 'compile_all_projects'
 STEP_17_GET_VERSION_NUMBER = 'get_version_number'
 STEP_18_GET_HOTFIX_VERSION_NUMBER = 'get_hotfix_version_number'
-STEP_19_PCONV_RUN = 'compile_pconv_versions_projects'
-STEP_20_CREATE_DICTONARY_PCONV = 'create_dictionary_pconv'
-STEP_21_COPY_PCONV_QA_FILES = 'copy_pconv_qa_files'
-STEP_22_ZIP_PCONV_FILES = 'zip_pconv_files'
-STEP_23_COPY_PCONV_ZIP_FILES = 'copy_pconv_zip_files'
-STEP_24_TRIGGER_EMAIL_QA =  'monitor_jobs'
-STEP_25_FINALIZE_RELEASE = 'finalize_release'
-STEP_26_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY = 'copy_zip_files_to_official_directory'
+STEP_19_INCREMENT_PCONV_RELEASE = 'increment_pconv_release'
+STEP_20_PCONV_RUN = 'compile_pconv_versions_projects_and_pmigracao'
+STEP_21_CREATE_DICTONARY_PCONV = 'create_dictionary_pconv'
+STEP_22_COPY_PCONV_AND_PMIGRACAO_QA_FILES = 'copy_pconv_qa_files'
+STEP_23_ZIP_PCONV_FILES = 'zip_pconv_files'
+STEP_24_COPY_PCONV_ZIP_FILES = 'copy_pconv_zip_files'
+STEP_25_TRIGGER_EMAIL_QA =  'monitor_jobs'
+STEP_26_FINALIZE_RELEASE = 'finalize_release'
+STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY = 'copy_zip_files_to_official_directory'
 
 load_dotenv()
 
@@ -129,7 +130,7 @@ def delphi_run():
 
 def pconv_run():
     """Function that runs pconv files"""
-    compile_pconv_versions_projects()
+    compile_pconv_versions_projects_and_pmigracao()
 
 
 if __name__ == '__main__':
@@ -164,14 +165,15 @@ if __name__ == '__main__':
                                  STEP_16_COMPILE_ALL_PROJECTS,
                                  STEP_17_GET_VERSION_NUMBER,
                                  STEP_18_GET_HOTFIX_VERSION_NUMBER,
-                                 STEP_19_PCONV_RUN,
-                                 STEP_20_CREATE_DICTONARY_PCONV,
-                                 STEP_21_COPY_PCONV_QA_FILES,
-                                 STEP_22_ZIP_PCONV_FILES,
-                                 STEP_23_COPY_PCONV_ZIP_FILES,
-                                 STEP_24_TRIGGER_EMAIL_QA,
-                                 STEP_25_FINALIZE_RELEASE,
-                                 STEP_26_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY
+                                 STEP_19_INCREMENT_PCONV_RELEASE,
+                                 STEP_20_PCONV_RUN,
+                                 STEP_21_CREATE_DICTONARY_PCONV,
+                                 STEP_22_COPY_PCONV_AND_PMIGRACAO_QA_FILES,
+                                 STEP_23_ZIP_PCONV_FILES,
+                                 STEP_24_COPY_PCONV_ZIP_FILES,
+                                 STEP_25_TRIGGER_EMAIL_QA,
+                                 STEP_26_FINALIZE_RELEASE,
+                                 STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -197,14 +199,15 @@ if __name__ == '__main__':
         STEP_16_COMPILE_ALL_PROJECTS: lambda: compile_all_projects(),
         STEP_17_GET_VERSION_NUMBER: lambda: get_version_number(),
         STEP_18_GET_HOTFIX_VERSION_NUMBER: lambda: get_hotfix_version_number(),
-        STEP_19_PCONV_RUN: lambda: compile_pconv_versions_projects(),
-        STEP_20_CREATE_DICTONARY_PCONV: lambda: create_dictionary_pconv(),
-        STEP_21_COPY_PCONV_QA_FILES: lambda: copy_pconv_qa_files(),
-        STEP_22_ZIP_PCONV_FILES: lambda: zip_pconv_folder(),
-        STEP_23_COPY_PCONV_ZIP_FILES: lambda: copy_pconv_zip_files(),
-        STEP_24_TRIGGER_EMAIL_QA: lambda: monitor_jobs(),
-        STEP_25_FINALIZE_RELEASE: lambda: finalize_release(),
-        STEP_26_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY: lambda: copy_zip_files_to_official_directory()
+        STEP_19_INCREMENT_PCONV_RELEASE: lambda: increment_pconv_release(),
+        STEP_20_PCONV_RUN: lambda: compile_pconv_versions_projects_and_pmigracao(),
+        STEP_21_CREATE_DICTONARY_PCONV: lambda: create_dictionary_pconv(),
+        STEP_22_COPY_PCONV_AND_PMIGRACAO_QA_FILES: lambda: copy_pconv_and_pmigracao_qa_files(),
+        STEP_23_ZIP_PCONV_FILES: lambda: zip_pconv_folder(),
+        STEP_24_COPY_PCONV_ZIP_FILES: lambda: copy_pconv_zip_files(),
+        STEP_25_TRIGGER_EMAIL_QA: lambda: monitor_jobs(),
+        STEP_26_FINALIZE_RELEASE: lambda: finalize_release(),
+        STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY: lambda: copy_zip_files_to_official_directory()
     }
 
     action = step_actions.get(args.step)
