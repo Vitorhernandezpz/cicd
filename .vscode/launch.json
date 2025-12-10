@@ -356,7 +356,7 @@
                 "-e",
                 "develop",
                 "-s",
-                "compile_pconv_versions_projects"
+                "compile_pconv_versions_projects_and_pmigracao"
             ]
         },
         {
@@ -455,6 +455,20 @@
                 "develop",
                 "-s",
                 "copy_zip_files_to_official_directory"
+            ]
+        },
+        {
+            "name":"30 - Increment build number (develop)",
+            "type":"debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "increment_pconv_release"
             ]
         }
     ]

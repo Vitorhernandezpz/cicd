@@ -13,6 +13,7 @@ logger = get_logger(__name__)
 release = os.getenv('RELEASE_VERSION')
 directory = os.getenv('GKOFRETEDIR')
 outputbin = os.getenv('OUTPUTBIN')
+relese_pconv = os.getenv('RELEASE_PCONV')
 
 
 DRIVER_ORACLE = ['ORACLE_DBEX']
@@ -23,7 +24,7 @@ DIC_EXE = 'PDicV2.exe'
 
 EXECUTE_PDIC_COMMAND_GFWIN = f'{directory}/{DIC_LOCAL_FOLDER}/{DIC_EXE} /StIgnorarPastas:N /PastaGeracaoCDS:{outputbin} /Release:{release} /CriarPastas:S /ESQUEMA:G'
 
-EXECUTE_PDIC_COMMAND_PCONV = f'{directory}/{DIC_LOCAL_FOLDER}/{DIC_EXE} /esquema:G /Release:{release} /StGerarCDS:N /CriarPastas:S /Geracao:CONVERSOR'
+EXECUTE_PDIC_COMMAND_PCONV = f'{directory}/{DIC_LOCAL_FOLDER}/{DIC_EXE} /esquema:G /Release:{relese_pconv} /StGerarCDS:N /CriarPastas:S /Geracao:CONVERSOR'
 
 
 def get_command_line(drive, system, version=''):
@@ -33,7 +34,7 @@ def get_command_line(drive, system, version=''):
     elif system == 'pconv':
         version_formatted = version.replace('.','')
         return EXECUTE_PDIC_COMMAND_PCONV + f' /DriverName:{drive}'\
-                f' /VersaoGeracao:{version}'\
+                f' /VersaoGeracao:5.62'\
                 f' /PastaGeracaoCDS:{outputbin}/Vr{version_formatted}/pconv'
     else:
         raise ValueError(f"Invalid system '{system}'. Expected 'gfwin' or 'pconv'.")
