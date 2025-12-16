@@ -113,7 +113,7 @@ def handle_version_info_tag(content, major, minor, release, build):
 
 
 def set_file_version(filepath, version):
-    if 'PConv' or 'PMigracao' in filepath:
+    if 'PConv'in filepath or 'PMigracao' in filepath:
         major = '1'
         minor = '0'
         release = os.getenv('RELEASE_PCONV')
