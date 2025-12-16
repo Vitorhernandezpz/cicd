@@ -41,3 +41,6 @@
 2025-11-27 13:11:34 - Task: GKOPRO-3382 - Reason: SOLICITACAO RAFAEL REFORMA - Release: None - Build: None
 2025-12-02 11:53:25 - Task: GKOFRT-3756 - Reason: SLA cliente. - Release: None - Build: None
 2025-12-04 10:41:05 - Task: GKOPRO-3426 - Reason: Solicitacao Otavio - Release: None - Build: None
+2025-12-10 18:30:04 - Task: GKOPRO-3477 - Reason: SOLICITACAO OTAVIO - Release: None - Build: None
+2025-12-10 19:15:52 - Task: gkopro-3477 - Reason: SOLICITACAO OTAVIO - Release: None - Build: None
+2025-12-15 09:57:40 - Task: GKOPRO-3482 - Reason: SOLICITACAO RAFAEL - Release: None - Build: None
