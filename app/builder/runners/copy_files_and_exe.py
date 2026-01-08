@@ -366,7 +366,7 @@ def copy_zip_files_to_official_directory(full_release=''):
 
 
 def rotate_official_releases(dest_dir, current_release):
-    """Mantém apenas os últimos 5 releases no diretório oficial removendo os mais antigos"""
+    """Mantém apenas os últimos 3 releases no diretório oficial removendo os mais antigos"""
     if not os.path.exists(dest_dir):
         return
     
@@ -395,8 +395,8 @@ def rotate_official_releases(dest_dir, current_release):
     
     releases.sort(key=get_release_version_parts, reverse=True)
     
-    if len(releases) > 5:
-        releases_to_remove = releases[5:]  # Mantém apenas os primeiros 5
+    if len(releases) > 3:
+        releases_to_remove = releases[5:]  # Mantém apenas os primeiros 3
         for old_release in releases_to_remove:
             if old_release != current_release:  # Não remove o release atual
                 old_release_path = os.path.join(dest_dir, old_release)
