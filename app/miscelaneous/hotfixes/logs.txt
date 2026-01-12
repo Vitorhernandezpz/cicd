@@ -44,3 +44,11 @@
 2025-12-10 18:30:04 - Task: GKOPRO-3477 - Reason: SOLICITACAO OTAVIO - Release: None - Build: None
 2025-12-10 19:15:52 - Task: gkopro-3477 - Reason: SOLICITACAO OTAVIO - Release: None - Build: None
 2025-12-15 09:57:40 - Task: GKOPRO-3482 - Reason: SOLICITACAO RAFAEL - Release: None - Build: None
+2025-12-17 15:01:22 - Task: GKOFRT-3769 - Reason: SLA CLIENTE - Release: None - Build: None
+2025-12-23 09:14:30 - Task: GKOFRT-3775 - Reason: Solicitado pelo Joao Marchetti - Release: None - Build: None
+2025-12-23 10:27:16 - Task: GKOPRO-3506 - Reason: Hotfix solicitado por Rafael Bittencourt - Release: None - Build: None
+2025-12-24 10:30:33 - Task: GKOPRO-3504 - Reason: Solicitacao feita por Rafael Bittencourt - Release: None - Build: None
+2026-01-07 10:04:55 - Task: GKOPRO-3567 - Reason: Solicitacao passada pela Marcia. - Release: None - Build: None
+2026-01-09 10:52:46 - Task: GKOPRO-3595 - Reason: Solicitacao da Marcia - coordenadora. - Release: None - Build: None
+2026-01-09 11:55:04 - Task: GKOPRO-3595 - Reason: SOLICITACAO MARCIA - Release: None - Build: None
+2026-01-12 08:59:01 - Task: gkopro-xpto - Reason: teste compila├º├úo - Release: None - Build: None

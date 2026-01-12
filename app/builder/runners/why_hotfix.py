@@ -18,12 +18,12 @@ def register_hotfix(task_number, reason):
 
 
     if not os.path.exists(log_file_path):
-        with open(log_file_path, 'w') as f:
+        with open(log_file_path, 'w', encoding='utf-8') as f:
             f.write("Hotfix Logs\n")
             f.write("===========\n")
 
 
-    with open(log_file_path, 'a') as f:
+    with open(log_file_path, 'a', encoding='utf-8') as f:
         f.write(log_entry)
 
     print("Hotfix successfully registered!")
