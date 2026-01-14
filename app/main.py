@@ -5,10 +5,12 @@ from builder.setup.validate_settings import (
     ENV_EVENTUAL,
     ENV_HOMOLOG,
     ENV_PRODUCTION,
+    ENV_OFICIAL_HOTFIX,
     validate_basic_infos,
     validade_infos_homologation_compile,
     validate_infos_production_compile,
-    validade_infos_eventual_compile)
+    validade_infos_eventual_compile,
+    validade_infos_oficial_hotfix_compile)
 from builder.version_control.gitlab import (
     clone,
     checkout,
@@ -104,6 +106,9 @@ def validate_settings():
 
     if os.getenv('ENVIRONMENT') == ENV_PRODUCTION:
         validate_infos_production_compile()
+        
+    if os.getenv('ENVIRONMENT') == ENV_OFICIAL_HOTFIX:
+        validade_infos_oficial_hotfix_compile()
 
 
 def gitlab_operations():
@@ -140,7 +145,7 @@ if __name__ == '__main__':
                         "--environment",
                         type=str,
                         help="Environment to build",
-                        choices=[ENV_HOMOLOG, ENV_PRODUCTION, ENV_EVENTUAL],
+                        choices=[ENV_HOMOLOG, ENV_PRODUCTION, ENV_EVENTUAL,ENV_OFICIAL_HOTFIX],
                         required=True)
 
     parser.add_argument("-s",

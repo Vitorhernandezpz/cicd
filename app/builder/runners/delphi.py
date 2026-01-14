@@ -408,6 +408,8 @@ def compile_all_projects():
             versions = str(os.getenv('VERSIONS_HOMOLOGATION')).split(',')
         case vs.ENV_PRODUCTION:
             versions = str(os.getenv('VERSIONS_PRODUCTION')).split(',')
+        case vs.ENV_OFICIAL_HOTFIX:
+            versions = str(os.getenv('VERSION_HOTFIX')).split(',')
         case _:
             pass
 
