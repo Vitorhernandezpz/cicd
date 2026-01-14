@@ -3,6 +3,7 @@ from miscelaneous.logger import get_logger
 
 ENV_HOMOLOG = 'homolog'
 ENV_PRODUCTION = 'develop'
+ENV_OFICIAL_HOTFIX = 'master'
 ENV_EVENTUAL = 'eventual'
 ENV_MASTER = 'master'
 
@@ -14,6 +15,7 @@ def validate_basic_infos():
     environment_env = [
         'VERSIONS_HOMOLOGATION',
         'VERSIONS_PRODUCTION',
+        'VERSION_HOTFIX',
         'PROJECTS',
         'PROJECTS_TOKENS',
         'ENVIRONMENT',
@@ -58,7 +60,7 @@ def validate_basic_infos():
         'DIRECTORY_PCONV_QA_PROD',
         'SQLALCHEMY_DATABASE_URI',
         'DIRECTORY_OFICIAL',
-        'RELEASE_PCONV'
+        'RELEASE_PCONV',
         ]
     errors = []
     for env in environment_env:
@@ -113,10 +115,10 @@ def validade_infos_eventual_compile():
         raise Exception(f"Environment must to be '{ENV_EVENTUAL}'")
 
 
-def validade_infos_master_compile():
+def validade_infos_oficial_hotfix_compile():
     validate_basic_infos()
     logger.info('Validating eventual_compile infos')
     environment = os.getenv("ENVIRONMENT")
 
-    if environment != ENV_MASTER:
-        raise Exception(f"Environment must to be '{ENV_MASTER}'")
+    if environment != ENV_OFICIAL_HOTFIX:
+        raise Exception(f"Environment must to be '{ENV_OFICIAL_HOTFIX}'")
