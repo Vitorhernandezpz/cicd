@@ -43,6 +43,7 @@ from builder.runners.copy_files_and_exe import (
     copy_pconv_and_pmigracao_qa_files,
     copy_pconv_zip_files,
     copy_zip_files_to_official_directory,
+    copy_zip_files_to_hotfix_directory,
     environment,
 
 )
@@ -89,6 +90,7 @@ STEP_24_COPY_PCONV_ZIP_FILES = 'copy_pconv_zip_files'
 STEP_25_TRIGGER_EMAIL_QA =  'monitor_jobs'
 STEP_26_FINALIZE_RELEASE = 'finalize_release'
 STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY = 'copy_zip_files_to_official_directory'
+STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY = 'copy_zip_files_to_hotfix_directory'
 
 load_dotenv()
 
@@ -178,7 +180,8 @@ if __name__ == '__main__':
                                  STEP_24_COPY_PCONV_ZIP_FILES,
                                  STEP_25_TRIGGER_EMAIL_QA,
                                  STEP_26_FINALIZE_RELEASE,
-                                 STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY
+                                 STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY,
+                                 STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -212,7 +215,8 @@ if __name__ == '__main__':
         STEP_24_COPY_PCONV_ZIP_FILES: lambda: copy_pconv_zip_files(),
         STEP_25_TRIGGER_EMAIL_QA: lambda: monitor_jobs(),
         STEP_26_FINALIZE_RELEASE: lambda: finalize_release(),
-        STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY: lambda: copy_zip_files_to_official_directory()
+        STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY: lambda: copy_zip_files_to_official_directory(),
+        STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY: lambda: copy_zip_files_to_hotfix_directory()
     }
 
     action = step_actions.get(args.step)

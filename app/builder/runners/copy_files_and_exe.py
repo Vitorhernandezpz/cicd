@@ -312,10 +312,10 @@ def locate_release_across_months(source_dir, target_release):
         logger.info(f"Checking if exists: {candidate_path}")
         
         if os.path.exists(candidate_path):
-            logger.info(f"✓ Found release {target_release} in {year_month} ({candidate_path})")
+            logger.info(f"Found release {target_release} in {year_month} ({candidate_path})")
             return candidate_path
         else:
-            logger.info(f"✗ Not found in {year_month}")
+            logger.info(f"Not found in {year_month}")
     
     logger.error(f"Release {target_release} not found in current or previous month in {source_dir}")
     return None
@@ -357,19 +357,74 @@ def copy_zip_files_to_official_directory(full_release=''):
                 source_zip_path = os.path.join(root, file)
                 dest_zip_path = os.path.join(versions_path, file)
                 
-                shutil.copy(source_zip_path, dest_zip_path)
+                shutil.copy2(source_zip_path, dest_zip_path)
                 logger.info(f"Copy from production: {source_zip_path} to oficial {dest_zip_path}")
     
-    rotate_official_releases(dest_dir, full_release)
+    # Rotaciona hotfix mantendo apenas os últimos (keep=3)
+    rotate_releases(dest_dir, keep=3)
     
     send_email("compilador@senior.com.br","vitor.perez@senior.com.br","success","Cópia para o repositório oficial","Ola Pessoal, o pacote oficial foi copiado para o repositório oficial com sucesso.")
 
 
-def rotate_official_releases(dest_dir, current_release):
-    """Mantém apenas os últimos 3 releases no diretório oficial removendo os mais antigos"""
-    if not os.path.exists(dest_dir):
+def copy_zip_files_to_hotfix_directory(full_release=''):
+    """Copies ZIP files from DIRECTORY_PRODUCTION to DIRECTORY_HOTFIX"""
+    source_dir = os.getenv("DIRECTORY_PRODUCTION")
+    dest_dir = os.getenv("DIRECTORY_HOTFIX")
+    
+    if not source_dir or not dest_dir:
+        logger.error("DIRECTORY_PRODUCTION ou DIRECTORY_HOTFIX não configurados")
         return
     
+    if not full_release:
+        full_release = release_version + '.' + build_version
+        logger.info(f"Using release from .env: {full_release}")
+    else:
+        logger.info(f"Using release from API parameter: {full_release}")
+    
+    logger.info("Copying ZIP files from production to hotfix directory...")
+    
+    release_dest = os.path.join(dest_dir, full_release)
+    create_directory(release_dest)
+    
+    source_release = locate_release_across_months(source_dir, full_release)
+    
+    if not source_release or not os.path.exists(source_release):
+        logger.warning(f"Source release in directory_production not found: {source_release}")
+        return
+    
+    files_copied = 0
+    for root, _, files in os.walk(source_release):
+        for file in files:
+            if file.endswith('.zip') and "Vr" in file:
+                version = file.split("Vr")[-1].split('.')[0]
+                
+                versions_path = os.path.join(release_dest, f"Vr{version}")
+                create_directory(versions_path)
+
+                source_zip_path = os.path.join(root, file)
+                dest_zip_path = os.path.join(versions_path, file)
+                
+                try:
+                    shutil.copy2(source_zip_path, dest_zip_path)
+                    logger.info(f"Copy from production: {source_zip_path} to hotfix {dest_zip_path}")
+                    files_copied += 1
+                except Exception as e:
+                    logger.error(f"Failed to copy {file} to hotfix: {e}")
+    
+    logger.info(f"Hotfix copy completed: {files_copied} files copied")
+
+    # Rotaciona hotfix mantendo apenas o último (keep=1)
+    rotate_releases(dest_dir, keep=1)
+
+def rotate_releases(dest_dir, keep=3):
+    """Remove releases antigos mantendo apenas `keep` mais recentes no diretório informado.
+
+    Os releases são interpretados como strings separadas por ponto (ex.: "561.440")
+    e ordenados numericamente por cada parte.
+    """
+    if not os.path.exists(dest_dir):
+        return
+
     releases = []
     for item in os.listdir(dest_dir):
         item_path = os.path.join(dest_dir, item)
@@ -380,11 +435,8 @@ def rotate_official_releases(dest_dir, current_release):
             else:
                 logger.warning(f"Skipping invalid release format: {item}")
 
-    # Ordena os releases (mais recente primeiro)
-    # Converte cada release "X.Y" em lista de números [X, Y] para ordenação numérica correta
-    # Exemplo: "1.10" vira [1, 10], que é maior que "1.2" -> [1, 2]
-    
     def get_release_version_parts(release_name):
+        """"Converte o nome do release em uma lista de inteiros para ordenação."""
         string_parts = release_name.split('.')
     
         numeric_parts = []
@@ -392,20 +444,17 @@ def rotate_official_releases(dest_dir, current_release):
             numeric_part = int(part)
             numeric_parts.append(numeric_part)
         return numeric_parts
-    
+
     releases.sort(key=get_release_version_parts, reverse=True)
-    
-    if len(releases) > 3:
-        releases_to_remove = releases[5:]  # Mantém apenas os primeiros 3
+
+    if len(releases) > keep:
+        releases_to_remove = releases[keep:]
         for old_release in releases_to_remove:
-            if old_release != current_release:  # Não remove o release atual
-                old_release_path = os.path.join(dest_dir, old_release)
-                try:
-                    shutil.rmtree(old_release_path)
-                    logger.info(f"Removed old release from official directory: {old_release_path}")
-                except Exception as e:
-                    logger.error(f"Error removing old release: {old_release_path}, Error: {e}")
+            old_release_path = os.path.join(dest_dir, old_release)
+            try:
+                shutil.rmtree(old_release_path)
+                logger.info(f"Removed old release from directory: {old_release_path}")
+            except Exception as e:
+                logger.error(f"Error removing old release: {old_release_path}, Error: {e}")
     else:
         logger.info("No old releases to remove; total releases within limit.")
-
-
