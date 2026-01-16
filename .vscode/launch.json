@@ -470,7 +470,21 @@
                 "-s",
                 "increment_pconv_release"
             ]
-        }
+        },
+        {
+            "name":"31 - copy hotfix zip",
+            "type":"debugpy",
+            "request": "launch",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "program": "${workspaceFolder}/app/main.py",
+            "args": [
+                "-e",
+                "develop",
+                "-s",
+                "copy_zip_files_to_hotfix_directory"
+            ]
+        },
     ]
 
 }
