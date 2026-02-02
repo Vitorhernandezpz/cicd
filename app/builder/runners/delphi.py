@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from miscelaneous.logger import get_logger
 from miscelaneous.shell_utils import execute_shell
 import builder.setup.validate_settings as vs
@@ -30,6 +31,48 @@ def filter_relevant_output(output_lines):
     return [line for line in output_lines if "Warning" in line or "Error" in line]
 
 
+def maybe_delay_or_hold(tag):
+    hold = str(os.getenv('DEBUG_HOLD_FOREVER', 'true')).lower() in ('1', 'true', 'yes', 'on')
+    delay_raw = os.getenv('DEBUG_DELAY_SECONDS', '0')
+    try:
+        delay = int(delay_raw) if delay_raw else 0
+    except ValueError:
+        delay = 0
+
+    tags_raw = os.getenv('DEBUG_LOOP_TAGS', '')
+    tags = [t.strip() for t in tags_raw.split(',') if t.strip()] if tags_raw else []
+
+    apply_for_all = not tags
+    should_apply = apply_for_all or ('*' in tags) or (tag in tags)
+
+    if not should_apply:
+        return
+
+    # Contabiliza chamadas por tag para aplicar atrasos diferentes
+    global _delay_invocations
+    try:
+        _delay_invocations
+    except NameError:
+        _delay_invocations = {}
+
+    count = _delay_invocations.get(tag, 0)
+
+    if hold:
+        if count == 0:
+            logger.info(f'Atraso habilitado (1ª chamada) para {tag}: 360s.')
+            time.sleep(360)
+        elif count == 1:
+            logger.info(f'Atraso habilitado (2ª chamada) para {tag}: 60s.')
+            time.sleep(60)
+        elif delay > 0:
+            logger.info(f'Atraso habilitado (chamada {count+1}) para {tag}: {delay}s.')
+            time.sleep(delay)
+    elif delay > 0:
+        logger.info(f'Atraso habilitado para {tag}: {delay}s.')
+        time.sleep(delay)
+
+    _delay_invocations[tag] = count + 1
+    
 _notified_today = {}
 def fail_on_warnings_errors(output_lines, project_name):
     warnings_count = 0
@@ -483,5 +526,6 @@ def compile_packages():
     
 def compile_qa_project():
     set_delphi_compile_env_vars()
+    # maybe_delay_or_hold('compile_qa_project')
     compile_and_check_project(WFRETE4_PROJECT, QA_EXE_VERSION, compile_wfrete4_projects)
         

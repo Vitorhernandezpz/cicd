@@ -56,7 +56,6 @@ def trigger_jenkins():
         logging.error(f"Error triggering Jenkins: {e}")
 
 def monitor_jobs():
-    return
     last_checked_date = None
     job_found = False
     attempt = 0

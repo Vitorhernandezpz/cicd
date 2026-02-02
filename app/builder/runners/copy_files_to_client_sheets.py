@@ -68,7 +68,7 @@ def copy_clients_sheets():
 
     update_release_file()
     logger.info("Everything was copied!")
-    send_email("compilador@senior.com.br","vitor.perez@senior.com.br,qa@gko.com.br,bruno.coutinho@senior.com.br","success","Atualizacao de planilha de clientes","Ola Pessoal, A planilha de clientes foi atualizada com sucesso.")
+    # send_email("compilador@senior.com.br","vitor.perez@senior.com.br,qa@gko.com.br,bruno.coutinho@senior.com.br","success","Atualizacao de planilha de clientes","Ola Pessoal, A planilha de clientes foi atualizada com sucesso.")
 
 def copy_xt_files(version_path, destination):
     directories = ["DicSQL_DBEX", "DicORACLE_DBEX"]

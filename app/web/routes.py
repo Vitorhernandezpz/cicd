@@ -137,18 +137,18 @@ def insert():
         db.session.commit()
         response = jsonify({"status":"Success"})
         response.status_code = 201
-        if status_str == 'Aprovado':
-            # Função wrapper para adicionar logs específicos da API
-            def run_copy_with_api_logs():
-                api_logger = logging.getLogger('builder.runners.copy_files_to_client_sheets')
-                api_logger.info(f"=== INICIANDO ATUALIZAÇÃO VIA API === Release: {release}")
-                try:
-                    copy_clients_sheets()
-                    api_logger.info(f"=== ATUALIZAÇÃO CONCLUÍDA VIA API === Release: {release}")
-                except Exception as e:
-                    api_logger.error(f"=== ERRO NA ATUALIZAÇÃO VIA API === Release: {release}, Erro: {e}")
+        # if status_str == 'Aprovado':
+        #     # Função wrapper para adicionar logs específicos da API
+        #     def run_copy_with_api_logs():
+        #         api_logger = logging.getLogger('builder.runners.copy_files_to_client_sheets')
+        #         api_logger.info(f"=== INICIANDO ATUALIZAÇÃO VIA API === Release: {release}")
+        #         try:
+        #             copy_clients_sheets()
+        #             api_logger.info(f"=== ATUALIZAÇÃO CONCLUÍDA VIA API === Release: {release}")
+        #         except Exception as e:
+        #             api_logger.error(f"=== ERRO NA ATUALIZAÇÃO VIA API === Release: {release}, Erro: {e}")
             
-            threading.Thread(target=run_copy_with_api_logs).start()
+        #     threading.Thread(target=run_copy_with_api_logs).start()
         return response
 
     except Exception as e:
