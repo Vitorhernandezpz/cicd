@@ -51,13 +51,6 @@
 2026-01-07 10:04:55 - Task: GKOPRO-3567 - Reason: Solicitacao passada pela Marcia. - Release: None - Build: None
 2026-01-09 10:52:46 - Task: GKOPRO-3595 - Reason: Solicitacao da Marcia - coordenadora. - Release: None - Build: None
 2026-01-09 11:55:04 - Task: GKOPRO-3595 - Reason: SOLICITACAO MARCIA - Release: None - Build: None
-2026-01-12 08:59:01 - Task: gkopro-xpto - Reason: teste compila├º├úo - Release: None - Build: None
-2026-01-15 15:12:23 - Task: gkopro-1234 - Reason: teste devops - Release: None - Build: None
-2026-01-15 15:19:44 - Task: gkopro-1234 - Reason: teste compila├º├úo devops vitor - Release: None - Build: None
-2026-01-15 15:40:58 - Task: gkopro-1234 - Reason: teste compila├º├úo devops vitor - Release: None - Build: None
-2026-01-16 10:44:11 - Task: gkopro-1234 - Reason: TESTE COMPILA├ç├âO DEVOPS - Release: None - Build: None
-2026-01-16 10:45:13 - Task: gkopro-1234 - Reason: teste compila├ºao devops - Release: None - Build: None
-2026-01-16 11:45:50 - Task: gkopro-1234 - Reason: teste compila├º├úo vitor teste rota├º├úo - Release: None - Build: None
 2026-01-20 11:49:09 - Task: GKOPRO-3636 - Reason: Cliente com faturamento parado desde a convers├úo para a vers├úo da Reforma - Release: None - Build: None
 2026-01-20 11:50:33 - Task: GKOPRO-3636 - Reason: Cliente com faturamento parado desde a convers├úo para a vers├úo da Reforma - Release: None - Build: None
 2026-01-20 14:36:39 - Task: gkopro-1234 - Reason: TESTE 3 - NOVO PAR├éMETRO ADICIONADO - Release: None - Build: None

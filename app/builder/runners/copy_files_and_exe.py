@@ -251,7 +251,7 @@ def copy_pconv_and_pmigracao_qa_files():
                 curr_attempt = 1
                 while curr_attempt <= N_ATTEMPTS:
                     try:
-                        src_dll_pconv = f'{pconv_destination}/dbexpoda40.dll'
+                        # src_dll_pconv = f'{pconv_destination}/dbexpoda40.dll'
                         src_pmigracao = f'{outputbin}/Vr20'
                         pconv_path = os.path.join(version_path, 'pconv')
                         
@@ -263,7 +263,7 @@ def copy_pconv_and_pmigracao_qa_files():
                         move_dict_pconv_files_to_qa(version_path)
                         
                         exe_src_pmigracao = os.path.join(src_pmigracao, 'PMigracao.exe')
-                        copy_file_to_pconv_folder(src_dll_pconv,pconv_path)
+                        # copy_file_to_pconv_folder(src_dll_pconv,pconv_path)
                         copy_file_to_pconv_folder(exe_src_pmigracao,pconv_destination)
                         
                         pconv_files_copied = False
