@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DevOps GKO</title>
+    {% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='index-styles.css') }}">
-
-        <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    {% endblock %}
+    
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
 
 </head>
 <body>
@@ -16,6 +18,7 @@
         <nav>
             <a href="/">TRR</a>
             <a href="/hotfix">Hotfix</a>
+            <a href="/production">Produção</a>
             <a href="/links">Links úteis</a>
             <a href="/about">About</a>
         </nav>

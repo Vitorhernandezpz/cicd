@@ -67,13 +67,17 @@ def index():
     release_atual = latest_result.release if latest_result else "Not Available"
     created_at = latest_result.created_at.strftime('%Y-%m-%d %H:%M:%S') if latest_result else "Not Available"
 
-    '''Filtro para adição de dasboard.'''
-    start_of_2025 = datetime(2025, 1, 1)
-    end_of_2025 = datetime(2025, 12, 31, 23, 59, 59)
-    trr_2025 = TRRResults.query.filter(TRRResults.created_at >= start_of_2025, TRRResults.created_at <= end_of_2025).all()
+    '''Filtro para adição de dashboard do ano atual.'''
+    current_year = datetime.now().year
+    start_of_year = datetime(current_year, 1, 1, tzinfo=timezone.utc)
+    end_of_year = datetime(current_year, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+    trr_current_year = TRRResults.query.filter(
+        TRRResults.created_at >= start_of_year, 
+        TRRResults.created_at <= end_of_year
+    ).all()
 
     status_counts = {"Aprovado": 0, "Reprovado": 0}
-    for result in trr_2025:
+    for result in trr_current_year:
         if result.status == "Aprovado":
             status_counts["Aprovado"] += 1
         elif result.status == "Reprovado":
@@ -117,6 +121,58 @@ def about():
 @bp.route('/links',  methods=['GET'])
 def links():
     return render_template('links.html')
+
+@bp.route('/production', methods=['GET'])
+def production_page():
+    '''Página com os últimos 5 releases de produção'''
+    production = ProductionResults.query.order_by(ProductionResults.created_at.desc()).limit(5).all()
+    latest_result = production[0] if production else None
+    release_atual = latest_result.release if latest_result else "Not Available"
+    created_at = latest_result.created_at.strftime('%Y-%m-%d %H:%M:%S') if latest_result else "Not Available"
+
+    '''Filtro para adição de dashboard do ano atual.'''
+    current_year = datetime.now().year
+    start_of_year = datetime(current_year, 1, 1, tzinfo=timezone.utc)
+    end_of_year = datetime(current_year, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+    production_current_year = ProductionResults.query.filter(
+        ProductionResults.created_at >= start_of_year, 
+        ProductionResults.created_at <= end_of_year
+    ).all()
+
+    status_counts = {"Aprovado": 0, "Reprovado": 0}
+    for result in production_current_year:
+        if result.status == "Aprovado":
+            status_counts["Aprovado"] += 1
+        elif result.status == "Reprovado":
+            status_counts["Reprovado"] += 1
+
+    # Gerar o gráfico de pizza
+    if status_counts["Aprovado"] > 0 or status_counts["Reprovado"] > 0:
+        fig = px.pie(names=status_counts.keys(), values=status_counts.values(), title="")
+
+        custom_colors = {
+            "Aprovado": "#00bfae",
+            "Reprovado": "#ff6347"
+        }
+        fig.update_traces(marker=dict(colors=[custom_colors[name] for name in status_counts.keys()]))
+
+        fig.update_layout(
+            plot_bgcolor='rgba(0, 0, 0, 0)',
+            paper_bgcolor='rgba(0, 0, 0, 0)',
+            height=400,
+            width=600,
+            title_font=dict(
+                family='Arial',
+                size=20,
+                color='rgba(0, 191, 174, 1)'
+            )
+        )
+
+        graph_html = pio.to_html(fig, full_html=False)
+    else:
+        graph_html = "<p>Sem dados para exibir o gráfico.</p>"
+
+    return render_template('production_page.html', production=production, release_atual=release_atual, created_at=created_at, graph_html=graph_html)
 
 @bp.route('/trr/result', methods=['POST'])
 def insert():
