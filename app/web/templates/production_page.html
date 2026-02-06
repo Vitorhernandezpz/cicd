@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='prod-styles.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Card de Release Atual -->
+<div class="dashboard-container">
+    <div class="release-card">
+        <p class="release-label">Ultimo Release: Produção</p>
+        <p class="release-value">{{ release_atual }}</p>
+        <p class="release-date">Criado em: {{ created_at }}</p>
+    </div>
+</div>
+
+<!-- Tabela de Resultados Produção -->
+<section class="table-container">
+    <h2>Resultados Produção</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Status</th>
+                <th>Release</th>
+                <th>Criado em</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in production %}
+            <tr>
+                <td>{{ result.id }}</td>
+                <td>{{ result.status }}</td>
+                <td>{{ result.release }}</td>
+                <td>{{ result.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Exibindo o gráfico de pizza -->
+<div class="chart-container">
+    <div style="max-width: 800px; margin: 0 auto;">{{ graph_html|safe }}</div>
+</div>
+{% endblock %}
