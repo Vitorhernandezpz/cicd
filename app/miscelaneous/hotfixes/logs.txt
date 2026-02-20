@@ -55,3 +55,19 @@
 2026-01-20 11:50:33 - Task: GKOPRO-3636 - Reason: Cliente com faturamento parado desde a convers├úo para a vers├úo da Reforma - Release: None - Build: None
 2026-01-20 14:36:39 - Task: gkopro-1234 - Reason: TESTE 3 - NOVO PAR├éMETRO ADICIONADO - Release: None - Build: None
 2026-01-27 09:22:04 - Task: GKOPRO-3661 - Reason: Cliente com problemas cadastrais impedindo posterior faturamento (desde a convers├úo para a vers├úo da Reforma) - Release: None - Build: None
+2026-02-06 15:23:12 - Task: GKOFRT-3793 - Reason: Ajuste escalado pelo cliente. Cliente est├í em situa├º├úo cr├¡tica - Release: None - Build: None
+2026-02-09 16:49:02 - Task: GKOFRT-3808 - Reason: Atendimento ao vencimento do SLA - Release: None - Build: None
+2026-02-10 22:44:09 - Task: GKOPRO-3665,GKOPRO-3660 - Reason: CONDOR: Justificativa: Aproveitando a libera├º├úo do hotfix da tarefa GKOPRO-3660, permitindo melhorar o indicador de leadtime e eficiencia de fluxo, al├®m de um aging grande | FARMAX: Justificativa: Cliente com problemas no pagamento do IRRF de acordo com a lei de 2026, que entrou em vigor desde janeiro - Release: None - Build: None
+2026-02-10 22:49:01 - Task: GKOPRO-3660,GKOPRO-3665 - Reason: FARMAX:Cliente com problemas no pagamento do IRRF de acordo com a lei de 2026, que entrou em vigor desde janeiro || CONDOR: Aproveitando a libera├º├úo do hotfix da tarefa GKOPRO-3660, permitindo melhorar o indicador de leadtime e eficiencia de fluxo, al├®m de um aging grande - Release: None - Build: None
+2026-02-11 00:20:06 - Task: GKOPRO-3660,GKOPRO-3665 - Reason: CONDOR:Aproveitando a libera├º├úo do hotfix da tarefa GKOPRO-3660, permitindo melhorar o indicador de leadtime e eficiencia de fluxo, al├®m de um aging grande || FARMAX:Cliente com problemas no pagamento do IRRF de acordo com a lei de 2026, que entrou em vigor desde janeiro - Release: None - Build: None
+2026-02-11 12:07:45 - Task: GKOFRT-3805 - Reason: Atendimento ao vencimento do SLA - Release: None - Build: None
+2026-02-11 12:38:54 - Task: GKOFRT-3805 - Reason: Atendimento ao vencimento do SLA - Release: None - Build: None
+2026-02-11 12:48:45 - Task: GKOFRT-3805 - Reason: Atendimento ao vencimento do SLA - Release: None - Build: None
+2026-02-11 14:02:25 - Task: GKOFRT-3805 - Reason: Atendimento ao vencimento do SLA - Release: None - Build: None
+2026-02-12 09:01:00 - Task: GKOFRT-3791 - Reason: Cliente em tema critico, aguardando por esse ajuste para continuar importando tabela de pre├ºos - Release: None - Build: None
+2026-02-12 09:40:55 - Task: GKOFRT-3791 - Reason:  Cliente em tema critico, aguardando por esse ajuste para continuar importando tabela de pre├ºos - Release: None - Build: None
+2026-02-18 14:59:58 - Task: GKOFRT-3813,GKOFRT-3818,GKOPRO-3768 - Reason: Atendimento ao vencimento do SLA || Atendimento ao vencimento do SLA || Corre├º├úo aguardada pelo cliente - Release: None - Build: None
+2026-02-18 16:33:03 - Task: GKOPRO-3613 - Reason: Corre├º├úo aguardada pelo cliente - Release: None - Build: None
+2026-02-18 17:09:00 - Task: GKOPRO-3613 - Reason: Corre├º├úo aguardada pelo cliente - Release: None - Build: None
+2026-02-18 17:25:00 - Task: GKOPRO-3613 - Reason: Corre├º├úo aguardada pelo cliente - Release: None - Build: None
+2026-02-19 11:46:32 - Task: GKOPRO-3613 - Reason: Corre├º├úo aguardada pelo cliente - Release: None - Build: None
