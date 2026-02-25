@@ -1,3 +1,26 @@
+// ✅ Função genérica: timeout por tentativa + espera entre tentativas (mesmo em timeout)
+def runWithTimeoutRetryDelay(int timeoutMinutes, Closure body) {
+    int maxAttempts = 3          // = retry(2) -> total 3 tentativas
+    int waitSeconds = 360        // 5 minutos
+
+    for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            echo "Tentativa ${attempt}/${maxAttempts}"
+            timeout(time: timeoutMinutes, unit: 'MINUTES') {
+                body()
+            }
+            return // sucesso
+        } catch (err) {
+            echo "Falha/timeout na tentativa ${attempt}: ${err}"
+            if (attempt == maxAttempts) {
+                throw err
+            }
+            echo "Aguardando ${waitSeconds}s antes da próxima tentativa..."
+            sleep time: waitSeconds, unit: 'SECONDS'
+        }
+    }
+}
+
 pipeline {
     agent any
 
@@ -70,44 +93,32 @@ pipeline {
                 """
             }
         }
-
-        stage('07- Compiling projects') {
+        
+        stage('07- Compiling QA exe version 7.01') {
             steps {
-                echo 'Compiling Delphi projects...'
-                bat """
-                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
-                """
+                script {
+                    runWithTimeoutRetryDelay(10) {
+                        echo 'Compiling QA exe version...'
+                        bat """
+                        ${PYTHON_PATH} ${SCRIPT_PATH} -e develop -s compile_qa_exe_version
+                        """
+                    }
+                }
             }
         }
-
         stage('08- Creating Dictionary') {
             steps {
-                echo 'Generating dictionary...'
-                bat """
-                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
-                """
+                script {
+                    runWithTimeoutRetryDelay(30) {
+                        echo 'Creating Dictionary...'
+                        bat """
+                        ${PYTHON_PATH} ${SCRIPT_PATH} -e develop -s create_dictonary
+                        """
+                    }
+                }
             }
         }
-
-        stage('09- Digital Signature') {
-            steps {
-                echo 'Signing executables...'
-                bat """
-                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
-                """
-            }
-        }
-
-        stage('10- Zip Files') {
-            steps {
-                echo 'Zipping final build artifacts...'
-                bat """
-                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_gf_files
-                """
-            }
-        }
-
-        stage('11-  Copy QA files to directory') {
+        stage('09-  Copy QA files to directory') {
             steps {
                 echo 'Copying QA Files...'
                 bat """
@@ -116,17 +127,51 @@ pipeline {
             }
         }
 
-        stage('12- Copy Files to Repository (221)') {
+        stage('10- Compiling projects') {
             steps {
-                echo 'Copying build to QA/Production repository...'
+                script {
+                    runWithTimeoutRetryDelay(60) {
+                        echo 'Compiling Delphi projects...'
+                        bat """
+                            ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('11- Digital Signature') {
+            steps {
+                echo 'Signing executables...'
                 bat """
-                    set ENVIRONMENT=${ENVIRONMENT}
-                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
                 """
             }
         }
 
-        stage('13- Delete Zip Files OUTPUBIN') {
+        stage('12- Zip Files') {
+            steps {
+                echo 'Zipping final build artifacts...'
+                bat """
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_gf_files
+                """
+            }
+        }
+
+        stage('13- Copy Files to Repository (221)') {
+            steps {
+                script {
+                    runWithTimeoutRetryDelay(50) {
+                        echo 'Copying build to QA/Production repository...'
+                        bat """
+                            set ENVIRONMENT=${ENVIRONMENT}
+                            ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                        """
+                    }
+                }
+            }
+        }
+        stage('14- Delete Zip Files OUTPUBIN') {
             steps {
                 echo 'Cleaning up zipped files...'
                 bat """
@@ -135,16 +180,20 @@ pipeline {
             }
         }
         
-        stage('14- Updating GKOFrete web site') {
+        stage('15- Updating GKOFrete web site') {
             steps {
-                echo 'Updating pakages of gko files on website ...'
-                bat """
-                ${PYTHON_PATH} ${UPDATE_SITE}
-                """
+                script {
+                    runWithTimeoutRetryDelay(100) {
+                        echo 'Updating pakages of gko files on website ...'
+                        bat """
+                        ${PYTHON_PATH} ${UPDATE_SITE}
+                        """
+                    }
+                }
             }
         }
-
-        stage('15- Finalizing release') {
+        
+        stage('16- Finalizing release') {
             steps {
                 echo 'creating tag release and updating master branch from develop...'
                 bat """

@@ -1,0 +1,252 @@
+// ✅ Função genérica: timeout por tentativa + espera entre tentativas (mesmo em timeout)
+def runWithTimeoutRetryDelay(int timeoutMinutes, Closure body) {
+    int maxAttempts = 2          // = retry(1) -> total 2 tentativas
+    int waitSeconds = 120        // 2 minutos
+
+    for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            echo "Tentativa ${attempt}/${maxAttempts}"
+            timeout(time: timeoutMinutes, unit: 'MINUTES') {
+                body()
+            }
+            return // sucesso
+        } catch (err) {
+            echo "Falha/timeout na tentativa ${attempt}: ${err}"
+            if (attempt == maxAttempts) {
+                throw err
+            }
+            echo "Aguardando ${waitSeconds}s antes da próxima tentativa..."
+            sleep time: waitSeconds, unit: 'SECONDS'
+        }
+    }
+}
+
+pipeline {
+    agent any
+
+    environment {
+        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
+        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        ENVIRONMENT = 'develop'
+        UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
+        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        FROM_EMAIL = 'compilador@senior.com.br'
+        TO_EMAIL = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br'        
+    }
+    
+    parameters {
+        string(name: 'TASK_NUMBER', defaultValue: '', description: 'Enter the task number associated with the hotfix')
+        string(name: 'REASON', defaultValue: '', description: 'Enter the reason for the hotfix')
+        choice( name: 'HOTFIX_TYPE', choices: ['PADRAO', 'URGENTE'], description: 'Hotfix classification approved in Jira' )
+    
+        string(name: 'EMAIL_TO', defaultValue: 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br', description: 'Emails que receberão notificações (separados por vírgula)')
+    }   
+    
+    stages {
+        stage('01- Check Parameters') {
+            steps {
+                script {
+                    def missingParams = []
+                    if (!params.TASK_NUMBER?.trim()) {
+                        missingParams.add('TASK_NUMBER')
+                    }
+                    if (!params.REASON?.trim()) {
+                        missingParams.add('REASON')
+                    }
+                    if (!params.HOTFIX_TYPE?.trim()) {
+                        missingParams.add('HOTFIX_TYPE')
+                    }
+                    if (missingParams.size() > 0) {
+                        error "Missing required parameters: ${missingParams.join(', ')}"
+                    }
+                    echo "Hotfix Type: ${params.HOTFIX_TYPE}"
+                }
+            }
+        }
+
+        stage('02- Backup .env') {
+            steps {
+                script {
+                    echo "Fazendo backup do arquivo .env..."
+                    bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action backup --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                    """
+                }
+            }
+        }
+
+        stage('03- Get release number for today') {
+            steps {
+                echo 'Obtendo release Hoffix...'
+                bat """
+                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e develop -s get_hotfix_version_number ^
+                """
+            }
+        }
+
+        stage('04- Why Hotfix') {
+            steps {
+                echo 'Motivo de Hotfix...'
+                bat """
+                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
+                    -t ${params.TASK_NUMBER} ^
+                    -r \"${params.REASON}\"
+                """
+            }
+        }
+        
+        stage('05- Deleting all files') {
+            steps {
+                echo 'Applying Delphi setup...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
+                """
+            }
+        }
+        stage('06- Validating Settings') {
+            steps {
+                echo 'Validando configura��es...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
+                """
+            }
+        }
+        stage('07- Updating local repo from Gitlab') {
+            steps {
+                echo 'Updating local repo from Gitlab...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s gitlab_operations
+                """
+            }
+        }
+        
+        stage('08- Applying Delphi Setup') {
+            steps {
+                echo 'Aplicando configura��o Delphi...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
+                """
+            }
+        }
+
+        stage('10- Compiling Projects') {
+            steps {
+                echo 'Compilando projetos Delphi...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e master -s delphi_run
+                """
+            }
+        }
+
+        stage('11- Creating Dictionary') {
+            steps {
+                echo 'Gerando dicion�rio...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
+                """
+            }
+        }
+
+        stage('12- Digital Signature') {
+            steps {
+                echo 'Assinando os execut�veis...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
+                """
+            }
+        }
+
+        stage('13- Zip Files') {
+            steps {
+                echo 'Comprimindo arquivos do build...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_gf_files
+                """
+            }
+        }
+
+        stage('14- Copy Files to Repository (221)') {
+            steps {
+                echo 'Copiando build para reposit�rio Produ��o...'
+                bat """
+                set ENVIRONMENT=${ENVIRONMENT}
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
+                """
+            }
+        }
+
+        stage('15- Delete Zip Files OUTPUBIN') {
+            steps {
+                echo 'Removendo arquivos zipados...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delete_zip_files
+                """
+            }
+        }
+         stage('16- Copy Files to hotfix Repository (221)') {
+            steps {
+                echo 'Copying build to hotfix repository ver_compiladas_oficial...'
+                bat """
+                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_zip_files_to_hotfix_directory
+                """
+            }
+        }
+        stage('17- Restore .env Backup') {
+            steps {
+                script {
+                    echo "Restaurando o arquivo .env a partir do backup..."
+                    // Verificar se o backup existe antes de restaurar
+                    def backupExists = fileExists(BACKUP_FILE)
+                    if (backupExists) {
+                        bat """
+                        ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                        """
+                    } else {
+                        echo "Backup n�o encontrado, n�o foi poss�vel restaurar o arquivo .env."
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        
+        success {
+            echo 'Compilação GKO Frete Hotfix concluída com sucesso.'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${params.EMAIL_TO}" ^
+                    -c "success" ^
+                    -s "Compilação Hotfix OK" ^
+                    -m "Olá, informo que nao houve erros na compilacao do GKO liberação de release Hotfix. Pacote disponibilizado na pasta ver_compiladas_hotfix. Caso não tenha acesso a pasta, mapear unidade de rede na máquina local." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+        failure {
+            echo 'Compilação GKO Frete Hotfix falhou. Enviando e-mail de erro...'
+            bat """
+            chcp 65001
+                "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
+                    -f "${FROM_EMAIL}" ^
+                    -t "${TO_EMAIL}" ^
+                    -c "error" ^
+                    -s "Falha na Compilação GKO Frete Hotfix" ^
+                    -m "Olá, a compilação para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes." ^
+                    -b "${env.BUILD_URL}"
+            """
+        }
+        always {
+            echo 'Restoring .env from backup...'
+            bat """
+                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                """
+        }
+    }
+}

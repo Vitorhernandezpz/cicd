@@ -1,237 +1,262 @@
+// ✅ Função genérica: timeout por tentativa + espera entre tentativas (mesmo em timeout)
+def runWithTimeoutRetryDelay(int timeoutMinutes, Closure body) {
+    int maxAttempts = 3          // = retry(2) -> total 3 tentativas
+    int waitSeconds = 120        // 2 minutos
+
+    for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+            echo "Tentativa ${attempt}/${maxAttempts}"
+            timeout(time: timeoutMinutes, unit: 'MINUTES') {
+                body()
+            }
+            return // sucesso
+        } catch (err) {
+            echo "Falha/timeout na tentativa ${attempt}: ${err}"
+            if (attempt == maxAttempts) {
+                throw err
+            }
+            echo "Aguardando ${waitSeconds}s antes da próxima tentativa..."
+            sleep time: waitSeconds, unit: 'SECONDS'
+        }
+    }
+}
+
 pipeline {
     agent any
 
+    options {
+        // Evita 2 execuções simultâneas do MESMO job
+        disableConcurrentBuilds()
+    }
+
     environment {
-        BACKUP_FILE = 'C:\\devops\\ci-cd\\.env.bak'
-        LC_ALL = 'pt_BR.UTF-8'
-        LANG = 'pt_BR.UTF-8'
-        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
-        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
-        ENV_FILE = 'C:\\devops\\ci-cd\\.env'
-        DOTENV_SCRIPT = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
-        ENVIRONMENT = 'develop'
-        UPDATE_SITE = 'C:\\devops\\ci-cd\\app\\automations\\update_site_gko_frete.py'
-        SEND_MAIL_PATH = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
-        FROM_EMAIL = 'compilador@senior.com.br'
-        TO_EMAIL = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br'        
+        LC_ALL            = 'pt_BR.UTF-8'
+        LANG              = 'pt_BR.UTF-8'
+        PYTHON_PATH        = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH        = 'C:\\devops\\ci-cd\\app\\main.py'
+        REQUIREMENTS_PATH  = 'C:\\devops\\ci-cd\\requirements.txt'
+        WORK_DIR           = 'C:\\devops\\ci-cd'
+        ENV_FILE           = 'C:\\devops\\ci-cd\\.env'
+        BACKUP_FILE        = 'C:\\devops\\ci-cd\\.env.bak'
+        DOTENV_SCRIPT      = 'C:\\devops\\ci-cd\\app\\miscelaneous\\dotenv_manager.py'
+        SEND_MAIL_PATH     = 'C:\\devops\\ci-cd\\app\\miscelaneous\\send_mail.py'
+        EMAIL_RECIPIENT    = 'usuario@dominio.com'
+        FROM_EMAIL         = 'compilador@senior.com.br'
+        TO_EMAIL           = 'bruno.coutinho@senior.com.br,vitor.perez@senior.com.br,desenvolvedores@gko.com.br,qa@gko.com.br'
     }
-    
-    parameters {
-        string(name: 'TASK_NUMBER', defaultValue: '', description: 'Enter the task number associated with the hotfix')
-        string(name: 'REASON', defaultValue: '', description: 'Enter the reason for the hotfix')
 
-    }
-    
     stages {
-        stage('01- Check Parameters') {
-            steps {
-                script {
-                    def missingParams = []
-                    if (!params.TASK_NUMBER?.trim()) {
-                        missingParams.add('TASK_NUMBER')
-                    }
-                    if (!params.REASON?.trim()) {
-                        missingParams.add('REASON')
-                    }
-                    if (missingParams.size() > 0) {
-                        error "Missing required parameters: ${missingParams.join(', ')}"
-                    }
-                }
-            }
-        }
 
-        stage('02- Backup .env') {
-            steps {
-                script {
-                    echo "Fazendo backup do arquivo .env..."
-                    bat """
-                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action backup --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
-                    """
-                }
+        // 🔒 Lock global para toda a pipeline (serializa execuções que usam scripts/arquivos compartilhados)
+        stage('LOCK - gko-buils') {
+            options {
+                lock(resource: 'gko-buils', inversePrecedence: true)
             }
-        }
 
-        stage('03- Get release number for today') {
-            steps {
-                echo 'Obtendo release Hoffix...'
-                bat """
-                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e develop -s get_hotfix_version_number ^
-                """
-            }
-        }
+            stages {
 
-        stage('04- Why Hotfix') {
-            steps {
-                echo 'Motivo de Hotfix...'
-                bat """
-                ${PYTHON_PATH} C:\\devops\\ci-cd\\app\\builder\\runners\\why_hotfix.py ^
-                    -t ${params.TASK_NUMBER} ^
-                    -r \"${params.REASON}\"
-                """
-            }
-        }
-        
-        stage('05- Deleting all files') {
-            steps {
-                echo 'Applying Delphi setup...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s delete_all_files
-                """
-            }
-        }
-        stage('06- Validating Settings') {
-            steps {
-                echo 'Validando configura��es...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s validate_settings
-                """
-            }
-        }
-        stage('07- Updating local repo from Gitlab') {
-            steps {
-                echo 'Updating local repo from Gitlab...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s gitlab_operations
-                """
-            }
-        }
-        
-        stage('08- Applying Delphi Setup') {
-            steps {
-                echo 'Aplicando configura��o Delphi...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_setup
-                """
-            }
-        }
-        stage('09- Compiling tmsxt-app') {
-            steps {
-                echo 'Compiling projects...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e homolog -s files_tmsxt_app
-                """
-            }
-        }
-        stage('10- Compiling Projects') {
-            steps {
-                echo 'Compilando projetos Delphi...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delphi_run
-                """
-            }
-        }
-
-        stage('11- Creating Dictionary') {
-            steps {
-                echo 'Gerando dicion�rio...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s create_dictonary
-                """
-            }
-        }
-
-        stage('12- Digital Signature') {
-            steps {
-                echo 'Assinando os execut�veis...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s digital_signature
-                """
-            }
-        }
-
-        stage('13- Zip Files') {
-            steps {
-                echo 'Comprimindo arquivos do build...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s zip_gf_files
-                """
-            }
-        }
-
-        stage('14- Copy Files to Repository (221)') {
-            steps {
-                echo 'Copiando build para reposit�rio Produ��o...'
-                bat """
-                set ENVIRONMENT=${ENVIRONMENT}
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_files
-                """
-            }
-        }
-
-        stage('15- Delete Zip Files OUTPUBIN') {
-            steps {
-                echo 'Removendo arquivos zipados...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s delete_zip_files
-                """
-            }
-        }
-        stage('16- Update com site GKORETE') {
-            steps {
-                echo 'Updating pakages of gko files on website ...'
-                bat """
-                ${PYTHON_PATH} ${UPDATE_SITE}
-                """
-            }
-        }
-        
-        stage('17- Copy Files to oficial Repository (221)') {
-            steps {
-                echo 'Copying build to oficial repository ver_compiladas_oficial...'
-                bat """
-                ${PYTHON_PATH} ${SCRIPT_PATH} -e ${ENVIRONMENT} -s copy_zip_files_to_official_directory
-                """
-            }
-        }
-
-        stage('18- Restore .env Backup') {
-            steps {
-                script {
-                    echo "Restaurando o arquivo .env a partir do backup..."
-                    // Verificar se o backup existe antes de restaurar
-                    def backupExists = fileExists(BACKUP_FILE)
-                    if (backupExists) {
-                        bat """
-                        ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
+                stage('01- Install Requirements venv') {
+                    steps {
+                        powershell """
+                            cd "${WORK_DIR}"
+                            "${PYTHON_PATH}" -m pip install --upgrade pip
+                            "${PYTHON_PATH}" -m pip install -r "${REQUIREMENTS_PATH}"
                         """
-                    } else {
-                        echo "Backup n�o encontrado, n�o foi poss�vel restaurar o arquivo .env."
                     }
                 }
-            }
-        }
+
+                stage('02- Get release number for today') {
+                    steps {
+                        echo 'Obtendo release Homologação de hoje ...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s get_version_number
+                        """
+                    }
+                }
+
+                stage('03- Deleting all files') {
+                    steps {
+                        echo 'Deleting all files...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s delete_all_files
+                        """
+                    }
+                }
+
+                stage('04- Validating basic settings') {
+                    steps {
+                        echo 'Validating basic settings...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s validate_settings
+                        """
+                    }
+                }
+
+                stage('05- Updating local repo from Gitlab') {
+                    steps {
+                        echo 'Updating local repo from Gitlab...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s gitlab_operations
+                        """
+                    }
+                }
+
+                stage('06- Applying Delphi setup') {
+                    steps {
+                        echo 'Applying Delphi setup...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s delphi_setup
+                        """
+                    }
+                }
+
+                stage('07- Compiling packages') {
+                    steps {
+                        script {
+                            runWithTimeoutRetryDelay(10) {
+                                echo 'Compiling packages...'
+                                bat """
+                                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s compile_packages
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('08- Compiling QA exe version 6.85') {
+                    steps {
+                        script {
+                            runWithTimeoutRetryDelay(10) {
+                                echo 'Compiling QA exe version...'
+                                bat """
+                                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s compile_qa_exe_version
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('09- Creating Dictionary') {
+                    steps {
+                        script {
+                            runWithTimeoutRetryDelay(30) {
+                                echo 'Creating Dictionary...'
+                                bat """
+                                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s create_dictonary
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('10- Copy QA files to directory') {
+                    steps {
+                        echo 'Copying QA Files...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s copy_qa_files
+                        """
+                    }
+                }
+
+                stage('11- Compiling tmsxt-app') {
+                    steps {
+                        echo 'Compiling projects...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s files_tmsxt_app
+                        """
+                    }
+                }
+
+                stage('12- Compiling all projects') {
+                    steps {
+                        script {
+                            runWithTimeoutRetryDelay(60) {
+                                echo 'Compiling projects...'
+                                bat """
+                                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s compile_all_projects
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('13- Digital Signature') {
+                    steps {
+                        echo 'Signing Files...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s digital_signature
+                        """
+                    }
+                }
+
+                stage('14- Zip Files') {
+                    steps {
+                        echo 'Zipping Files...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s zip_gf_files
+                        """
+                    }
+                }
+
+                stage('15- Copy files to stage area') {
+                    steps {
+                        script {
+                            runWithTimeoutRetryDelay(50) {
+                                echo 'Copying Files to stage area (ver_compiladas)...'
+                                bat """
+                                    "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s copy_files
+                                """
+                            }
+                        }
+                    }
+                }
+
+                stage('16- Delete Zip Files OUTPUBIN') {
+                    steps {
+                        echo 'Deleting Zip Files...'
+                        bat """
+                            "${PYTHON_PATH}" "${SCRIPT_PATH}" -e homolog -s delete_zip_files
+                        """
+                    }
+                }
+
+                stage('17- Increment number build +1') {
+                    steps {
+                        echo 'Incrementing +1 build...'
+                        bat """
+                            "${PYTHON_PATH}" "${DOTENV_SCRIPT}" --action increment_build_number --env_file "${ENV_FILE}"
+                        """
+                    }
+                }
+
+            } // stages (internos)
+        } // stage LOCK
     }
 
     post {
-        always {
-            echo 'Restoring .env from backup...'
-            bat """
-                    ${PYTHON_PATH} ${DOTENV_SCRIPT} --action restore --env_file ${ENV_FILE} --backup ${BACKUP_FILE}
-                """
-        }
         success {
-            echo 'Compila��o GKO Frete Hotfix conclu�da com sucesso.'
+            echo 'Compilação de Homologação concluída com sucesso.'
             bat """
-            chcp 65001
+                chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "success" ^
-                    -s "Compila��o Hotfix OK" ^
-                    -m "Ol�, informo que nao houve erros na compilacao do GKO libera��o de release Hotfix." ^
+                    -s "Compilação de Homologação OK" ^
+                    -m "Olá, informo que não houve erros na Compilação de Homologação executada." ^
                     -b "${env.BUILD_URL}"
             """
         }
         failure {
-            echo 'Compila��o GKO Frete Hotfix falhou. Enviando e-mail de erro...'
+            echo 'Compilação de Homologação falhou. Enviando e-mail de erro...'
             bat """
-            chcp 65001
+                chcp 65001
                 "${PYTHON_PATH}" "${SEND_MAIL_PATH}" ^
                     -f "${FROM_EMAIL}" ^
                     -t "${TO_EMAIL}" ^
                     -c "error" ^
-                    -s "Falha na Compila��o GKO Frete Hotfix" ^
-                    -m "Ol�, a compila��o para a versao GKO Frete Hotfix falhou. Verifique os logs para mais detalhes." ^
+                    -s "Falha na Compilação de Homologação" ^
+                    -m "Olá, a Compilação de Homologação falhou. Verifique os logs no Jenkins para mais detalhes." ^
                     -b "${env.BUILD_URL}"
             """
         }
