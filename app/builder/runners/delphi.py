@@ -528,4 +528,5 @@ def compile_qa_project():
     set_delphi_compile_env_vars()
     # maybe_delay_or_hold('compile_qa_project')
     compile_and_check_project(WFRETE4_PROJECT, QA_EXE_VERSION, compile_wfrete4_projects)
+    compile_and_check_project(WFRETE4_PROJECT, QA_EXE_VERSION, compile_xt_projects)
         

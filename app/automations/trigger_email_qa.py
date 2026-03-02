@@ -66,7 +66,7 @@ def monitor_jobs():
         day_of_week = now.weekday()
 
         if day_of_week > 4:
-            logging.warning(f"Today is weeknd ({now.strtime('%A')}), waintin until monday")
+            logging.warning(f"Today is weeknd ({now.strftime('%A')}), waintin until monday")
             time.sleep(60*60*24)
             continue
 

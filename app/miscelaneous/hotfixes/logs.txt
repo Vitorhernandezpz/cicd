@@ -72,3 +72,5 @@
 2026-02-18 17:25:00 - Task: GKOPRO-3613 - Reason: Corre├º├úo aguardada pelo cliente - Release: None - Build: None
 2026-02-19 11:46:32 - Task: GKOPRO-3613 - Reason: Corre├º├úo aguardada pelo cliente - Release: None - Build: None
 2026-02-20 13:59:04 - Task: GKOPRO-3554 - Reason: Corre├º├úo de dll que impacta cliente - Release: None - Build: None
+2026-02-27 14:07:01 - Task: GKOFRT-3824 - Reason: Cliente est├í com a opera├º├úo parada para o fechamento do mes - Release: None - Build: None
+2026-02-27 16:13:25 - Task: GKOFRT-3824 - Reason: Cliente est├í com a opera├º├úo parada para o fechamento do mes - Release: None - Build: None
