@@ -9,6 +9,7 @@ from builder.setup.delphi import delete_dcus
 from miscelaneous.send_mail import send_email
 from datetime import datetime
 from builder.runners.const import QA_EXE_VERSION
+from monitoring.resource_monitor import ResourceMonitor
 
 logger = get_logger(__file__)
 
@@ -214,7 +215,7 @@ def set_output_bin(project_file, version,system='gfwin'):
         file.write(file_content)
 
 
-def compile_delphi_packages(project):
+def compile_delphi_packages(project, on_start=None):
     project_file = f'{directory}\\FreteWin\\WFRETE4\\Bibliotecas GKO FRETE.groupproj'
     logger.info(f'Compiling packages project "{project}". Project file: {project_file}')
 
@@ -226,7 +227,7 @@ def compile_delphi_packages(project):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -236,7 +237,7 @@ def compile_delphi_packages(project):
     return output_lines
 
 
-def compile_lib_projects(project, version):
+def compile_lib_projects(project, version, on_start=None):
     project_file = f'{directory}/lib/lib-win-ws/WSGKO.dproj'
 
     set_file_version(project_file, version)
@@ -252,7 +253,7 @@ def compile_lib_projects(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -261,7 +262,7 @@ def compile_lib_projects(project, version):
         raise AssertionError(message)
     return output_lines
 
-def compile_pmigracao_projects(project, version):
+def compile_pmigracao_projects(project, version, on_start=None):
     project_file = f'{directory}/FreteWin/wfrete4/MigracaoDados/PMigracaoDBEX.dproj'
 
     set_file_version(project_file, version)
@@ -277,7 +278,7 @@ def compile_pmigracao_projects(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -286,7 +287,7 @@ def compile_pmigracao_projects(project, version):
         raise AssertionError(message)
     return output_lines
 
-def compile_pconv_projects(project, version):
+def compile_pconv_projects(project, version, on_start=None):
     project_file = f'{directory}/FreteWin/wfrete4/{project}/PConv{version}_DXE_DBEX.dproj'
 
     set_file_version(project_file, version)
@@ -302,7 +303,7 @@ def compile_pconv_projects(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -311,7 +312,7 @@ def compile_pconv_projects(project, version):
         raise AssertionError(message)
     return output_lines
 
-def compile_wfrete4_projects(project, version):
+def compile_wfrete4_projects(project, version, on_start=None):
     project_file = f'{directory}/FreteWin/wfrete4/Fontes/PrSCF{version}_DXE_DBEX.dproj'
 
     set_file_version(project_file, version)
@@ -327,7 +328,7 @@ def compile_wfrete4_projects(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -337,7 +338,7 @@ def compile_wfrete4_projects(project, version):
     return output_lines
 
 
-def compile_xt_projects(project, version):
+def compile_xt_projects(project, version, on_start=None):
     valid_versions = ['682', '683', '685', '686','701']
     if version not in valid_versions:
         logger.info(f"Invalid version {version}. Valid versions are: {', '.join(valid_versions)}")
@@ -358,7 +359,7 @@ def compile_xt_projects(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -368,7 +369,7 @@ def compile_xt_projects(project, version):
     return output_lines
 
 
-def compile_scf_projects(project, version):
+def compile_scf_projects(project, version, on_start=None):
     project_file = f'{directory}/Scf/scf-win-srv/SCF_WIN_SRV_Vr{version}.dproj'
 
     set_file_version(project_file, version)
@@ -385,7 +386,7 @@ def compile_scf_projects(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -394,7 +395,7 @@ def compile_scf_projects(project, version):
         raise AssertionError(message)
     return output_lines
 
-def compile_api_calculo(project, version):
+def compile_api_calculo(project, version, on_start=None):
     project_file = f'{directory}/FreteWin/wfrete4/FontesDLL/CalFrete/Vr102/PrWebServiceCalcFrete.dproj'
 
     set_file_version(project_file, version)
@@ -411,7 +412,7 @@ def compile_api_calculo(project, version):
     output_lines = []
 
     try:
-        for output_line in execute_shell(commandline):
+        for output_line in execute_shell(commandline, on_start=on_start):
             logger.info(output_line)
             output_lines.append(output_line.strip())
     except Exception as e:
@@ -470,7 +471,20 @@ def compile_and_check_project(project_name, version=None, compile_function=None)
     log_messages = []
     display_output(f'Starting compile project {project_name} v{version}')
 
-    output_lines = compile_function(project_name, version)
+    monitor = None
+    on_start = None
+    try:
+        tag = f"delphi_{project_name}_v{version}" if version is not None else f"delphi_{project_name}"
+        if ResourceMonitor.enabled_from_env(default=True):
+            monitor = ResourceMonitor(ResourceMonitor.config_from_env(tag))
+            monitor.start()
+            on_start = monitor.attach_popen
+
+        # compile_function deve aceitar (project_name, version, on_start=None)
+        output_lines = compile_function(project_name, version, on_start=on_start)
+    finally:
+        if monitor is not None:
+            monitor.stop()
 
     if output_lines is None:
         output_lines = []
@@ -512,9 +526,22 @@ def compile_packages():
     ''' Compila BibliotecaGKOFRETE'''
     log_messages = []
     display_output(f'Starting compile packages {PACKAGES_PROJECT}')
-    output_lines = compile_delphi_packages(PACKAGES_PROJECT)
+
+    monitor = None
+    on_start = None
+    try:
+        if ResourceMonitor.enabled_from_env(default=True):
+            monitor = ResourceMonitor(ResourceMonitor.config_from_env(f"delphi_packages_{PACKAGES_PROJECT}"))
+            monitor.start()
+            on_start = monitor.attach_popen
+
+        output_lines = compile_delphi_packages(PACKAGES_PROJECT, on_start=on_start)
+    finally:
+        if monitor is not None:
+            monitor.stop()
+
     if output_lines is None:
-         output_lines = []
+        output_lines = []
 
     log_messages.extend(output_lines)
     logger.info(f"Output lines after compilation for {PACKAGES_PROJECT}: {output_lines}")
