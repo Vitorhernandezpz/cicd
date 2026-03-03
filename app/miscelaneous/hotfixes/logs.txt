@@ -74,3 +74,4 @@
 2026-02-20 13:59:04 - Task: GKOPRO-3554 - Reason: Corre├º├úo de dll que impacta cliente - Release: None - Build: None
 2026-02-27 14:07:01 - Task: GKOFRT-3824 - Reason: Cliente est├í com a opera├º├úo parada para o fechamento do mes - Release: None - Build: None
 2026-02-27 16:13:25 - Task: GKOFRT-3824 - Reason: Cliente est├í com a opera├º├úo parada para o fechamento do mes - Release: None - Build: None
+2026-03-03 12:15:58 - Task: GKODPS-1487 - Reason: Necessidade de gera├º├úo de Hotfix para solucionar o problema encontrado no Dic Global - Transa├º├úo P72. - Release: None - Build: None
