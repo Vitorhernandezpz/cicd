@@ -7,6 +7,7 @@ from miscelaneous.logger import get_logger
 from builder.runners.const import QA_EXE_VERSION
 from builder.runners.zip_files import rename_prscf_files, rename_pconv_or_pmigracao_files
 from builder.runners.copy_files import move_dict_pconv_files_to_qa, move_dict_pconv_files
+from builder.runners.release_locator import locate_release_across_months
 
 
 load_dotenv()
@@ -285,40 +286,6 @@ def copy_pconv_and_pmigracao_qa_files():
                 return
                 
     logger.error(f"Failed to copy PCONV QA files after {N_ATTEMPTS} attempts")
-
-def locate_release_across_months(source_dir, target_release):
-    """
-    Busca um release específico no mês atual e no mês anterior
-    
-    Resolve o problema de releases compiladas em mês anterior mas aprovadas em mês atual
-    Exemplo: Release 561.440 compilada em novembro, mas TRR aprovado em dezembro
-    """
-    current_date = dt.now()
-    
-    logger.info(f"Searching for release {target_release} in current and previous month...")
-    
-    for months_back in range(2):
-        # Calcula a data do mês a verificar
-        year_to_check = current_date.year
-        month_to_check = current_date.month - months_back
-        
-        # Ajusta ano se mês ficou negativo
-        if month_to_check <= 0:
-            month_to_check += 12
-            year_to_check -= 1
-        
-        year_month = f"{year_to_check}.{month_to_check:02d}"
-        candidate_path = os.path.join(source_dir, year_month, target_release)
-        logger.info(f"Checking if exists: {candidate_path}")
-        
-        if os.path.exists(candidate_path):
-            logger.info(f"Found release {target_release} in {year_month} ({candidate_path})")
-            return candidate_path
-        else:
-            logger.info(f"Not found in {year_month}")
-    
-    logger.error(f"Release {target_release} not found in current or previous month in {source_dir}")
-    return None
 
 def copy_zip_files_to_official_directory(full_release=''):
     """Copies ZIP files from DIRECTORY_PRODUCTION to DIRECTORY_OFICIAL_PRODUCTION"""

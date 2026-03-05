@@ -1,0 +1,56 @@
+pipeline {
+    agent any
+
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['develop', 'homolog', 'eventual', 'master'],
+            description: 'Ambiente passado para o app/main.py (-e)'
+        )
+        string(name: 'S3_BUCKET', defaultValue: '', description: 'Bucket S3 (opcional; se vazio usa S3_BUCKET do .env)')
+        string(name: 'S3_PREFIX', defaultValue: '', description: 'Prefix no S3 (opcional; se vazio usa S3_PREFIX do .env)')
+        string(name: 'AWS_DEFAULT_REGION', defaultValue: '', description: 'Região AWS (opcional; se vazio usa AWS_DEFAULT_REGION do .env)')
+    }
+
+    environment {
+        LC_ALL = 'pt_BR.UTF-8'
+        LANG = 'pt_BR.UTF-8'
+
+        PYTHON_PATH = 'C:\\Users\\compilador\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+        SCRIPT_PATH = 'C:\\devops\\ci-cd\\app\\main.py'
+        REQUIREMENTS_PATH = 'C:\\devops\\ci-cd\\requirements.txt'
+        WORK_DIR = 'C:\\devops\\ci-cd'
+    }
+
+    stages {
+        stage('01- Install Requirements') {
+            steps {
+                powershell """
+                cd ${WORK_DIR}
+                ${PYTHON_PATH} -m pip install --upgrade pip
+                ${PYTHON_PATH} -m pip install -r ${REQUIREMENTS_PATH}
+                """
+            }
+        }
+
+        stage('02- Upload zips to S3') {
+            steps {
+                echo 'Uploading zips do DIRECTORY_PRODUCTION para S3 ...'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-s3-gko',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    bat """
+                    if not "${params.AWS_DEFAULT_REGION}"=="" set "AWS_DEFAULT_REGION=${params.AWS_DEFAULT_REGION}"
+                    if not "${params.S3_BUCKET}"=="" set "S3_BUCKET=${params.S3_BUCKET}"
+                    if not "${params.S3_PREFIX}"=="" set "S3_PREFIX=${params.S3_PREFIX}"
+                    ${PYTHON_PATH} ${SCRIPT_PATH} -e ${params.ENVIRONMENT} -s upload_zips_to_s3
+                    """
+                }
+            }
+        }
+    }
+}
