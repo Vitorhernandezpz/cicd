@@ -61,6 +61,13 @@ def validate_basic_infos():
         'SQLALCHEMY_DATABASE_URI',
         'DIRECTORY_OFICIAL',
         'RELEASE_PCONV',
+        'PROJECTS_GKOPLUS',
+        'PROJECTS_TOKENS_GKOPLUS',
+        'PROJECTS_GKOPLF',
+        'PROJECTS_TOKENS_GKOPLF',
+        'GIT_BASH_PATH',
+        'CLOC_PATH',
+        'CLOC_CSV_OUTPUT_PATH',
         ]
     errors = []
     for env in environment_env:

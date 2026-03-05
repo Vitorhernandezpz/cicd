@@ -18,7 +18,9 @@ from builder.version_control.gitlab import (
     pull,
     restore,
     log,
-    update_master_from_develop
+    update_master_from_develop,
+    sum_lines_products_gkoplus,
+    sum_lines_products_gkoplf
 )
 from builder.runners.version_manager import (
     get_version_number, get_hotfix_version_number, increment_pconv_release)
@@ -91,6 +93,8 @@ STEP_25_TRIGGER_EMAIL_QA =  'monitor_jobs'
 STEP_26_FINALIZE_RELEASE = 'finalize_release'
 STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY = 'copy_zip_files_to_official_directory'
 STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY = 'copy_zip_files_to_hotfix_directory'
+STEP_30_SUM_LINES_PRODUCTS_GKOPLUS = 'sum_lines_products_gkoplus'
+STEP_31_SUM_LINES_PRODUCTS_GKOPLF='sum_lines_products_gkoplf'
 
 load_dotenv()
 
@@ -181,7 +185,9 @@ if __name__ == '__main__':
                                  STEP_25_TRIGGER_EMAIL_QA,
                                  STEP_26_FINALIZE_RELEASE,
                                  STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY,
-                                 STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY
+                                 STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY,
+                                 STEP_30_SUM_LINES_PRODUCTS_GKOPLUS,
+                                 STEP_31_SUM_LINES_PRODUCTS_GKOPLF
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -216,7 +222,9 @@ if __name__ == '__main__':
         STEP_25_TRIGGER_EMAIL_QA: lambda: monitor_jobs(),
         STEP_26_FINALIZE_RELEASE: lambda: finalize_release(),
         STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY: lambda: copy_zip_files_to_official_directory(),
-        STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY: lambda: copy_zip_files_to_hotfix_directory()
+        STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY: lambda: copy_zip_files_to_hotfix_directory(),
+        STEP_30_SUM_LINES_PRODUCTS_GKOPLUS: lambda: sum_lines_products_gkoplus(),
+        STEP_31_SUM_LINES_PRODUCTS_GKOPLF: lambda: sum_lines_products_gkoplf(),
     }
 
     action = step_actions.get(args.step)
