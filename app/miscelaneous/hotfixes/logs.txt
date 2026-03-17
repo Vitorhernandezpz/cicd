@@ -75,3 +75,7 @@
 2026-02-27 14:07:01 - Task: GKOFRT-3824 - Reason: Cliente est├í com a opera├º├úo parada para o fechamento do mes - Release: None - Build: None
 2026-02-27 16:13:25 - Task: GKOFRT-3824 - Reason: Cliente est├í com a opera├º├úo parada para o fechamento do mes - Release: None - Build: None
 2026-03-03 12:15:58 - Task: GKODPS-1487 - Reason: Necessidade de gera├º├úo de Hotfix para solucionar o problema encontrado no Dic Global - Transa├º├úo P72. - Release: None - Build: None
+2026-03-10 09:08:26 - Task: GKOFRT-3847 - Reason: Cliente est├í com problema na execu├º├úo do processo de exporta├º├úo de pagamento - Release: None - Build: None
+2026-03-10 09:19:26 - Task: GKOFRT-3847,GKOPRO-3827 - Reason: GKOFRT-3847: Cliente est├í com problema na execu├º├úo do processo de exporta├º├úo de pagamento | GKOPRO-3827: o cliente n├úo estava conseguindo acessar a funcionalidade. - Release: None - Build: None
+2026-03-11 09:16:42 - Task: GKOFRT-3828 - Reason: Cliente est├í com problema na execu├º├úo do processo de exporta├º├úo de pagamento via macro - Release: None - Build: None
+2026-03-11 14:48:01 - Task: GKOFRT-3827 - Reason: Cliente est├í aguardando um novo release com a corre├º├úo da integracao dos fontes em develop - Release: None - Build: None
