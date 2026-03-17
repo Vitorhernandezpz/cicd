@@ -49,6 +49,7 @@ from builder.runners.copy_files_and_exe import (
     environment,
 
 )
+from builder.runners.s3_upload import upload_zips_from_directory_production_to_s3
 from builder.runners.copy_files_to_client_sheets import	copy_clients_sheets
 
 from builder.runners.delete_all_files import (
@@ -95,6 +96,7 @@ STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY = 'copy_zip_files_to_official_direc
 STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY = 'copy_zip_files_to_hotfix_directory'
 STEP_30_SUM_LINES_PRODUCTS_GKOPLUS = 'sum_lines_products_gkoplus'
 STEP_31_SUM_LINES_PRODUCTS_GKOPLF='sum_lines_products_gkoplf'
+STEP_32_UPLOAD_ZIPS_TO_S3 = 'upload_zips_to_s3'
 
 load_dotenv()
 
@@ -187,7 +189,8 @@ if __name__ == '__main__':
                                  STEP_27_COPY_ZIP_FILES_TO_OFFICIAL_DIRECTORY,
                                  STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY,
                                  STEP_30_SUM_LINES_PRODUCTS_GKOPLUS,
-                                 STEP_31_SUM_LINES_PRODUCTS_GKOPLF
+                                 STEP_31_SUM_LINES_PRODUCTS_GKOPLF,
+                                 STEP_32_UPLOAD_ZIPS_TO_S3
                                  ],
                         required=True)
     args = parser.parse_args()
@@ -225,6 +228,7 @@ if __name__ == '__main__':
         STEP_28_COPY_ZIP_FILES_TO_HOTFIX_DIRECTORY: lambda: copy_zip_files_to_hotfix_directory(),
         STEP_30_SUM_LINES_PRODUCTS_GKOPLUS: lambda: sum_lines_products_gkoplus(),
         STEP_31_SUM_LINES_PRODUCTS_GKOPLF: lambda: sum_lines_products_gkoplf(),
+        STEP_32_UPLOAD_ZIPS_TO_S3: lambda: upload_zips_from_directory_production_to_s3()
     }
 
     action = step_actions.get(args.step)
